@@ -15,7 +15,7 @@ Ukrainian translation: `ARCHITECTURE.ua.md`. Keep both in sync.
 | `img/` | Icons used from CSS (`Chevron-icon.svg`, `Checkmark-icon.svg`), author photo for the info panel, plus unused icon sources. |
 | `PLAN.md` | Roadmap (phases 1–8), open tasks and open questions. |
 | `CLAUDE.md` | Working rules for Claude. |
-| `DESIGN.md` | Portable design system (tokens, type, shapes, components), in Ukrainian; meant to be copied to other projects. |
+| `DESIGN.md` | Pointer to the design system, which lives in the `kazachek-design` skill (built from this project, shared by all of Kyrylo's web projects). |
 
 ## How it works
 
