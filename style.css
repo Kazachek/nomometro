@@ -1,6 +1,15 @@
 *, *::before, *::after {
   box-sizing: border-box;
-} 
+}
+
+/* скидання, на які спирається дизайн, — modern-normalize їх не робить */
+h1, h2, p {
+  margin: 0;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
 
 :root {
   /* базові тони — RGB-канали, без альфи */

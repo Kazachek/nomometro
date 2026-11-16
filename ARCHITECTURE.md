@@ -11,7 +11,7 @@ Ukrainian translation: `ARCHITECTURE.ua.md`. Keep both in sync.
 | `index.html` | The whole UI: header (logo, theme toggle), sidebar (beat markers), main (BPM number, tempo slider), footer (time signature, accent toggle, controls, info button), info panel. |
 | `style.css` | All styles. Design tokens in `:root`, night theme in `[data-theme="night"]`, then one section per UI block. |
 | `script.js` | Tempo slider behaviour (for now the only JS). |
-| `normalize.css` | Vendor CSS reset. Do not edit. |
+| `modern-normalize.css` | Vendor CSS reset, modern-normalize v3.0.1. Do not edit; project resets the design relies on (`h1, h2, p` margins, `font: inherit` on form controls) live at the top of `style.css`. |
 | `img/` | Icons used from CSS (`Chevron-icon.svg`, `Checkmark-icon.svg`), author photo for the info panel, plus unused icon sources. |
 | `PLAN.md` | Roadmap (phases 1–8), open tasks and open questions. |
 | `CLAUDE.md` | Working rules for Claude. |
@@ -49,6 +49,6 @@ No build. Local check: open `index.html` in a browser, or run `python3 -m http.s
 - `base-select`, `corner-shape` and math functions like `exp()` / `abs()` in `calc()` are recent: check support before relying on them, keep a fallback.
 
 ## Where things live
-- Code: github.com/Kazachek/nomometro (public), branch `main`; work happens in `feat/*`, `fix/*`, `chore/*` branches merged via PR.
+- Code: github.com/Kazachek/nomometro (private), branch `main`; work happens in `feat/*`, `fix/*`, `chore/*` branches merged via PR.
 - Fonts: DM Sans from Google Fonts.
 - Planned public URL: kazachek.me/nomometro (the canonical link in `index.html`).
