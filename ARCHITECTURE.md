@@ -13,7 +13,7 @@ Ukrainian translation: `ARCHITECTURE.ua.md`. Keep both in sync.
 | `script.js` | Tempo slider behaviour (for now the only JS). |
 | `normalize.css` | Vendor CSS reset. Do not edit. |
 | `img/` | Icons used from CSS (`Chevron-icon.svg`, `Checkmark-icon.svg`), author photo for the info panel, plus unused icon sources. |
-| `PLAN.md` | Roadmap, phases 0–10. |
+| `PLAN.md` | Roadmap (phases 1–8), open tasks and open questions. |
 | `CLAUDE.md` | Working rules for Claude. |
 
 ## How it works
