@@ -40,6 +40,9 @@ button, input, select, textarea {
   /* розрадяка для типографіки */
   --tracking-tight: 0.02em;
   --tracking-wide: 0.04em;
+
+  /* поле сторінки — від нього ж рахується кут для прибитої кнопки «i» */
+  --page-padding: 1.5rem;
 }
 
 [data-theme="night"] {
@@ -60,9 +63,10 @@ body {
   font-size: 1rem;
   line-height: 1.25rem;
   color: var(--color-text);
-  padding: 1.5rem;
+  padding: var(--page-padding);
   display: flex;
   height: 100vh;
+  height: 100dvh; /* без зайвої прокрутки через адресний рядок на телефоні; старі браузери візьмуть 100vh */
 }
 
 /* текстові стилі, щоб не повторюватись постійно */
@@ -121,7 +125,6 @@ body {
 .info-panel {
   width: 30%;
   overflow: hidden;
-  transition: width 0.3s ease;
   background-color: var(--white);
   corner-shape: squircle;
   border-radius: 2rem;
@@ -361,9 +364,15 @@ address {
   height: 0.125rem;
   border-radius: 999px;
   background-color: var(--color-text-muted);
-    --distance: abs(var(--index) - var(--normalized-value));
-  width: calc(1.125rem + 2.25rem * exp(var(--distance) * -0.4));
-  opacity: calc(1 - min(1, var(--distance) * 0.015));
+}
+
+/* без exp() правило з var() не відкинулось би, а зламало б ширину до auto — тому лише за @supports, а 1.125rem вище лишається запасним */
+@supports (width: calc(1px * exp(0))) {
+  .tempo-slider__tick {
+    --distance: max(var(--index) - var(--normalized-value), var(--normalized-value) - var(--index));
+    width: calc(1.125rem + 2.25rem * exp(var(--distance) * -0.4));
+    opacity: calc(1 - min(1, var(--distance) * 0.015));
+  }
 }
 
 .tempo-slider input {
@@ -389,7 +398,7 @@ address {
   height: 0.125rem;
   border-radius: 999px;
   background-color: var(--color-accent);
-  bottom: calc((var(--value) - 30) / (280 - 30) * 100%);
+  bottom: calc(var(--fraction) * 100%);
 }
 
 /* футер застосунку */
@@ -658,8 +667,8 @@ button:active {
 /* поки панель відкрита, кнопка лишається в куті екрана — поверх панелі, а не їде разом зі звуженою сторінкою */
 .info-button:has([aria-expanded="true"]) {
   position: fixed;
-  right: 1.5rem;
-  bottom: 1.5rem;
+  right: var(--page-padding);
+  bottom: var(--page-padding);
   z-index: 1;
 }
 

@@ -10,9 +10,9 @@ Ukrainian translation: `ARCHITECTURE.ua.md`. Keep both in sync.
 |---|---|
 | `index.html` | The whole UI: header (logo, theme toggle), sidebar (beat markers), main (BPM number, tempo slider), footer (time signature, accent toggle, controls, info button), info panel. |
 | `style.css` | All styles. Design tokens in `:root`, night theme in `[data-theme="night"]`, then one section per UI block. |
-| `script.js` | Tempo slider behaviour (for now the only JS). |
+| `script.js` | Tempo slider and info panel behaviour. |
 | `modern-normalize.css` | Vendor CSS reset, modern-normalize v3.0.1. Do not edit; project resets the design relies on (`h1, h2, p` margins, `font: inherit` on form controls) live at the top of `style.css`. |
-| `img/` | Icons used from CSS (`Chevron-icon.svg`, `Checkmark-icon.svg`), author photo for the info panel, plus unused icon sources. |
+| `img/` | Icons used from CSS (`Chevron-icon.svg`, `Checkmark-icon.svg`), author photo for the info panel. Other icons are inline SVG in `index.html`. |
 | `PLAN.md` | Roadmap (phases 1–8), open tasks and open questions. |
 | `CLAUDE.md` | Working rules for Claude. |
 | `DESIGN.md` | Pointer to the design system, which lives in the `kazachek-design` skill (built from this project, shared by all of Kyrylo's web projects). |
@@ -23,11 +23,11 @@ Ukrainian translation: `ARCHITECTURE.ua.md`. Keep both in sync.
 Three layers of custom properties in `:root`: raw RGB channels (`--dark-rgb`), palette with opacity (`--dark-200`), semantic roles (`--color-text`). Components use semantic roles only. `[data-theme="night"]` swaps the semantic roles. Nothing sets that attribute yet: the theme toggle in the header is styled but not wired.
 
 ### Tempo slider
-A native `<input type="range">` (30–280 BPM) stays on top and handles mouse, touch and keyboard. Under it `script.js` generates 50 `.tempo-slider__tick` elements, each with `--index`. On every `input` event it sets two custom properties on `.tempo-slider`:
-- `--value` — current BPM;
+A native `<input type="range">` (30–280 BPM; the bounds live only in its `min`/`max`, `script.js` reads them) stays on top and handles mouse, touch and keyboard. Under it `script.js` generates 50 `.tempo-slider__tick` elements, each with `--index`. On every `input` event it sets two custom properties on `.tempo-slider`:
+- `--fraction` — position within the range, 0–1 (the accent thumb uses it);
 - `--normalized-value` — BPM mapped onto the tick index range (0–49).
 
-CSS then computes each tick's `--distance` from the current value and derives width (exponential falloff) and opacity from it. Decorative layers (`ticks`, `thumb`) have `pointer-events: none` so they never steal input from the range.
+CSS then computes each tick's `--distance` from the current value and derives width (exponential falloff) and opacity from it. That part sits behind `@supports` for `exp()`: without it a rule with `var()` would turn width into `auto` instead of falling back, so browsers without `exp()` keep plain 1.125rem ticks. Decorative layers (`ticks`, `thumb`) have `pointer-events: none` so they never steal input from the range.
 
 ### Time signature select
 Uses the customizable `<select>` (`appearance: base-select`) where supported, with a plain styled select as the fallback in `@supports not (appearance: base-select)`.
@@ -36,7 +36,7 @@ Uses the customizable `<select>` (`appearance: base-select`) where supported, wi
 The base `button` rule sets a 3rem square with a squircle corner (`corner-shape`, behind `@supports`). Local buttons override `width/height/corner-shape/padding`. Play/pause icons switch on `aria-pressed`.
 
 ### Info panel
-The "i" button toggles its own `aria-expanded`; `script.js` does nothing else (Escape also closes). CSS reacts with `:has()`: the panel shows as a flex sibling of `.page` on desktop (the page narrows), and as a fixed overlay at `max-width: 600px`. While open, the button is pinned to the screen corner above the panel, so it doesn't move with the narrowed page.
+The "i" button toggles its own `aria-expanded`; `script.js` does nothing else. Escape also closes it and, if focus was inside the panel, moves focus back to the button. CSS reacts with `:has()`: the panel shows as a flex sibling of `.page` on desktop (the page narrows), and as a fixed overlay at `max-width: 600px`. While open, the button is pinned to the screen corner above the panel, so it doesn't move with the narrowed page; its corner offset is the same `--page-padding` as the page itself.
 
 ### Not built yet
 Audio, playback, BPM number updates, tap tempo, theme switching, saving settings. See `PLAN.md`.
@@ -46,7 +46,7 @@ No build. Local check: open `index.html` in a browser, or run `python3 -m http.s
 
 ## Gotchas
 - Safari does not focus buttons with Tab by default (a macOS setting). Not a bug.
-- `base-select`, `corner-shape` and math functions like `exp()` / `abs()` in `calc()` are recent: check support before relying on them, keep a fallback.
+- `base-select`, `corner-shape` and math functions like `exp()` in `calc()` are recent: check support before relying on them, keep a fallback. A rule with `var()` and an unknown function is not dropped but breaks at computed-value time, so for those the fallback only works through `@supports`.
 
 ## Where things live
 - Code: github.com/Kazachek/nomometro (private), branch `main`; work happens in `feat/*`, `fix/*`, `chore/*` branches merged via PR.
