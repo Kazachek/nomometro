@@ -28,3 +28,19 @@ function updateSliderVisuals() {
 
 input.addEventListener('input', updateSliderVisuals);
 updateSliderVisuals();
+
+// далі кнопка «i»: відкриває й закриває інфо-панель, а показ панелі робить CSS за aria-expanded
+
+const infoButton = document.querySelector('.info-button button');
+
+function setInfoPanelOpen(isOpen) {
+  infoButton.setAttribute('aria-expanded', String(isOpen));
+}
+
+infoButton.addEventListener('click', () => {
+  setInfoPanelOpen(infoButton.getAttribute('aria-expanded') !== 'true');
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') setInfoPanelOpen(false);
+});
