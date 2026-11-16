@@ -34,8 +34,11 @@ Uses the customizable `<select>` (`appearance: base-select`) where supported, wi
 ### Buttons
 The base `button` rule sets a 3rem square with a squircle corner (`corner-shape`, behind `@supports`). Local buttons override `width/height/corner-shape/padding`. Play/pause icons switch on `aria-pressed`.
 
+### Info panel
+The "i" button toggles its own `aria-expanded`; `script.js` does nothing else (Escape also closes). CSS reacts with `:has()`: the panel shows as a flex sibling of `.page` on desktop (the page narrows), and as a fixed overlay at `max-width: 600px`. While open, the button is pinned to the screen corner above the panel, so it doesn't move with the narrowed page.
+
 ### Not built yet
-Audio, playback, BPM number updates, tap tempo, theme switching, info panel opening, saving settings. See `PLAN.md`.
+Audio, playback, BPM number updates, tap tempo, theme switching, saving settings. See `PLAN.md`.
 
 ## Build and release
 No build. Local check: open `index.html` in a browser, or run `python3 -m http.server` in the project folder. Deployment is not set up yet (planned: preview deploy per PR, production only on an explicit release tag).

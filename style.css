@@ -122,6 +122,21 @@ body {
   margin-left: 1.5rem;
 }
 
+.page:has(.info-button [aria-expanded="true"]) ~ .info-panel {
+  display: flex;
+}
+
+/* на мобільному панель лягає поверх застосунку, а не поруч */
+@media (max-width: 600px) {
+  .info-panel {
+    position: fixed;
+    inset: 8.75rem 1rem 1rem;
+    width: auto;
+    margin-left: 0;
+    overflow-y: auto;
+  }
+}
+
 .info-panel__greeting {
   gap: 1.5rem;
   flex: 1;
@@ -629,4 +644,17 @@ button:active {
   height: 2rem;
   border-radius: 1rem;
   corner-shape: round;
+}
+
+/* поки панель відкрита, кнопка лишається в куті екрана — поверх панелі, а не їде разом зі звуженою сторінкою */
+.info-button:has([aria-expanded="true"]) {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 1;
+}
+
+.info-button button[aria-expanded="true"] {
+  background-color: var(--color-text);
+  color: var(--color-background);
 }
