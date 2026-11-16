@@ -15,7 +15,16 @@ for (let i = 0; i < TICK_COUNT; i++) {
 const input = document.querySelector('.tempo-slider input');
 const slider = document.querySelector('.tempo-slider');
 
-input.addEventListener('input', () => {
+const MIN = 30;
+const MAX = 280;
+
+function updateSliderVisuals() {
   const value = Number(input.value);
+  const normalized = (value - MIN) / (MAX - MIN) * (TICK_COUNT - 1);
+
   slider.style.setProperty('--value', value);
-});
+  slider.style.setProperty('--normalized-value', normalized);
+}
+
+input.addEventListener('input', updateSliderVisuals);
+updateSliderVisuals();
