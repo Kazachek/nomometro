@@ -1,0 +1,66 @@
+import { test, expect } from '@playwright/test';
+
+const DAY_BACKGROUND = 'rgb(242, 238, 230)';
+const NIGHT_BACKGROUND = 'rgb(38, 38, 38)';
+
+const nightSwitch = (page) => page.getByRole('switch', { name: 'Night theme' });
+const themeColor = (page) => page.locator('meta[name="theme-color"]').getAttribute('content');
+const html = (page) => page.locator('html');
+
+test('a light system gives the day theme', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+
+  await expect(html(page)).toHaveAttribute('data-theme', 'day');
+  await expect(nightSwitch(page)).not.toBeChecked();
+  await expect(page.locator('body')).toHaveCSS('background-color', DAY_BACKGROUND);
+  expect(await themeColor(page)).toBe(DAY_BACKGROUND);
+});
+
+test('a dark system gives the night theme', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+
+  await expect(html(page)).toHaveAttribute('data-theme', 'night');
+  await expect(nightSwitch(page)).toBeChecked();
+  await expect(page.locator('body')).toHaveCSS('background-color', NIGHT_BACKGROUND);
+  expect(await themeColor(page)).toBe(NIGHT_BACKGROUND);
+});
+
+test('clicking the toggle switches the theme both ways', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+
+  await page.locator('.theme-toggle').click();
+  await expect(html(page)).toHaveAttribute('data-theme', 'night');
+  expect(await themeColor(page)).toBe(NIGHT_BACKGROUND);
+
+  await page.locator('.theme-toggle').click();
+  await expect(html(page)).toHaveAttribute('data-theme', 'day');
+  expect(await themeColor(page)).toBe(DAY_BACKGROUND);
+});
+
+test('the toggle works from the keyboard', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+
+  await nightSwitch(page).focus();
+  await page.keyboard.press('Space');
+
+  await expect(html(page)).toHaveAttribute('data-theme', 'night');
+});
+
+test('the theme follows the system until the user picks one', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(html(page)).toHaveAttribute('data-theme', 'night');
+
+  await page.locator('.theme-toggle').click();
+  await expect(html(page)).toHaveAttribute('data-theme', 'day');
+
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(html(page)).toHaveAttribute('data-theme', 'day');
+});
