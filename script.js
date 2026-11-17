@@ -1,3 +1,5 @@
+import { toFraction, toTickPosition } from './tempo.js';
+
 // далі весь код для кастомного слайдера
 
 const TICK_COUNT = 50;
@@ -20,10 +22,10 @@ const MIN = Number(input.min);
 const MAX = Number(input.max);
 
 function updateSliderVisuals() {
-  const fraction = (Number(input.value) - MIN) / (MAX - MIN);
+  const fraction = toFraction(Number(input.value), MIN, MAX);
 
   slider.style.setProperty('--fraction', fraction);
-  slider.style.setProperty('--normalized-value', fraction * (TICK_COUNT - 1));
+  slider.style.setProperty('--normalized-value', toTickPosition(fraction, TICK_COUNT));
 }
 
 input.addEventListener('input', updateSliderVisuals);

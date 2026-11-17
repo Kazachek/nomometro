@@ -10,7 +10,10 @@ Ukrainian translation: `ARCHITECTURE.ua.md`. Keep both in sync.
 |---|---|
 | `index.html` | The whole UI: header (logo, theme toggle), sidebar (beat markers), main (BPM number, tempo slider), footer (time signature, accent toggle, controls, info button), info panel. |
 | `style.css` | All styles. Design tokens in `:root`, night theme in `[data-theme="night"]`, then one section per UI block. |
-| `script.js` | Tempo slider and info panel behaviour. |
+| `script.js` | Entry module (`type="module"`): DOM and events for the tempo slider and info panel. |
+| `tempo.js` | Pure tempo logic with no DOM (`toFraction`, `toTickPosition`), so it can be unit-tested. |
+| `package.json`, `vitest.config.js`, `playwright.config.js` | Dev-only tooling for tests. Nothing here ships to the site. |
+| `tests/` | `unit/` — Vitest tests for pure logic; `e2e/` — Playwright tests in a real browser. |
 | `modern-normalize.css` | Vendor CSS reset, modern-normalize v3.0.1. Do not edit; project resets the design relies on (`h1, h2, p` margins, `font: inherit` on form controls) live at the top of `style.css`. |
 | `img/` | Icons used from CSS (`Chevron-icon.svg`, `Checkmark-icon.svg`), author photo for the info panel. Other icons are inline SVG in `index.html`. |
 | `PLAN.md` | Roadmap (phases 1–8), open tasks and open questions. |
@@ -42,7 +45,11 @@ The "i" button toggles its own `aria-expanded`; `script.js` does nothing else. E
 Audio, playback, BPM number updates, tap tempo, theme switching, saving settings. See `PLAN.md`.
 
 ## Build and release
-No build. Local check: open `index.html` in a browser, or run `python3 -m http.server` in the project folder. Deployment is not set up yet (planned: preview deploy per PR, production only on an explicit release tag).
+No build. Run locally with `npm run dev` (Python static server on http://localhost:4173). Opening `index.html` by double-click no longer works: browsers block ES modules from `file://`.
+
+Tests: `npm test` runs Vitest (`tests/unit/`) and then Playwright (`tests/e2e/`, Chromium for now; it starts the dev server itself). Node is needed only for tests; first-time setup is `npm install` and `npx playwright install chromium`.
+
+Deployment is not set up yet (planned: preview deploy per PR, production only on an explicit release tag).
 
 ## Gotchas
 - Safari does not focus buttons with Tab by default (a macOS setting). Not a bug.
