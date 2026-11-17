@@ -13,6 +13,7 @@ Ukrainian translation: `ARCHITECTURE.ua.md`. Keep both in sync.
 | `script.js` | Entry module (`type="module"`): DOM and events for the tempo slider and info panel. |
 | `tempo.js` | Pure tempo logic with no DOM (`toFraction`, `toTickPosition`), so it can be unit-tested. |
 | `package.json`, `vitest.config.js`, `playwright.config.js` | Dev-only tooling for tests. Nothing here ships to the site. |
+| `scripts/serve.js` | Local static server for `npm run dev` and the e2e tests. Dev-only. |
 | `tests/` | `unit/` — Vitest tests for pure logic; `e2e/` — Playwright tests in a real browser. |
 | `modern-normalize.css` | Vendor CSS reset, modern-normalize v3.0.1. Do not edit; project resets the design relies on (`h1, h2, p` margins, `font: inherit` on form controls) live at the top of `style.css`. |
 | `img/` | Icons used from CSS (`Chevron-icon.svg`, `Checkmark-icon.svg`), author photo for the info panel. Other icons are inline SVG in `index.html`. |
@@ -23,7 +24,7 @@ Ukrainian translation: `ARCHITECTURE.ua.md`. Keep both in sync.
 ## How it works
 
 ### Design tokens and theme
-Three layers of custom properties in `:root`: raw RGB channels (`--dark-rgb`), palette with opacity (`--dark-200`), semantic roles (`--color-text`). Components use semantic roles only. `[data-theme="night"]` swaps the semantic roles. Nothing sets that attribute yet: the theme toggle in the header is styled but not wired.
+Three layers of custom properties in `:root`: raw RGB channels (`--dark-rgb`), palette with opacity (`--dark-200`), semantic roles (`--color-text`). Components use semantic roles only. `[data-theme="night"]` swaps the semantic roles; panels use `--color-panel` / `--color-panel-text`, which at night is a solid colour slightly lighter than the page (a panel lies over content, so it must never be see-through). A tiny inline script in `<head>` sets `data-theme` from `prefers-color-scheme` before the first paint, so a dark system never flashes the light page. Then `script.js` wires the header toggle: it switches `data-theme`, keeps the switch state in sync and copies the page background into `<meta name="theme-color">` (the browser frame colour on phones). Until the user clicks the toggle the theme follows the system; the choice is not remembered between visits yet (phase 4).
 
 ### Tempo slider
 A native `<input type="range">` (30–280 BPM; the bounds live only in its `min`/`max`, `script.js` reads them) stays on top and handles mouse, touch and keyboard. Under it `script.js` generates 50 `.tempo-slider__tick` elements, each with `--index`. On every `input` event it sets two custom properties on `.tempo-slider`:
@@ -45,9 +46,9 @@ The "i" button toggles its own `aria-expanded`; `script.js` does nothing else. E
 Audio, playback, BPM number updates, tap tempo, theme switching, saving settings. See `PLAN.md`.
 
 ## Build and release
-No build. Run locally with `npm run dev` (Python static server on http://localhost:4173). Opening `index.html` by double-click no longer works: browsers block ES modules from `file://`.
+No build. Run locally through `.claude/launch.json` (the Claude app starts the `nomometro` configuration and opens a browser pane) or with `npm run dev` (`scripts/serve.js`, a tiny Node static server on http://localhost:4173: listens on this Mac only, no caching, hides dotfiles and `node_modules`). Opening `index.html` by double-click no longer works: browsers block ES modules from `file://`.
 
-Tests: `npm test` runs Vitest (`tests/unit/`) and then Playwright (`tests/e2e/`, Chromium for now; it starts the dev server itself). Node is needed only for tests; first-time setup is `npm install` and `npx playwright install chromium`.
+Tests: `npm test` runs Vitest (`tests/unit/`) and then Playwright (`tests/e2e/`, Chromium for now; it starts its own server on port 4174, independent of the one you run). Node is needed only for tests; first-time setup is `npm install` and `npx playwright install chromium`.
 
 Deployment is not set up yet (planned: preview deploy per PR, production only on an explicit release tag).
 

@@ -55,3 +55,28 @@ document.addEventListener('keydown', (event) => {
   setInfoPanelOpen(false);
   if (focusWasInPanel) infoButton.focus();
 });
+
+// далі перемикач теми: початкову тему вже поставив скрипт у <head>; вибір живе до перезавантаження (запам'ятовування — у фазі 4)
+
+const themeToggle = document.querySelector('.theme-toggle__input');
+const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+const systemPrefersDark = matchMedia('(prefers-color-scheme: dark)');
+let themeChosenByUser = false;
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  themeToggle.checked = theme === 'night';
+  // колір рамки браузера на телефоні — з самої сторінки, щоб не дублювати hex зі style.css
+  themeColorMeta.content = getComputedStyle(document.body).backgroundColor;
+}
+
+themeToggle.addEventListener('change', () => {
+  themeChosenByUser = true;
+  applyTheme(themeToggle.checked ? 'night' : 'day');
+});
+
+systemPrefersDark.addEventListener('change', (event) => {
+  if (!themeChosenByUser) applyTheme(event.matches ? 'night' : 'day');
+});
+
+applyTheme(document.documentElement.dataset.theme);

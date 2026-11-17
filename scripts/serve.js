@@ -1,0 +1,44 @@
+// локальний статичний сервер для розробки й тестів: лише цей мак, без кешу, без прихованих файлів
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const port = Number(process.argv[2] ?? 4173);
+const host = '127.0.0.1';
+
+const types = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json',
+  '.svg': 'image/svg+xml',
+  '.jpg': 'image/jpeg',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon',
+};
+
+createServer(async (request, response) => {
+  const path = normalize(decodeURIComponent(new URL(request.url, 'http://localhost').pathname));
+  const isHidden = path.split(sep).some((part) => part.startsWith('.') || part === 'node_modules');
+  const file = join(root, path.endsWith(sep) ? path + 'index.html' : path);
+
+  if (isHidden || !file.startsWith(root)) {
+    response.writeHead(404).end('Not found');
+    return;
+  }
+
+  try {
+    const body = await readFile(file);
+    response.writeHead(200, {
+      'Content-Type': types[extname(file)] ?? 'application/octet-stream',
+      'Cache-Control': 'no-store',
+    });
+    response.end(body);
+  } catch {
+    response.writeHead(404).end('Not found');
+  }
+}).listen(port, host, () => {
+  console.log(`Nomometro: http://localhost:${port}`);
+});
