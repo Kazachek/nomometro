@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { toFraction, toTickPosition } from '../../tempo.js';
+import { toFraction, toTickPosition, getTempoTerm } from '../../tempo.js';
 
 describe('toFraction', () => {
   it('maps the ends of the range to 0 and 1', () => {
@@ -20,5 +20,31 @@ describe('toTickPosition', () => {
 
   it('lands between ticks for values in between', () => {
     expect(toTickPosition(0.5, 50)).toBe(24.5);
+  });
+});
+
+describe('getTempoTerm', () => {
+  it('names each range from its lower bound', () => {
+    expect(getTempoTerm(30).name).toBe('Largo');
+    expect(getTempoTerm(44).name).toBe('Largo');
+    expect(getTempoTerm(45).name).toBe('Lento');
+    expect(getTempoTerm(65).name).toBe('Lento');
+    expect(getTempoTerm(66).name).toBe('Adagio');
+    expect(getTempoTerm(76).name).toBe('Andante');
+    expect(getTempoTerm(108).name).toBe('Moderato');
+    expect(getTempoTerm(112).name).toBe('Allegretto');
+    expect(getTempoTerm(120).name).toBe('Allegro');
+    expect(getTempoTerm(155).name).toBe('Allegro');
+    expect(getTempoTerm(156).name).toBe('Vivace');
+    expect(getTempoTerm(168).name).toBe('Presto');
+    expect(getTempoTerm(199).name).toBe('Presto');
+    expect(getTempoTerm(200).name).toBe('Prestissimo');
+    expect(getTempoTerm(280).name).toBe('Prestissimo');
+  });
+
+  it('gives a meaning for every tempo in the slider range', () => {
+    for (let bpm = 30; bpm <= 280; bpm++) {
+      expect(getTempoTerm(bpm).meaning).toBeTruthy();
+    }
   });
 });

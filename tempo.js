@@ -7,3 +7,23 @@ export function toFraction(value, min, max) {
 export function toTickPosition(fraction, tickCount) {
   return fraction * (tickCount - 1);
 }
+
+// назви темпів за таблицею Kyrylo. Діапазони в ній перекриваються й мають дірки,
+// тож правило таке: назва діє від своєї нижньої межі до нижньої межі наступної.
+// Larghissimo (<20 BPM) у наш діапазон 30–280 не потрапляє, тож нижче 45 — Largo.
+export const TEMPO_TERMS = [
+  { from: 0, name: 'Largo', meaning: 'Broad, stately' },
+  { from: 45, name: 'Lento', meaning: 'Slowly' },
+  { from: 66, name: 'Adagio', meaning: 'At ease, slow and expressive' },
+  { from: 76, name: 'Andante', meaning: 'Walking pace' },
+  { from: 108, name: 'Moderato', meaning: 'Moderate speed' },
+  { from: 112, name: 'Allegretto', meaning: 'Moderately fast' },
+  { from: 120, name: 'Allegro', meaning: 'Fast, lively' },
+  { from: 156, name: 'Vivace', meaning: 'Very fast and vibrant' },
+  { from: 168, name: 'Presto', meaning: 'Extremely fast' },
+  { from: 200, name: 'Prestissimo', meaning: 'Faster than fast' },
+];
+
+export function getTempoTerm(bpm) {
+  return TEMPO_TERMS.findLast((term) => bpm >= term.from);
+}

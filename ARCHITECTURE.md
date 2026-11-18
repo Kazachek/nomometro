@@ -11,7 +11,7 @@ Ukrainian translation: `ARCHITECTURE.ua.md`. Keep both in sync.
 | `index.html` | The whole UI: header (logo, theme toggle), sidebar (beat markers), main (BPM number, tempo slider), footer (time signature, accent toggle, controls, info button), info panel. |
 | `style.css` | All styles. Design tokens in `:root`, night theme in `[data-theme="night"]`, then one section per UI block. |
 | `script.js` | Entry module (`type="module"`): DOM and events for the tempo slider and info panel. |
-| `tempo.js` | Pure tempo logic with no DOM (`toFraction`, `toTickPosition`), so it can be unit-tested. |
+| `tempo.js` | Pure tempo logic with no DOM (`toFraction`, `toTickPosition`, tempo names `TEMPO_TERMS` / `getTempoTerm`), so it can be unit-tested. |
 | `package.json`, `vitest.config.js`, `playwright.config.js` | Dev-only tooling for tests; `package.json` also holds the project version (`version`, release tags `vX.Y.Z`). Nothing here ships to the site. |
 | `scripts/serve.js` | Local static server for `npm run dev` and the e2e tests. Dev-only. |
 | `tests/` | `unit/` — Vitest tests for pure logic; `e2e/` — Playwright tests in a real browser. |
@@ -37,6 +37,9 @@ The ticks are spread over the whole inner height (`justify-content: space-betwee
 
 ### BPM number
 On every `input` event of the range `script.js` writes its value into `.big-number__figure`. DM Sans from Google Fonts has no tabular (equal-width) digits, so "111" is less than half as wide as "200". The figure therefore keeps `min-width: 1.87em`, the width of the widest value (200), and stays right-aligned: only the digits change, while the number's edge and the slider never move. The width is in `em`, so it scales with the smaller font on narrow screens.
+
+### Tempo name
+`tempo.js` keeps Kyrylo's table of tempo names with their meanings (`TEMPO_TERMS`). The source ranges overlap and leave gaps, so each name applies from its own lower bound up to the next one (`getTempoTerm(bpm)`); Larghissimo (<20 BPM) never fits into 30–280, so everything below 45 is Largo. On every `input` event `script.js` writes the name into `.tempo-slider__term` and the meaning into `.tempo-slider__meaning`. The name sits to the right of the accent line, 1.25rem past its end, and shares its height through `--line-center` (the same custom property the line uses). It lies outside the range input, so hovering it never gets in the way of dragging. The meaning is a tooltip above the name: panel colours, shown on hover, fading in only with `prefers-reduced-motion: no-preference`.
 
 ### Time signature select
 Uses the customizable `<select>` (`appearance: base-select`) where supported, with a plain styled select as the fallback in `@supports not (appearance: base-select)`.
