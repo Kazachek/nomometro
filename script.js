@@ -25,6 +25,7 @@ const MAX = Number(input.max);
 // (кнопки «−»/«+» тощо ставлять input.value й кличуть renderTempo — подія input від цього не приходить)
 const bpmFigure = document.querySelector('.bpm-number .big-number__figure');
 const tempoTerm = document.querySelector('.tempo-slider__term');
+const tempoButtons = document.querySelectorAll('[data-tempo-step]');
 
 function renderTempo() {
   const bpm = Number(input.value);
@@ -40,6 +41,13 @@ function renderTempo() {
 
   // читалка екрана озвучує не голе число, а темп із назвою
   input.setAttribute('aria-valuetext', describeTempo(bpm));
+
+  // на 30 «−» неактивна, на 280 — «+». aria-disabled, а не disabled: фокус лишається на кнопці, а не зникає
+  for (const button of tempoButtons) {
+    const step = Number(button.dataset.tempoStep);
+    const atBound = step < 0 ? bpm <= MIN : bpm >= MAX;
+    button.setAttribute('aria-disabled', String(atBound));
+  }
 }
 
 input.addEventListener('input', renderTempo);
@@ -54,7 +62,7 @@ function setTempo(bpm) {
 // після «−»/«+» фокус на кнопці, тож aria-valuetext слайдера не прозвучить — кажемо темп через live-регіон
 const tempoAnnouncer = document.querySelector('.tempo-announcer');
 
-for (const button of document.querySelectorAll('[data-tempo-step]')) {
+for (const button of tempoButtons) {
   button.addEventListener('click', () => {
     setTempo(Number(input.value) + Number(button.dataset.tempoStep));
     tempoAnnouncer.textContent = describeTempo(Number(input.value));

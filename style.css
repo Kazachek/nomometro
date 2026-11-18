@@ -705,6 +705,20 @@ button:active {
   transform: scale(0.95);
 }
 
+/* неактивна кнопка (наприклад, «+» на 280): іконка напівпрозора, ховер і натиск не реагують; фокус лишається */
+button[aria-disabled="true"] {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+button[aria-disabled="true"]:hover {
+  background-color: var(--color-more-muted);
+}
+
+button[aria-disabled="true"]:active {
+  transform: none;
+}
+
 @supports (corner-shape: squircle) {
   button {
     border-radius: 1.5rem; /* більший радіус — тільки там, де squircle підтримується */
