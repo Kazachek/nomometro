@@ -42,6 +42,18 @@ function renderTempo() {
 input.addEventListener('input', renderTempo);
 renderTempo();
 
+// темп з коду (кнопки «−»/«+», далі tap tempo й збереження): range сам тримає значення в межах min/max
+function setTempo(bpm) {
+  input.value = bpm;
+  renderTempo();
+}
+
+for (const button of document.querySelectorAll('[data-tempo-step]')) {
+  button.addEventListener('click', () => {
+    setTempo(Number(input.value) + Number(button.dataset.tempoStep));
+  });
+}
+
 // далі кнопка «i»: відкриває й закриває інфо-панель, а показ панелі робить CSS за aria-expanded
 
 const infoButton = document.querySelector('.info-button button');
