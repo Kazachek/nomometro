@@ -8,22 +8,28 @@
     <meta name="theme-color" content="#F2EEE6">
 	<script>
 		// тема як у системі — ще до першого малювання, щоб уночі не блимало світле тло; перемикач далі в script.js
-		document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
+		// колір рамки браузера на телефоні — теж одразу: стилі ще не завантажились, тож тло тут повторене (--light-800 / --dark-800)
+		{
+			const isNight = matchMedia('(prefers-color-scheme: dark)').matches;
+			document.documentElement.dataset.theme = isNight ? 'night' : 'day';
+			document.querySelector('meta[name="theme-color"]').content = isNight ? '#262626' : '#F2EEE6';
+		}
 	</script>
 	<title>Nomometro — simple metronome.</title>
 	<meta name="description" content="Dead simple metronome. Beautiful, not obtrusive and, more importantly, without annoying ads." />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 	<meta name="robots" content="index, follow" />
 
+	<!-- шрифт — раніше за все інше, щоб браузер почав його вантажити якомога швидше -->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+
 	<link type="text/css" rel="stylesheet" href="modern-normalize.css" />
 	<link type="text/css" rel="stylesheet" href="style.css" />
 	<link rel="canonical" href="http://www.kazachek.me/nomometro" />
 
 	<script type="module" src="script.js"></script>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
 
 </head>
 
