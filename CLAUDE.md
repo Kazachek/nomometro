@@ -48,8 +48,8 @@
 
 ## Тести
 - `npm test` — усе; `npm run test:unit` — лише логіка; `npm run test:e2e` — лише інтерфейс (сам піднімає сервер).
-- Unit (Vitest), `tests/unit/`: чиста логіка з модулів без DOM — зараз `toFraction`, `toTickPosition`; далі `getTempoName(bpm)`, планувальник метронома.
-- E2E (Playwright, поки лише Chromium), `tests/e2e/`: слайдер, інфо-панель; далі — aria-valuetext, перемикач теми, випадайка розміру такту. WebKit (Safari) і Firefox додаються у фазі 7.
+- Unit (Vitest), `tests/unit/`: чиста логіка з модулів без DOM — зараз `toFraction`, `toTickPosition`, `getTempoTerm(bpm)`; далі планувальник метронома.
+- E2E (Playwright, поки лише Chromium), `tests/e2e/`: слайдер, число BPM, назва темпу, інфо-панель, тема; далі — aria-valuetext, випадайка розміру такту. WebKit (Safari) і Firefox додаються у фазі 7.
 - Нова логіка й нова поведінка — з тестом у тому ж PR. Перед злиттям PR: усі тести зелені.
 
 ## Відкриті задачі

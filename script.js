@@ -1,4 +1,4 @@
-import { toFraction, toTickPosition } from './tempo.js';
+import { toFraction, toTickPosition, getTempoTerm } from './tempo.js';
 
 // далі весь код для кастомного слайдера
 
@@ -40,6 +40,19 @@ function updateBpmFigure() {
 
 input.addEventListener('input', updateBpmFigure);
 updateBpmFigure();
+
+// назва темпу біля лінії і її значення в тултіпі
+const tempoTerm = document.querySelector('.tempo-slider__term');
+const tempoMeaning = document.querySelector('.tempo-slider__meaning');
+
+function updateTempoName() {
+  const { name, meaning } = getTempoTerm(Number(input.value));
+  tempoTerm.textContent = name;
+  tempoMeaning.textContent = meaning;
+}
+
+input.addEventListener('input', updateTempoName);
+updateTempoName();
 
 // далі кнопка «i»: відкриває й закриває інфо-панель, а показ панелі робить CSS за aria-expanded
 
