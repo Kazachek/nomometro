@@ -37,6 +37,9 @@ function renderTempo() {
   const { name, meaning } = getTempoTerm(bpm);
   tempoTerm.textContent = name;
   tempoTerm.title = meaning; // системна підказка браузера біля курсора
+
+  // читалка екрана озвучує не голе число, а темп із назвою
+  input.setAttribute('aria-valuetext', `${bpm} BPM, ${name}`);
 }
 
 input.addEventListener('input', renderTempo);
