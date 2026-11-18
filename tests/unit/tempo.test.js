@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { toFraction, toTickPosition, getTempoTerm } from '../../tempo.js';
+import { toFraction, toTickPosition, getTempoTerm, describeTempo } from '../../tempo.js';
 
 describe('toFraction', () => {
   it('maps the ends of the range to 0 and 1', () => {
@@ -46,5 +46,13 @@ describe('getTempoTerm', () => {
     for (let bpm = 30; bpm <= 280; bpm++) {
       expect(getTempoTerm(bpm).meaning).toBeTruthy();
     }
+  });
+});
+
+describe('describeTempo', () => {
+  it('reads the tempo with its term', () => {
+    expect(describeTempo(92)).toBe('92 BPM, Andante');
+    expect(describeTempo(30)).toBe('30 BPM, Largo');
+    expect(describeTempo(280)).toBe('280 BPM, Prestissimo');
   });
 });

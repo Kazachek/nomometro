@@ -30,3 +30,31 @@ test('the spoken value follows the minus and plus buttons', async ({ page }) => 
 test('the accessibility tree names the slider', async ({ page }) => {
   expect(await page.getByRole('slider').ariaSnapshot()).toContain('slider "Tempo"');
 });
+
+const announcer = (page) => page.locator('.tempo-announcer');
+
+test('after minus and plus the new tempo goes to a polite live region', async ({ page }) => {
+  await expect(announcer(page)).toHaveAttribute('aria-live', 'polite');
+  await expect(announcer(page)).toHaveText('');
+
+  await page.getByRole('button', { name: 'Add tempo' }).click();
+  await expect(announcer(page)).toHaveText('121 BPM, Allegro');
+
+  await page.getByRole('button', { name: 'Subtract tempo' }).click();
+  await page.getByRole('button', { name: 'Subtract tempo' }).click();
+  await expect(announcer(page)).toHaveText('119 BPM, Allegretto');
+});
+
+test('the slider itself does not announce twice through the live region', async ({ page }) => {
+  await slider(page).focus();
+  await page.keyboard.press('ArrowUp');
+  await expect(slider(page)).toHaveAttribute('aria-valuetext', '121 BPM, Allegro');
+  await expect(announcer(page)).toHaveText('');
+});
+
+test('the live region is hidden from sight but stays in the page', async ({ page }) => {
+  const box = await announcer(page).boundingBox();
+  expect(box.width).toBeLessThanOrEqual(1);
+  expect(box.height).toBeLessThanOrEqual(1);
+  await expect(announcer(page)).toBeAttached();
+});
