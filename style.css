@@ -105,6 +105,11 @@ body {
   font-weight: 500;
 }
 
+/* цифри в DM Sans різної ширини, тож місце — під найширше число (200), щоб ні число, ні слайдер не стрибали */
+.bpm-number .big-number__figure {
+  min-width: 1.87em;
+}
+
 @media (max-width: 600px) {
   .bpm-number {
     font-size: 9rem;
