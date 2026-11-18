@@ -12,7 +12,7 @@ Ukrainian translation: `ARCHITECTURE.ua.md`. Keep both in sync.
 | `style.css` | All styles. Design tokens in `:root`, night theme in `[data-theme="night"]`, then one section per UI block. |
 | `script.js` | Entry module (`type="module"`): DOM and events for the tempo slider and info panel. |
 | `tempo.js` | Pure tempo logic with no DOM (`toFraction`, `toTickPosition`), so it can be unit-tested. |
-| `package.json`, `vitest.config.js`, `playwright.config.js` | Dev-only tooling for tests. Nothing here ships to the site. |
+| `package.json`, `vitest.config.js`, `playwright.config.js` | Dev-only tooling for tests; `package.json` also holds the project version (`version`, release tags `vX.Y.Z`). Nothing here ships to the site. |
 | `scripts/serve.js` | Local static server for `npm run dev` and the e2e tests. Dev-only. |
 | `tests/` | `unit/` — Vitest tests for pure logic; `e2e/` — Playwright tests in a real browser. |
 | `modern-normalize.css` | Vendor CSS reset, modern-normalize v3.0.1. Do not edit; project resets the design relies on (`h1, h2, p` margins, `font: inherit` on form controls) live at the top of `style.css`. |
