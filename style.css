@@ -443,6 +443,8 @@ address {
   height: var(--line-thickness);
   border-radius: 999px;
   background-color: var(--color-accent);
+  /* обвідка кольору тла назовні: лінія не зливається з рисками під нею; тінь, а не border — розмір і центр лінії не міняються */
+  box-shadow: 0 0 0 0.25rem var(--color-background);
   /* центр лінії — на доріжці */
   bottom: calc(var(--track-inset) - var(--line-thickness) / 2 + var(--fraction) * (100% - var(--track-inset) * 2));
 }

@@ -86,6 +86,17 @@ test('the accent line lies on the widest tick', async ({ page }) => {
   }
 });
 
+test('the accent line has a halo in the page colour, day and night', async ({ page }) => {
+  for (const theme of ['day', 'night']) {
+    await page.evaluate((theme) => { document.documentElement.dataset.theme = theme; }, theme);
+    const [shadow, background] = await page.evaluate(() => [
+      getComputedStyle(document.querySelector('.tempo-slider__thumb')).boxShadow,
+      getComputedStyle(document.body).backgroundColor,
+    ]);
+    expect(shadow, theme).toBe(`${background} 0px 0px 0px 4px`);
+  }
+});
+
 test('the accent line follows the pointer while dragging', async ({ page }) => {
   const slider = page.getByRole('slider');
   await slider.fill('280');
