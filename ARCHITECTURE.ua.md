@@ -12,7 +12,7 @@
 | `style.css` | Усі стилі. Токени дизайну в `:root`, нічна тема в `[data-theme="night"]`, далі розділ на кожен блок інтерфейсу. |
 | `script.js` | Вхідний модуль (`type="module"`): DOM і події слайдера темпу й інфо-панелі. |
 | `tempo.js` | Чиста логіка темпу без DOM (`toFraction`, `toTickPosition`), тож її можна тестувати окремо. |
-| `package.json`, `vitest.config.js`, `playwright.config.js` | Інструменти лише для тестів. На сайт нічого з цього не потрапляє. |
+| `package.json`, `vitest.config.js`, `playwright.config.js` | Інструменти лише для тестів; у `package.json` ще й версія проєкту (`version`, теги випусків `vX.Y.Z`). На сайт нічого з цього не потрапляє. |
 | `scripts/serve.js` | Локальний статичний сервер для `npm run dev` і e2e-тестів. Лише для розробки. |
 | `tests/` | `unit/` — тести Vitest на чисту логіку; `e2e/` — тести Playwright у справжньому браузері. |
 | `modern-normalize.css` | Сторонній CSS-ресет, modern-normalize v3.0.1. Не редагувати; власні скидання, на які спирається дизайн (відступи `h1, h2, p`, `font: inherit` для полів і кнопок), — на початку `style.css`. |
