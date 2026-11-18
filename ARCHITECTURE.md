@@ -58,7 +58,9 @@ No build. Run locally through `.claude/launch.json` (the Claude app starts the `
 
 Tests: `npm test` runs Vitest (`tests/unit/`) and then Playwright (`tests/e2e/`, Chromium for now; it starts its own server on port 4174, independent of the one you run). Node is needed only for tests; first-time setup is `npm install` and `npx playwright install chromium`.
 
-Deployment is not set up yet (planned: preview deploy per PR, production only on an explicit release tag).
+Versions are semantic (`MAJOR.MINOR.PATCH`) and live in `package.json`: `0.x` until the site is published, `1.0.0` is the first version on kazachek.me. A release is a deliberate step: a `Release X.Y.Z` commit (`npm version X.Y.Z --no-git-tag-version`) merged through a PR, then a `vX.Y.Z` tag on the merge commit in `main`. The post-commit hook counts commits since the last `v*` tag.
+
+Deployment is not set up yet (planned: preview deploy per PR, production only on an explicit release tag, so for now a release is just a marker).
 
 ## Gotchas
 - Safari does not focus buttons with Tab by default (a macOS setting). Not a bug.
