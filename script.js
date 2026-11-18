@@ -21,38 +21,27 @@ const slider = document.querySelector('.tempo-slider');
 const MIN = Number(input.min);
 const MAX = Number(input.max);
 
-function updateSliderVisuals() {
-  const fraction = toFraction(Number(input.value), MIN, MAX);
-
-  slider.style.setProperty('--fraction', fraction);
-  slider.style.setProperty('--normalized-value', toTickPosition(fraction, TICK_COUNT));
-}
-
-input.addEventListener('input', updateSliderVisuals);
-updateSliderVisuals();
-
-// велике число BPM показує те саме, що й слайдер
+// усе, що показує темп, оновлюється тут і лише тут: і за слайдером, і коли темп змінює код
+// (кнопки «−»/«+» тощо ставлять input.value й кличуть renderTempo — подія input від цього не приходить)
 const bpmFigure = document.querySelector('.bpm-number .big-number__figure');
-
-function updateBpmFigure() {
-  bpmFigure.textContent = input.value;
-}
-
-input.addEventListener('input', updateBpmFigure);
-updateBpmFigure();
-
-// назва темпу біля лінії і її значення в тултіпі
 const tempoTerm = document.querySelector('.tempo-slider__term');
 const tempoMeaning = document.querySelector('.tempo-slider__meaning');
 
-function updateTempoName() {
-  const { name, meaning } = getTempoTerm(Number(input.value));
+function renderTempo() {
+  const bpm = Number(input.value);
+  const fraction = toFraction(bpm, MIN, MAX);
+  slider.style.setProperty('--fraction', fraction);
+  slider.style.setProperty('--normalized-value', toTickPosition(fraction, TICK_COUNT));
+
+  bpmFigure.textContent = bpm;
+
+  const { name, meaning } = getTempoTerm(bpm);
   tempoTerm.textContent = name;
   tempoMeaning.textContent = meaning;
 }
 
-input.addEventListener('input', updateTempoName);
-updateTempoName();
+input.addEventListener('input', renderTempo);
+renderTempo();
 
 // далі кнопка «i»: відкриває й закриває інфо-панель, а показ панелі робить CSS за aria-expanded
 
