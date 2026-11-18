@@ -1,4 +1,4 @@
-import { toFraction, toTickPosition, getTempoTerm } from './tempo.js';
+import { toFraction, toTickPosition, getTempoTerm, describeTempo } from './tempo.js';
 
 // далі весь код для кастомного слайдера
 
@@ -39,7 +39,7 @@ function renderTempo() {
   tempoTerm.title = meaning; // системна підказка браузера біля курсора
 
   // читалка екрана озвучує не голе число, а темп із назвою
-  input.setAttribute('aria-valuetext', `${bpm} BPM, ${name}`);
+  input.setAttribute('aria-valuetext', describeTempo(bpm));
 }
 
 input.addEventListener('input', renderTempo);
@@ -51,9 +51,13 @@ function setTempo(bpm) {
   renderTempo();
 }
 
+// після «−»/«+» фокус на кнопці, тож aria-valuetext слайдера не прозвучить — кажемо темп через live-регіон
+const tempoAnnouncer = document.querySelector('.tempo-announcer');
+
 for (const button of document.querySelectorAll('[data-tempo-step]')) {
   button.addEventListener('click', () => {
     setTempo(Number(input.value) + Number(button.dataset.tempoStep));
+    tempoAnnouncer.textContent = describeTempo(Number(input.value));
   });
 }
 

@@ -27,3 +27,8 @@ export const TEMPO_TERMS = [
 export function getTempoTerm(bpm) {
   return TEMPO_TERMS.findLast((term) => bpm >= term.from);
 }
+
+// як темп звучить для читалки екрана: «92 BPM, Andante»
+export function describeTempo(bpm) {
+  return `${bpm} BPM, ${getTempoTerm(bpm).name}`;
+}
