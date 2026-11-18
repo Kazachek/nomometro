@@ -20,7 +20,14 @@ const types = {
 };
 
 createServer(async (request, response) => {
-  const path = normalize(decodeURIComponent(new URL(request.url, 'http://localhost').pathname));
+  let path;
+  try {
+    path = normalize(decodeURIComponent(new URL(request.url, 'http://localhost').pathname));
+  } catch {
+    // кривий запит (наприклад, обірваний %-код) — відповідаємо 400, а не валимо весь сервер
+    response.writeHead(400).end('Bad request');
+    return;
+  }
   const isHidden = path.split(sep).some((part) => part.startsWith('.') || part === 'node_modules');
   const file = join(root, path.endsWith(sep) ? path + 'index.html' : path);
 
