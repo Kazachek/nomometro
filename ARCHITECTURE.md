@@ -31,7 +31,7 @@ A native `<input type="range">` (30–280 BPM; the bounds live only in its `min`
 - `--fraction` — position within the range, 0–1 (the accent thumb uses it);
 - `--normalized-value` — BPM mapped onto the tick index range (0–49).
 
-CSS then computes each tick's `--distance` from the current value and derives width (exponential falloff) and opacity from it. That part sits behind `@supports` for `exp()`: without it a rule with `var()` would turn width into `auto` instead of falling back, so browsers without `exp()` keep plain 1.125rem ticks. Decorative layers (`ticks`, `thumb`) have `pointer-events: none` so they never steal input from the range.
+CSS then computes each tick's `--distance` from the current value and derives width (exponential falloff) and opacity from it. That part sits behind `@supports` for `exp()`: without it a rule with `var()` would turn width into `auto` instead of falling back, so browsers without `exp()` keep plain 1.125rem ticks. The ends of the scale fade out through a `mask-image` gradient, but the fade never comes closer than `--fade-clearance` (2rem) to the thumb: its stops are `min()`/`max()` of the usual 40%/60% and the thumb position from `--fraction`, so near an end the fade on that side shrinks to nothing and the widest ticks stay visible. Decorative layers (`ticks`, `thumb`) have `pointer-events: none` so they never steal input from the range.
 
 The range reaches `--thumb-reach` (1.5rem) above and below the visible scale, and its invisible native thumb is twice that tall (3rem, like the buttons). So the thumb's centre travels exactly along the scale and matches the accent line, and there is a full touch area around the line even at 30 and 280, where it used to be cut in half by the edge of the input.
 

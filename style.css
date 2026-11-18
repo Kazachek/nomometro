@@ -368,7 +368,17 @@ address {
   display: flex;
   flex-direction: column-reverse;
   gap: 0.375rem;
-  mask-image: linear-gradient(to bottom, transparent, black 40%, black 60%, transparent); 
+  /* краї шкали тануть, але туман не підходить до тягалки ближче за --fade-clearance:
+     коли вона біля краю, туман з того боку стискається й зникає */
+  --fade-clearance: 2rem;
+  --line-from-top: calc((1 - var(--fraction, 0.5)) * 100%);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black min(40%, var(--line-from-top) - var(--fade-clearance)),
+    black max(60%, var(--line-from-top) + var(--fade-clearance)),
+    transparent
+  );
 }
 
 .tempo-slider__tick {
