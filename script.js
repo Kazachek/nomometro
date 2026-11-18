@@ -31,6 +31,16 @@ function updateSliderVisuals() {
 input.addEventListener('input', updateSliderVisuals);
 updateSliderVisuals();
 
+// велике число BPM показує те саме, що й слайдер
+const bpmFigure = document.querySelector('.bpm-number .big-number__figure');
+
+function updateBpmFigure() {
+  bpmFigure.textContent = input.value;
+}
+
+input.addEventListener('input', updateBpmFigure);
+updateBpmFigure();
+
 // далі кнопка «i»: відкриває й закриває інфо-панель, а показ панелі робить CSS за aria-expanded
 
 const infoButton = document.querySelector('.info-button button');

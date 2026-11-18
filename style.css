@@ -105,6 +105,11 @@ body {
   font-weight: 500;
 }
 
+/* цифри в DM Sans різної ширини, тож місце — під найширше число (200), щоб ні число, ні слайдер не стрибали */
+.bpm-number .big-number__figure {
+  min-width: 1.87em;
+}
+
 @media (max-width: 600px) {
   .bpm-number {
     font-size: 9rem;
@@ -386,12 +391,28 @@ address {
   writing-mode: vertical-lr;
   direction: rtl;
   appearance: none;
+  /* виходить за шкалу на пів тягалки вгору й униз, а тягалка заввишки 3rem: її центр ходить рівно по шкалі,
+     тож навколо видимої лінії завжди повна зона дотику, і на 30, і на 280 */
+  --thumb-reach: 1.5rem;
   position: absolute;
-  inset: 0;
+  top: calc(var(--thumb-reach) * -1);
+  left: 0;
   width: 100%;
-  height: 100%;
+  height: calc(100% + var(--thumb-reach) * 2);
   opacity: 0;
   cursor: pointer;
+}
+
+.tempo-slider input::-webkit-slider-thumb {
+  appearance: none;
+  width: 100%;
+  height: calc(var(--thumb-reach) * 2);
+}
+
+.tempo-slider input::-moz-range-thumb {
+  width: 100%;
+  height: calc(var(--thumb-reach) * 2);
+  border: 0;
 }
 
 .tempo-slider input:focus-visible ~ .tempo-slider__thumb {

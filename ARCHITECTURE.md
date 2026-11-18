@@ -33,6 +33,11 @@ A native `<input type="range">` (30–280 BPM; the bounds live only in its `min`
 
 CSS then computes each tick's `--distance` from the current value and derives width (exponential falloff) and opacity from it. That part sits behind `@supports` for `exp()`: without it a rule with `var()` would turn width into `auto` instead of falling back, so browsers without `exp()` keep plain 1.125rem ticks. Decorative layers (`ticks`, `thumb`) have `pointer-events: none` so they never steal input from the range.
 
+The range reaches `--thumb-reach` (1.5rem) above and below the visible scale, and its invisible native thumb is twice that tall (3rem, like the buttons). So the thumb's centre travels exactly along the scale and matches the accent line, and there is a full touch area around the line even at 30 and 280, where it used to be cut in half by the edge of the input.
+
+### BPM number
+On every `input` event of the range `script.js` writes its value into `.big-number__figure`. DM Sans from Google Fonts has no tabular (equal-width) digits, so "111" is less than half as wide as "200". The figure therefore keeps `min-width: 1.87em`, the width of the widest value (200), and stays right-aligned: only the digits change, while the number's edge and the slider never move. The width is in `em`, so it scales with the smaller font on narrow screens.
+
 ### Time signature select
 Uses the customizable `<select>` (`appearance: base-select`) where supported, with a plain styled select as the fallback in `@supports not (appearance: base-select)`.
 
@@ -43,7 +48,7 @@ The base `button` rule sets a 3rem square with a squircle corner (`corner-shape`
 The "i" button toggles its own `aria-expanded`; `script.js` does nothing else. Escape also closes it and, if focus was inside the panel, moves focus back to the button. CSS reacts with `:has()`: the panel shows as a flex sibling of `.page` on desktop (the page narrows), and as a fixed overlay at `max-width: 600px`. While open, the button is pinned to the screen corner above the panel, so it doesn't move with the narrowed page; its corner offset is the same `--page-padding` as the page itself.
 
 ### Not built yet
-Audio, playback, BPM number updates, tap tempo, theme switching, saving settings. See `PLAN.md`.
+Audio, playback, tap tempo, saving settings. See `PLAN.md`.
 
 ## Build and release
 No build. Run locally through `.claude/launch.json` (the Claude app starts the `nomometro` configuration and opens a browser pane) or with `npm run dev` (`scripts/serve.js`, a tiny Node static server on http://localhost:4173: listens on this Mac only, no caching, hides dotfiles and `node_modules`). Opening `index.html` by double-click no longer works: browsers block ES modules from `file://`.
