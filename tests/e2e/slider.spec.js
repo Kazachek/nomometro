@@ -64,6 +64,39 @@ test('the thumb can be grabbed around its line even at both ends', async ({ page
   }
 });
 
+test('the accent line lies on the widest tick', async ({ page }) => {
+  const slider = page.getByRole('slider');
+
+  const gap = async () => {
+    const { y } = await thumbCentre(page);
+    const tick = await page.locator('.tempo-slider__tick').nth(await widestTick(page)).boundingBox();
+    return Math.abs(y - (tick.y + tick.height / 2));
+  };
+
+  // на краях лінія точно на крайній риску
+  for (const value of ['30', '280']) {
+    await slider.fill(value);
+    expect(await gap(), `at ${value}`).toBeLessThanOrEqual(1);
+  }
+
+  // між краями — не далі за пів кроку між рисками (≈4px)
+  for (const value of ['80', '155', '230']) {
+    await slider.fill(value);
+    expect(await gap(), `at ${value}`).toBeLessThanOrEqual(4.5);
+  }
+});
+
+test('the accent line has a halo in the page colour, day and night', async ({ page }) => {
+  for (const theme of ['day', 'night']) {
+    await page.evaluate((theme) => { document.documentElement.dataset.theme = theme; }, theme);
+    const [shadow, background] = await page.evaluate(() => [
+      getComputedStyle(document.querySelector('.tempo-slider__thumb')).boxShadow,
+      getComputedStyle(document.body).backgroundColor,
+    ]);
+    expect(shadow, theme).toBe(`${background} 0px 0px 0px 4px`);
+  }
+});
+
 test('the accent line follows the pointer while dragging', async ({ page }) => {
   const slider = page.getByRole('slider');
   await slider.fill('280');
