@@ -27,13 +27,14 @@ test('the buttons change the tempo by 1 and redraw everything', async ({ page })
 test('the tempo stays within 30–280', async ({ page }) => {
   const slider = page.getByRole('slider');
 
+  // на межі кнопка неактивна; force — щоб клікнути, як людина, і переконатись, що нічого не зміниться
   await slider.fill('280');
-  await plus(page).click();
+  await plus(page).click({ force: true });
   await expect(slider).toHaveValue('280');
   await expect(figure(page)).toHaveText('280');
 
   await slider.fill('30');
-  await minus(page).click();
+  await minus(page).click({ force: true });
   await expect(slider).toHaveValue('30');
   await expect(figure(page)).toHaveText('30');
 });
@@ -47,4 +48,44 @@ test('the buttons work from the keyboard', async ({ page }) => {
   await minus(page).focus();
   await page.keyboard.press('Enter');
   await expect(figure(page)).toHaveText('121');
+});
+
+test('at the bounds the matching button turns inactive', async ({ page }) => {
+  const slider = page.getByRole('slider');
+  await expect(minus(page)).toHaveAttribute('aria-disabled', 'false');
+  await expect(plus(page)).toHaveAttribute('aria-disabled', 'false');
+
+  await slider.fill('30');
+  await expect(minus(page)).toHaveAttribute('aria-disabled', 'true');
+  await expect(plus(page)).toHaveAttribute('aria-disabled', 'false');
+
+  await slider.fill('280');
+  await expect(plus(page)).toHaveAttribute('aria-disabled', 'true');
+  await expect(minus(page)).toHaveAttribute('aria-disabled', 'false');
+
+  await minus(page).click();
+  await expect(plus(page)).toHaveAttribute('aria-disabled', 'false');
+});
+
+test('an inactive button looks muted and keeps focus', async ({ page }) => {
+  await page.getByRole('slider').fill('279');
+  await plus(page).focus();
+  await page.keyboard.press('Enter');
+
+  await expect(figure(page)).toHaveText('280');
+  await expect(plus(page)).toHaveAttribute('aria-disabled', 'true');
+  await expect(plus(page)).toBeFocused();
+
+  // ще одне натискання нічого не міняє, а колір іконки — приглушений
+  await page.keyboard.press('Enter');
+  await expect(figure(page)).toHaveText('280');
+  const [button, muted] = await page.evaluate(() => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--color-text-muted)';
+    document.body.append(probe);
+    const result = [getComputedStyle(document.querySelector('[aria-label="Add tempo"]')).color, getComputedStyle(probe).color];
+    probe.remove();
+    return result;
+  });
+  expect(button).toBe(muted);
 });
