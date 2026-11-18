@@ -8,6 +8,11 @@ const widestTick = (page) =>
 
 const thumbTop = async (page) => (await page.locator('.tempo-slider__thumb').boundingBox()).y;
 
+const thumbCentre = async (page) => {
+  const box = await page.locator('.tempo-slider__thumb').boundingBox();
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+};
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
 });
@@ -43,4 +48,31 @@ test('the widest tick follows the tempo', async ({ page }) => {
 
   await page.keyboard.press('End');
   expect(await widestTick(page)).toBe(49);
+});
+
+test('the thumb can be grabbed around its line even at both ends', async ({ page }) => {
+  const slider = page.getByRole('slider');
+
+  for (const value of ['30', '280']) {
+    await slider.fill(value);
+    const { x, y } = await thumbCentre(page);
+
+    for (const offset of [-20, 0, 20]) {
+      const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.type, [x, y + offset]);
+      expect(hit, `${offset}px from the line at ${value}`).toBe('range');
+    }
+  }
+});
+
+test('the accent line follows the pointer while dragging', async ({ page }) => {
+  const slider = page.getByRole('slider');
+  await slider.fill('280');
+  const { x, y } = await thumbCentre(page);
+
+  await page.mouse.move(x, y - 10);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 90, { steps: 5 });
+
+  expect(Math.abs((await thumbCentre(page)).y - (y + 90))).toBeLessThanOrEqual(2);
+  await page.mouse.up();
 });

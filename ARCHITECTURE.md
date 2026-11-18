@@ -33,6 +33,8 @@ A native `<input type="range">` (30–280 BPM; the bounds live only in its `min`
 
 CSS then computes each tick's `--distance` from the current value and derives width (exponential falloff) and opacity from it. That part sits behind `@supports` for `exp()`: without it a rule with `var()` would turn width into `auto` instead of falling back, so browsers without `exp()` keep plain 1.125rem ticks. Decorative layers (`ticks`, `thumb`) have `pointer-events: none` so they never steal input from the range.
 
+The range reaches `--thumb-reach` (1.5rem) above and below the visible scale, and its invisible native thumb is twice that tall (3rem, like the buttons). So the thumb's centre travels exactly along the scale and matches the accent line, and there is a full touch area around the line even at 30 and 280, where it used to be cut in half by the edge of the input.
+
 ### BPM number
 On every `input` event of the range `script.js` writes its value into `.big-number__figure`. DM Sans from Google Fonts has no tabular (equal-width) digits, so "111" is less than half as wide as "200". The figure therefore keeps `min-width: 1.87em`, the width of the widest value (200), and stays right-aligned: only the digits change, while the number's edge and the slider never move. The width is in `em`, so it scales with the smaller font on narrow screens.
 
