@@ -27,6 +27,19 @@ test('a dark system gives the night theme', async ({ page }) => {
   expect(await themeColor(page)).toBe(NIGHT_BACKGROUND);
 });
 
+test('the browser frame colour is set in <head>, before script.js', async ({ page }) => {
+  // без script.js лишається лише те, що зробив скрипт у <head>
+  await page.route('**/script.js', (route) => route.abort());
+
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  expect(await themeColor(page)).toBe('#262626');
+
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  expect(await themeColor(page)).toBe('#F2EEE6');
+});
+
 test('clicking the toggle switches the theme both ways', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
