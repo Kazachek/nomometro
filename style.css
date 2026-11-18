@@ -110,7 +110,7 @@ body {
   min-width: 1.87em;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   .bpm-number {
     font-size: 9rem;
     line-height: 9rem;
@@ -150,7 +150,7 @@ body {
 }
 
 /* на мобільному панель лягає поверх застосунку, а не поруч */
-@media (max-width: 600px) {
+@media (max-width: 37.5em) {
   .info-panel {
     position: fixed;
     inset: 8.75rem 1rem 1rem;
@@ -433,7 +433,7 @@ address {
 
 .tempo-slider input:focus-visible ~ .tempo-slider__thumb {
   outline: 2px solid var(--color-text);
-  outline-offset: 4px;
+  outline-offset: 0.25rem; /* = обвідка лінії, тож рамка лягає одразу за нею за будь-якого розміру шрифту */
 }
 
 .tempo-slider__thumb {
