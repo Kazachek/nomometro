@@ -463,33 +463,6 @@ address {
   cursor: default;
 }
 
-/* тултіп зі значенням назви: над нею, з'являється на ховері */
-.tempo-slider__meaning {
-  position: absolute;
-  left: -0.75rem;
-  bottom: calc(100% + 0.5rem);
-  padding: 0.375rem 0.75rem;
-  background-color: var(--color-panel);
-  color: var(--color-panel-text);
-  border-radius: 0.75rem;
-  corner-shape: squircle;
-  text-transform: none;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.tempo-slider__name:hover .tempo-slider__meaning {
-  opacity: 1;
-  visibility: visible;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .tempo-slider__meaning {
-    transition: opacity 0.2s ease, visibility 0.2s ease;
-  }
-}
-
 /* футер застосунку */
 .app-footer {
   grid-area: footer;

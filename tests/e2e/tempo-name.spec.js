@@ -1,7 +1,6 @@
 import { test, expect } from '@playwright/test';
 
 const term = (page) => page.locator('.tempo-slider__term');
-const meaning = (page) => page.locator('.tempo-slider__meaning');
 
 const centreY = async (locator) => {
   const box = await locator.boundingBox();
@@ -37,16 +36,12 @@ test('the tempo name sits at the height of the line', async ({ page }) => {
   }
 });
 
-test('hovering the name shows what it means', async ({ page }) => {
+// системну підказку малює браузер, тож перевіряємо її текст у title
+test('the name explains itself in a system tooltip', async ({ page }) => {
+  await expect(term(page)).toHaveAttribute('title', 'Fast, lively');
+
   await page.getByRole('slider').fill('160');
-  await expect(meaning(page)).toBeHidden();
-
-  await term(page).hover();
-  await expect(meaning(page)).toBeVisible();
-  await expect(meaning(page)).toHaveText('Very fast and vibrant');
-
-  await page.mouse.move(0, 0);
-  await expect(meaning(page)).toBeHidden();
+  await expect(term(page)).toHaveAttribute('title', 'Very fast and vibrant');
 });
 
 test('the name does not cover the slider', async ({ page }) => {

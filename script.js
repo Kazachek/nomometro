@@ -25,7 +25,6 @@ const MAX = Number(input.max);
 // (кнопки «−»/«+» тощо ставлять input.value й кличуть renderTempo — подія input від цього не приходить)
 const bpmFigure = document.querySelector('.bpm-number .big-number__figure');
 const tempoTerm = document.querySelector('.tempo-slider__term');
-const tempoMeaning = document.querySelector('.tempo-slider__meaning');
 
 function renderTempo() {
   const bpm = Number(input.value);
@@ -37,7 +36,7 @@ function renderTempo() {
 
   const { name, meaning } = getTempoTerm(bpm);
   tempoTerm.textContent = name;
-  tempoMeaning.textContent = meaning;
+  tempoTerm.title = meaning; // системна підказка браузера біля курсора
 }
 
 input.addEventListener('input', renderTempo);
