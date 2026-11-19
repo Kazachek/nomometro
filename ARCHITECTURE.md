@@ -65,6 +65,7 @@ Deployment is not set up yet (planned: preview deploy per PR, production only on
 ## Gotchas
 - Safari does not focus buttons with Tab by default (a macOS setting). Not a bug.
 - `base-select`, `corner-shape` and math functions like `exp()` in `calc()` are recent: check support before relying on them, keep a fallback. A rule with `var()` and an unknown function is not dropped but breaks at computed-value time, so for those the fallback only works through `@supports`.
+- `index.html` holds what is visible before `script.js` runs (120, Allegro, four markers), so a slow network never shows empty spots; `script.js` draws the same again. `initial-state.spec.js` fails if the two drift apart. Attributes nobody sees (`aria-valuetext`, `title`, `aria-disabled`) live only in `script.js`.
 
 ## Where things live
 - Code: github.com/Kazachek/nomometro (private), branch `main`; work happens in `feat/*`, `fix/*`, `chore/*` branches merged via PR.
