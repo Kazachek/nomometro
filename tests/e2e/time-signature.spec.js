@@ -52,3 +52,17 @@ test('twelve markers fit into the sidebar in a short window', async ({ page }) =
   ]);
   expect(last).toBeLessThanOrEqual(sidebar);
 });
+
+test('changing the signature does not move what sits next to the select', async ({ page }) => {
+  await page.evaluate(() => document.fonts.ready);
+  const layout = () => page.evaluate(() => ({
+    select: Math.round(document.querySelector('.time-sig__options').getBoundingClientRect().width),
+    accented: Math.round(document.querySelector('.accented-toggle').getBoundingClientRect().x),
+  }));
+  const start = await layout();
+
+  for (const signature of APPROVED) {
+    await select(page).selectOption(signature);
+    expect(await layout(), signature).toEqual(start);
+  }
+});
