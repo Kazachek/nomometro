@@ -55,6 +55,10 @@ describe('describeTempo', () => {
     expect(describeTempo(30)).toBe('30 BPM, Largo');
     expect(describeTempo(280)).toBe('280 BPM, Prestissimo');
   });
+
+  it('uses a term that was already looked up', () => {
+    expect(describeTempo(92, 'Andante')).toBe('92 BPM, Andante');
+  });
 });
 
 describe('beatsPerBar', () => {

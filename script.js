@@ -40,7 +40,7 @@ function renderTempo() {
   tempoTerm.title = meaning; // системна підказка браузера біля курсора
 
   // читалка екрана озвучує не голе число, а темп із назвою
-  input.setAttribute('aria-valuetext', describeTempo(bpm));
+  input.setAttribute('aria-valuetext', describeTempo(bpm, name));
 
   // на 30 «−» неактивна, на 280 — «+». aria-disabled, а не disabled: фокус лишається на кнопці, а не зникає
   for (const button of tempoButtons) {
