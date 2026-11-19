@@ -22,7 +22,7 @@ test('the spoken value follows the keyboard', async ({ page }) => {
 
 test('the spoken value follows the minus and plus buttons', async ({ page }) => {
   await slider(page).fill('111');
-  await page.getByRole('button', { name: 'Add tempo' }).click();
+  await page.getByRole('button', { name: 'Increase tempo' }).click();
   await expect(slider(page)).toHaveAttribute('aria-valuetext', '112 BPM, Allegretto');
 });
 
@@ -37,11 +37,11 @@ test('after minus and plus the new tempo goes to a polite live region', async ({
   await expect(announcer(page)).toHaveAttribute('aria-live', 'polite');
   await expect(announcer(page)).toHaveText('');
 
-  await page.getByRole('button', { name: 'Add tempo' }).click();
+  await page.getByRole('button', { name: 'Increase tempo' }).click();
   await expect(announcer(page)).toHaveText('121 BPM, Allegro');
 
-  await page.getByRole('button', { name: 'Subtract tempo' }).click();
-  await page.getByRole('button', { name: 'Subtract tempo' }).click();
+  await page.getByRole('button', { name: 'Decrease tempo' }).click();
+  await page.getByRole('button', { name: 'Decrease tempo' }).click();
   await expect(announcer(page)).toHaveText('119 BPM, Allegretto');
 });
 

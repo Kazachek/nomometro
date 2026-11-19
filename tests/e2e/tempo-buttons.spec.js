@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
-const minus = (page) => page.getByRole('button', { name: 'Subtract tempo' });
-const plus = (page) => page.getByRole('button', { name: 'Add tempo' });
+const minus = (page) => page.getByRole('button', { name: 'Decrease tempo' });
+const plus = (page) => page.getByRole('button', { name: 'Increase tempo' });
 const figure = (page) => page.locator('.bpm-number .big-number__figure');
 
 test.beforeEach(async ({ page }) => {
@@ -83,7 +83,7 @@ test('an inactive button looks muted and keeps focus', async ({ page }) => {
     const probe = document.createElement('span');
     probe.style.color = 'var(--color-text-muted)';
     document.body.append(probe);
-    const result = [getComputedStyle(document.querySelector('[aria-label="Add tempo"]')).color, getComputedStyle(probe).color];
+    const result = [getComputedStyle(document.querySelector('[aria-label="Increase tempo"]')).color, getComputedStyle(probe).color];
     probe.remove();
     return result;
   });

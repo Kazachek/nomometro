@@ -17,7 +17,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('at night the info panel is solid and lighter than the page', async ({ page }) => {
-  await page.getByRole('button', { name: 'Information about Nomometro' }).click();
+  await page.getByRole('button', { name: 'About Nomometro' }).click();
 
   const [panel, body] = await page.evaluate(() => [
     getComputedStyle(document.querySelector('#info-panel')).backgroundColor,
@@ -30,7 +30,7 @@ test('at night the info panel is solid and lighter than the page', async ({ page
 
 test('at night button icons follow the text colour', async ({ page }) => {
   const [button, body] = await page.evaluate(() => [
-    getComputedStyle(document.querySelector('[aria-label="Add tempo"]')).color,
+    getComputedStyle(document.querySelector('[aria-label="Increase tempo"]')).color,
     getComputedStyle(document.body).color,
   ]);
 

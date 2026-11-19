@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const infoButton = (page) => page.getByRole('button', { name: 'Information about Nomometro' });
+const infoButton = (page) => page.getByRole('button', { name: 'About Nomometro' });
 const panel = (page) => page.locator('#info-panel');
 
 test.beforeEach(async ({ page }) => {
