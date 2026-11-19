@@ -28,9 +28,9 @@ export function getTempoTerm(bpm) {
   return TEMPO_TERMS.findLast((term) => bpm >= term.from);
 }
 
-// як темп звучить для читалки екрана: «92 BPM, Andante»
-export function describeTempo(bpm) {
-  return `${bpm} BPM, ${getTempoTerm(bpm).name}`;
+// як темп звучить для читалки екрана: «92 BPM, Andante». Назву можна передати, якщо її вже знайшли
+export function describeTempo(bpm, name = getTempoTerm(bpm).name) {
+  return `${bpm} BPM, ${name}`;
 }
 
 // скільки долей у такті: верхня цифра розміру («6/8» → 6). Одна доля — один клік і один маркер
