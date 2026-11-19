@@ -247,18 +247,6 @@ address {
   cursor: pointer;
 }
 
-.theme-toggle__input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
 .theme-toggle__track {
   display: inline-flex;
   align-items: center;
@@ -610,18 +598,6 @@ address {
   align-items: center;
   gap: 0.5rem;
   cursor: pointer;
-}
-
-.accented-toggle__input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
 }
 
 .accented-toggle__track {
