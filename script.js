@@ -69,16 +69,17 @@ for (const button of tempoButtons) {
   });
 }
 
-// маркери в сайдбарі: стільки, скільки долей у такті; перший — акцентний
+// маркери в сайдбарі: стільки, скільки долей у такті; перший — акцентний, якщо ввімкнено «Accented»
 const sidebar = document.querySelector('.sidebar');
 const timeSignature = document.querySelector('.time-sig__options');
+const accentToggle = document.querySelector('.accented-toggle__input');
 
 function renderMarkers() {
   const markers = Array.from({ length: beatsPerBar(timeSignature.value) }, (_, index) => {
     const marker = document.createElement('div');
     marker.className = 'marker';
     const thumb = document.createElement('div');
-    thumb.className = index === 0 ? 'marker__thumb marker__thumb--accented' : 'marker__thumb';
+    thumb.className = index === 0 && accentToggle.checked ? 'marker__thumb marker__thumb--accented' : 'marker__thumb';
     marker.append(thumb);
     return marker;
   });
@@ -86,6 +87,7 @@ function renderMarkers() {
 }
 
 timeSignature.addEventListener('change', renderMarkers);
+accentToggle.addEventListener('change', renderMarkers);
 renderMarkers();
 
 // далі кнопка «i»: відкриває й закриває інфо-панель, а показ панелі робить CSS за aria-expanded
