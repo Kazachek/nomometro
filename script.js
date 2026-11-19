@@ -1,4 +1,4 @@
-import { toFraction, toTickPosition, getTempoTerm, describeTempo } from './tempo.js';
+import { toFraction, toTickPosition, getTempoTerm, describeTempo, beatsPerBar } from './tempo.js';
 
 // далі весь код для кастомного слайдера
 
@@ -68,6 +68,25 @@ for (const button of tempoButtons) {
     tempoAnnouncer.textContent = describeTempo(Number(input.value));
   });
 }
+
+// маркери в сайдбарі: стільки, скільки долей у такті; перший — акцентний
+const sidebar = document.querySelector('.sidebar');
+const timeSignature = document.querySelector('.time-sig__options');
+
+function renderMarkers() {
+  const markers = Array.from({ length: beatsPerBar(timeSignature.value) }, (_, index) => {
+    const marker = document.createElement('div');
+    marker.className = 'marker';
+    const thumb = document.createElement('div');
+    thumb.className = index === 0 ? 'marker__thumb marker__thumb--accented' : 'marker__thumb';
+    marker.append(thumb);
+    return marker;
+  });
+  sidebar.replaceChildren(...markers);
+}
+
+timeSignature.addEventListener('change', renderMarkers);
+renderMarkers();
 
 // далі кнопка «i»: відкриває й закриває інфо-панель, а показ панелі робить CSS за aria-expanded
 

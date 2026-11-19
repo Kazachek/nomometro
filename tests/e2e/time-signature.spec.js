@@ -17,3 +17,38 @@ test('the select offers exactly the approved time signatures', async ({ page }) 
 test('4/4 is selected by default', async ({ page }) => {
   await expect(select(page)).toHaveValue('4/4');
 });
+
+const markers = (page) => page.locator('.sidebar .marker');
+
+test('the sidebar shows one marker per beat, the first one accented', async ({ page }) => {
+  await expect(markers(page)).toHaveCount(4);
+
+  for (const [signature, beats] of [['6/8', 6], ['12/8', 12], ['2/4', 2], ['7/4', 7]]) {
+    await select(page).selectOption(signature);
+    await expect(markers(page)).toHaveCount(beats);
+    await expect(page.locator('.sidebar .marker__thumb--accented')).toHaveCount(1);
+    await expect(markers(page).first().locator('.marker__thumb')).toHaveClass(/marker__thumb--accented/);
+  }
+});
+
+test('more markers do not move the tempo block', async ({ page }) => {
+  const position = () => page.evaluate(() => {
+    const box = (s) => document.querySelector(s).getBoundingClientRect();
+    return { slider: [box('.tempo-slider').x, box('.tempo-slider').y], figure: [box('.big-number__figure').x, box('.big-number__figure').y] };
+  });
+  const before = await position();
+
+  await select(page).selectOption('12/8');
+  await expect(markers(page)).toHaveCount(12);
+  expect(await position()).toEqual(before);
+});
+
+test('twelve markers fit into the sidebar in a short window', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 500 });
+  await select(page).selectOption('12/8');
+  const [sidebar, last] = await page.evaluate(() => [
+    document.querySelector('.sidebar').getBoundingClientRect().bottom,
+    [...document.querySelectorAll('.sidebar .marker')].at(-1).getBoundingClientRect().bottom,
+  ]);
+  expect(last).toBeLessThanOrEqual(sidebar);
+});

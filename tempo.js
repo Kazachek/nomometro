@@ -32,3 +32,8 @@ export function getTempoTerm(bpm) {
 export function describeTempo(bpm) {
   return `${bpm} BPM, ${getTempoTerm(bpm).name}`;
 }
+
+// скільки долей у такті: верхня цифра розміру («6/8» → 6). Одна доля — один клік і один маркер
+export function beatsPerBar(signature) {
+  return Number.parseInt(signature, 10);
+}
