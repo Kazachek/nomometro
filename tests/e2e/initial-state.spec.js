@@ -7,6 +7,7 @@ const visibleState = (page) => page.evaluate(() => ({
   term: document.querySelector('.tempo-slider__term').textContent.trim(),
   tempo: document.querySelector('.tempo-slider input').value,
   signature: document.querySelector('.time-sig__options').value,
+  accent: document.querySelector('.accented-toggle__input').checked,
   markers: document.querySelectorAll('.sidebar .marker').length,
   accented: [...document.querySelectorAll('.sidebar .marker__thumb')].map((t) => t.classList.contains('marker__thumb--accented')),
 }));
