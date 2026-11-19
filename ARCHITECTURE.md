@@ -11,7 +11,7 @@ Ukrainian translation: `ARCHITECTURE.ua.md`. Keep both in sync.
 | `index.html` | The whole UI: header (logo, theme toggle), sidebar (beat markers), main (BPM number, tempo slider), footer (time signature, accent toggle, controls, info button), info panel. |
 | `style.css` | All styles. Design tokens in `:root`, night theme in `[data-theme="night"]`, then one section per UI block. |
 | `script.js` | Entry module (`type="module"`): DOM and events for the tempo slider and info panel. |
-| `tempo.js` | Pure tempo logic with no DOM (`toFraction`, `toTickPosition`, tempo names `TEMPO_TERMS` / `getTempoTerm`, `describeTempo` for screen readers), so it can be unit-tested. |
+| `tempo.js` | Pure tempo logic with no DOM (`toFraction`, `toTickPosition`, tempo names `TEMPO_TERMS` / `getTempoTerm`, `describeTempo` for screen readers, `beatsPerBar` for the time signature), so it can be unit-tested. |
 | `package.json`, `vitest.config.js`, `playwright.config.js` | Dev-only tooling for tests; `package.json` also holds the project version (`version`, release tags `vX.Y.Z`). Nothing here ships to the site. |
 | `scripts/serve.js` | Local static server for `npm run dev` and the e2e tests. Dev-only. |
 | `tests/` | `unit/` — Vitest tests for pure logic; `e2e/` — Playwright tests in a real browser. |
@@ -42,7 +42,7 @@ On every `input` event of the range `renderTempo()` in `script.js` writes its va
 `tempo.js` keeps Kyrylo's table of tempo names with their meanings (`TEMPO_TERMS`). The source ranges overlap and leave gaps, so each name applies from its own lower bound up to the next one (`getTempoTerm(bpm)`); Larghissimo (<20 BPM) never fits into 30–280, so everything below 45 is Largo. On every `input` event `script.js` writes the name into `.tempo-slider__term` and the meaning into its `title`. The name sits to the right of the accent line, 1.25rem past its end, and shares its height through `--line-center` (the same custom property the line uses). It lies outside the range input, so hovering it never gets in the way of dragging. The meaning shows as the browser's own tooltip next to the cursor on hover (`title`), not a custom one.
 
 ### Time signature select
-Uses the customizable `<select>` (`appearance: base-select`) where supported, with a plain styled select as the fallback in `@supports not (appearance: base-select)`.
+Uses the customizable `<select>` (`appearance: base-select`) where supported, with a plain styled select as the fallback in `@supports not (appearance: base-select)`. It offers the approved list (2/4 … 12/8, 4/4 by default). On `change` `renderMarkers()` rebuilds the sidebar: one marker per beat, `beatsPerBar("6/8")` = 6 (one unit of the signature is one click and one marker), the first marker accented. The sidebar is its own grid column of fixed width, so more markers never move the tempo block; twelve fit even in a 500px-tall window.
 
 ### Buttons
 The base `button` rule sets a 3rem square with a squircle corner (`corner-shape`, behind `@supports`). Local buttons override `width/height/corner-shape/padding`. Play/pause icons switch on `aria-pressed`.
