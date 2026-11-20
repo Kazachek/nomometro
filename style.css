@@ -29,13 +29,21 @@ button, input, select, textarea {
   --dark-100:   rgb(var(--dark-rgb) / 10%);
   --salmon-800: rgb(var(--salmon-rgb) / 100%);
 
+  /* денні значення ролей — записані один раз: ними ж користуються світлі панелі вночі */
+  --day-background: var(--light-800);
+  --day-surface:    var(--light-200);
+  --day-border:     var(--light-100);
+  --day-text:       var(--dark-800);
+  --day-text-muted: var(--dark-200);
+  --day-more-muted: var(--dark-100);
+
   /* семантика кольорів */
-  --color-background: var(--light-800);
-  --color-surface:     var(--light-200);
-  --color-border:      var(--light-100);
-  --color-text:        var(--dark-800);
-  --color-text-muted:  var(--dark-200);
-  --color-more-muted:  var(--dark-100);
+  --color-background: var(--day-background);
+  --color-surface:     var(--day-surface);
+  --color-border:      var(--day-border);
+  --color-text:        var(--day-text);
+  --color-text-muted:  var(--day-text-muted);
+  --color-more-muted:  var(--day-more-muted);
   --color-accent:      var(--salmon-800);
   --color-panel:       var(--white);
   --color-panel-text:  var(--dark-800);
@@ -62,12 +70,12 @@ button, input, select, textarea {
 /* усередині світлої панелі й на кнопці «i», що лежить поверх неї, діють денні ролі */
 [data-theme="night"] .info-panel,
 [data-theme="night"] .info-button button[aria-expanded="true"] {
-  --color-background: var(--light-800);
-  --color-surface:     var(--light-200);
-  --color-border:      var(--light-100);
-  --color-text:        var(--dark-800);
-  --color-text-muted:  var(--dark-200);
-  --color-more-muted:  var(--dark-100);
+  --color-background: var(--day-background);
+  --color-surface:     var(--day-surface);
+  --color-border:      var(--day-border);
+  --color-text:        var(--day-text);
+  --color-text-muted:  var(--day-text-muted);
+  --color-more-muted:  var(--day-more-muted);
 }
 
 body {
@@ -267,7 +275,6 @@ address {
   padding: 0.25rem;
   border-radius: 999px;
   background-color: var(--color-more-muted);
-  transition: background-color 0.2s ease;
 }
 
 .theme-toggle__thumb {
@@ -275,16 +282,27 @@ address {
   height: 0.5rem;
   border-radius: 50%;
   background-color: var(--color-text);
-  transition: transform 0.2s ease;
 }
 
-.theme-toggle__input:checked ~ .theme-toggle__track {
-  background-color: var(--color-accent);
+/* плавно — лише коли людина не просила менше руху */
+@media (prefers-reduced-motion: no-preference) {
+  .theme-toggle__track {
+    transition: background-color 0.2s ease;
+  }
+
+  .theme-toggle__thumb {
+    transition: transform 0.2s ease;
+  }
 }
 
+/* ховер — доріжка на крок темніша за шкалою (more-muted → text-muted), як тло кнопок */
+.theme-toggle:hover .theme-toggle__track {
+  background-color: var(--color-text-muted);
+}
+
+/* увімкнено (ніч) — лише точка внизу; доріжка й точка тих самих кольорів, що й вимкнено */
 .theme-toggle__input:checked ~ .theme-toggle__track .theme-toggle__thumb {
   transform: translateY(1rem);
-  background-color: var(--color-background);
 }
 
 .theme-toggle__input:focus-visible ~ .theme-toggle__track {
@@ -586,12 +604,12 @@ address {
 
   /* світлий список і вночі — як інфо-панель; окремим правилом, бо ::picker(select), невідомий браузеру, зламав би весь список селекторів */
   [data-theme="night"] .time-sig__options::picker(select) {
-    --color-background: var(--light-800);
-    --color-surface:     var(--light-200);
-    --color-border:      var(--light-100);
-    --color-text:        var(--dark-800);
-    --color-text-muted:  var(--dark-200);
-    --color-more-muted:  var(--dark-100);
+    --color-background: var(--day-background);
+    --color-surface:     var(--day-surface);
+    --color-border:      var(--day-border);
+    --color-text:        var(--day-text);
+    --color-text-muted:  var(--day-text-muted);
+    --color-more-muted:  var(--day-more-muted);
   }
 
   .time-sig__options::picker(select) {
@@ -607,7 +625,6 @@ address {
   }
 
   .time-sig__options--inside {
-    background-color: none;
     corner-shape: squircle;
     border-radius: 0.75rem;
     height: 2rem;
@@ -666,7 +683,6 @@ address {
   padding: 0.25rem;
   border-radius: 50%;
   background-color: var(--color-more-muted);
-  transition: background-color 0.2s ease;
 }
 
 .accented-toggle__thumb {
@@ -674,12 +690,27 @@ address {
   height: 0.5rem;
   border-radius: 50%;
   background-color: var(--color-text);
-  transition: transform 0.2s ease;
   opacity: 0;
+}
+
+/* плавно (точка з'являється, коло темнішає на ховері) — лише коли людина не просила менше руху */
+@media (prefers-reduced-motion: no-preference) {
+  .accented-toggle__track {
+    transition: background-color 0.2s ease;
+  }
+
+  .accented-toggle__thumb {
+    transition: opacity 0.2s ease;
+  }
 }
 
 .accented-toggle__input:checked ~ .accented-toggle__track .accented-toggle__thumb {
   opacity: 1;
+}
+
+/* ховер — коло на крок темніше за шкалою (more-muted → text-muted), як доріжка перемикача теми */
+.accented-toggle:hover .accented-toggle__track {
+  background-color: var(--color-text-muted);
 }
 
 .accented-toggle__input:focus-visible ~ .accented-toggle__track {

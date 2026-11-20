@@ -11,6 +11,11 @@ describe('clampTempo', () => {
   it('rounds to a whole number', () => {
     expect(clampTempo(92.6, 30, 280)).toBe(93);
   });
+
+  it('gives null for something that is not a number', () => {
+    expect(clampTempo(Number.NaN, 30, 280)).toBeNull();
+    expect(clampTempo(Infinity, 30, 280)).toBeNull();
+  });
 });
 
 describe('toFraction', () => {

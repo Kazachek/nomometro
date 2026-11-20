@@ -1,7 +1,9 @@
 // чиста логіка темпу: без DOM, тож її можна тестувати окремо
 
-// темп у межах шкали й цілим числом: так його тримає й сам range, а стан має збігатися зі слайдером
+// темп у межах шкали й цілим числом: так його тримає й сам range, а стан має збігатися зі слайдером.
+// Не число (NaN, Infinity) — null: такий темп ігноруємо, щоб на екрані не з'явилось «NaN»
 export function clampTempo(bpm, min, max) {
+  if (!Number.isFinite(bpm)) return null;
   return Math.min(max, Math.max(min, Math.round(bpm)));
 }
 

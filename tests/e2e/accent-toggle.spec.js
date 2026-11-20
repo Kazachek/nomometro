@@ -36,3 +36,30 @@ test('the accent setting survives a time signature change', async ({ page }) => 
   await expect(page.locator('.sidebar .marker')).toHaveCount(7);
   await expect(accented(page)).toHaveCount(0);
 });
+
+test('hovering the Accented toggle darkens its circle one step, day and night', async ({ page }) => {
+  for (const [scheme, rest, hover] of [
+    ['light', 'rgba(38, 38, 38, 0.1)', 'rgba(38, 38, 38, 0.2)'],
+    ['dark', 'rgba(242, 238, 230, 0.2)', 'rgba(242, 238, 230, 0.4)'],
+  ]) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.goto('/');
+    const circle = page.locator('.accented-toggle__track');
+    const colour = () => circle.evaluate((el) => getComputedStyle(el).backgroundColor);
+
+    await page.mouse.move(0, 0);
+    await expect.poll(colour, { message: `${scheme}, at rest` }).toBe(rest);
+    await page.locator('.accented-toggle').hover();
+    await expect.poll(colour, { message: `${scheme}, hovered` }).toBe(hover);
+  }
+});
+
+test('the Accented dot fades in rather than popping up', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const transition = await page.locator('.accented-toggle__thumb').evaluate((el) => {
+    const s = getComputedStyle(el);
+    return [s.transitionProperty, s.transitionDuration];
+  });
+  expect(transition).toEqual(['opacity', '0.2s']);
+});
