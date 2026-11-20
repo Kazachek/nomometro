@@ -275,7 +275,6 @@ address {
   padding: 0.25rem;
   border-radius: 999px;
   background-color: var(--color-more-muted);
-  transition: background-color 0.2s ease;
 }
 
 .theme-toggle__thumb {
@@ -283,7 +282,17 @@ address {
   height: 0.5rem;
   border-radius: 50%;
   background-color: var(--color-text);
-  transition: transform 0.2s ease;
+}
+
+/* плавно — лише коли людина не просила менше руху */
+@media (prefers-reduced-motion: no-preference) {
+  .theme-toggle__track {
+    transition: background-color 0.2s ease;
+  }
+
+  .theme-toggle__thumb {
+    transition: transform 0.2s ease;
+  }
 }
 
 /* ховер — доріжка на крок темніша за шкалою (more-muted → text-muted), як тло кнопок */
@@ -674,7 +683,6 @@ address {
   padding: 0.25rem;
   border-radius: 50%;
   background-color: var(--color-more-muted);
-  transition: background-color 0.2s ease;
 }
 
 .accented-toggle__thumb {
@@ -682,9 +690,18 @@ address {
   height: 0.5rem;
   border-radius: 50%;
   background-color: var(--color-text);
-  /* точка з'являється плавно */
-  transition: opacity 0.2s ease;
   opacity: 0;
+}
+
+/* плавно (точка з'являється, коло темнішає на ховері) — лише коли людина не просила менше руху */
+@media (prefers-reduced-motion: no-preference) {
+  .accented-toggle__track {
+    transition: background-color 0.2s ease;
+  }
+
+  .accented-toggle__thumb {
+    transition: opacity 0.2s ease;
+  }
 }
 
 .accented-toggle__input:checked ~ .accented-toggle__track .accented-toggle__thumb {
