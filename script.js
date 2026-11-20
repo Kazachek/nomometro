@@ -1,4 +1,5 @@
-import { toFraction, toTickPosition, getTempoTerm, describeTempo, beatsPerBar } from './tempo.js';
+import { clampTempo, toFraction, toTickPosition, getTempoTerm, describeTempo, beatsPerBar } from './tempo.js';
+import { createStore } from './state.js';
 
 // далі весь код для кастомного слайдера
 
@@ -12,23 +13,43 @@ for (let i = 0; i < TICK_COUNT; i++) {
   ticksContainer.appendChild(tick);
 }
 
-// далі весь код для кастомної тягалки слайдеру
+// елементи, які показують стан і змінюють його
 
 const input = document.querySelector('.tempo-slider input');
 const slider = document.querySelector('.tempo-slider');
+const bpmFigure = document.querySelector('.bpm-number .big-number__figure');
+const tempoTerm = document.querySelector('.tempo-slider__term');
+const tempoButtons = document.querySelectorAll('[data-tempo-step]');
+const tempoAnnouncer = document.querySelector('.tempo-announcer');
+const sidebar = document.querySelector('.sidebar');
+const timeSignature = document.querySelector('.time-sig__options');
+const accentToggle = document.querySelector('.accented-toggle__input');
+const themeToggle = document.querySelector('.theme-toggle__input');
+const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+const systemPrefersDark = matchMedia('(prefers-color-scheme: dark)');
 
 // межі темпу — лише в атрибутах min/max у index.html
 const MIN = Number(input.min);
 const MAX = Number(input.max);
 
-// усе, що показує темп, оновлюється тут і лише тут: і за слайдером, і коли темп змінює код
-// (кнопки «−»/«+» тощо ставлять input.value й кличуть renderTempo — подія input від цього не приходить)
-const bpmFigure = document.querySelector('.bpm-number .big-number__figure');
-const tempoTerm = document.querySelector('.tempo-slider__term');
-const tempoButtons = document.querySelectorAll('[data-tempo-step]');
+// стан застосунку. Початкові значення — з розмітки (видимі значення за замовчуванням живуть в index.html);
+// у фазі 4 сюди ж ляже збережене. theme — ручний вибір людини, null — як у системі
+const store = createStore({
+  bpm: Number(input.value),
+  signature: timeSignature.value,
+  accented: accentToggle.checked,
+  theme: null,
+});
 
-function renderTempo() {
-  const bpm = Number(input.value);
+// темп з будь-якого джерела (слайдер, «−»/«+», далі tap tempo) — у межах шкали й цілим
+function setTempo(bpm) {
+  store.set({ bpm: clampTempo(bpm, MIN, MAX) });
+}
+
+// далі сторінка малюється зі стану: кожна частина — лише коли змінилось те, що вона показує
+
+function renderTempo({ bpm }) {
+  input.value = bpm;
   const fraction = toFraction(bpm, MIN, MAX);
   slider.style.setProperty('--fraction', fraction);
   slider.style.setProperty('--normalized-value', toTickPosition(fraction, TICK_COUNT));
@@ -50,45 +71,60 @@ function renderTempo() {
   }
 }
 
-input.addEventListener('input', renderTempo);
-renderTempo();
-
-// темп з коду (кнопки «−»/«+», далі tap tempo й збереження): range сам тримає значення в межах min/max
-function setTempo(bpm) {
-  input.value = bpm;
-  renderTempo();
-}
-
-// після «−»/«+» фокус на кнопці, тож aria-valuetext слайдера не прозвучить — кажемо темп через live-регіон
-const tempoAnnouncer = document.querySelector('.tempo-announcer');
-
-for (const button of tempoButtons) {
-  button.addEventListener('click', () => {
-    setTempo(Number(input.value) + Number(button.dataset.tempoStep));
-    tempoAnnouncer.textContent = describeTempo(Number(input.value));
-  });
-}
-
 // маркери в сайдбарі: стільки, скільки долей у такті; перший — акцентний, якщо ввімкнено «Accented»
-const sidebar = document.querySelector('.sidebar');
-const timeSignature = document.querySelector('.time-sig__options');
-const accentToggle = document.querySelector('.accented-toggle__input');
-
-function renderMarkers() {
-  const markers = Array.from({ length: beatsPerBar(timeSignature.value) }, (_, index) => {
+function renderMarkers({ signature, accented }) {
+  timeSignature.value = signature;
+  accentToggle.checked = accented;
+  const markers = Array.from({ length: beatsPerBar(signature) }, (_, index) => {
     const marker = document.createElement('div');
     marker.className = 'marker';
     const thumb = document.createElement('div');
-    thumb.className = index === 0 && accentToggle.checked ? 'marker__thumb marker__thumb--accented' : 'marker__thumb';
+    thumb.className = index === 0 && accented ? 'marker__thumb marker__thumb--accented' : 'marker__thumb';
     marker.append(thumb);
     return marker;
   });
   sidebar.replaceChildren(...markers);
 }
 
-timeSignature.addEventListener('change', renderMarkers);
-accentToggle.addEventListener('change', renderMarkers);
-renderMarkers();
+// тема: вибір людини, а поки його немає — як у системі. Початкову тему вже поставив скрипт у <head>
+function renderTheme({ theme }) {
+  const shown = theme ?? (systemPrefersDark.matches ? 'night' : 'day');
+  document.documentElement.dataset.theme = shown;
+  themeToggle.checked = shown === 'night';
+  // колір рамки браузера на телефоні — з самої сторінки, щоб не дублювати hex зі style.css
+  themeColorMeta.content = getComputedStyle(document.body).backgroundColor;
+}
+
+store.subscribe((state, changed) => {
+  if (changed.includes('bpm')) renderTempo(state);
+  if (changed.includes('signature') || changed.includes('accented')) renderMarkers(state);
+  if (changed.includes('theme')) renderTheme(state);
+});
+
+renderTempo(store.get());
+renderMarkers(store.get());
+renderTheme(store.get());
+
+// далі дії людини: вони лише міняють стан
+
+input.addEventListener('input', () => setTempo(Number(input.value)));
+
+// після «−»/«+» фокус на кнопці, тож aria-valuetext слайдера не прозвучить — кажемо темп через live-регіон
+for (const button of tempoButtons) {
+  button.addEventListener('click', () => {
+    setTempo(store.get().bpm + Number(button.dataset.tempoStep));
+    tempoAnnouncer.textContent = describeTempo(store.get().bpm);
+  });
+}
+
+timeSignature.addEventListener('change', () => store.set({ signature: timeSignature.value }));
+accentToggle.addEventListener('change', () => store.set({ accented: accentToggle.checked }));
+themeToggle.addEventListener('change', () => store.set({ theme: themeToggle.checked ? 'night' : 'day' }));
+
+// поки людина не вибрала тему сама, вона йде за системою
+systemPrefersDark.addEventListener('change', () => {
+  if (store.get().theme === null) renderTheme(store.get());
+});
 
 // далі кнопка «i»: відкриває й закриває інфо-панель, а показ панелі робить CSS за aria-expanded
 
@@ -114,28 +150,3 @@ document.addEventListener('keydown', (event) => {
   setInfoPanelOpen(false);
   if (focusWasInPanel) infoButton.focus();
 });
-
-// далі перемикач теми: початкову тему вже поставив скрипт у <head>; вибір живе до перезавантаження (запам'ятовування — у фазі 4)
-
-const themeToggle = document.querySelector('.theme-toggle__input');
-const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-const systemPrefersDark = matchMedia('(prefers-color-scheme: dark)');
-let themeChosenByUser = false;
-
-function applyTheme(theme) {
-  document.documentElement.dataset.theme = theme;
-  themeToggle.checked = theme === 'night';
-  // колір рамки браузера на телефоні — з самої сторінки, щоб не дублювати hex зі style.css
-  themeColorMeta.content = getComputedStyle(document.body).backgroundColor;
-}
-
-themeToggle.addEventListener('change', () => {
-  themeChosenByUser = true;
-  applyTheme(themeToggle.checked ? 'night' : 'day');
-});
-
-systemPrefersDark.addEventListener('change', (event) => {
-  if (!themeChosenByUser) applyTheme(event.matches ? 'night' : 'day');
-});
-
-applyTheme(document.documentElement.dataset.theme);

@@ -1,5 +1,10 @@
 // чиста логіка темпу: без DOM, тож її можна тестувати окремо
 
+// темп у межах шкали й цілим числом: так його тримає й сам range, а стан має збігатися зі слайдером
+export function clampTempo(bpm, min, max) {
+  return Math.min(max, Math.max(min, Math.round(bpm)));
+}
+
 export function toFraction(value, min, max) {
   return (value - min) / (max - min);
 }
