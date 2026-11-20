@@ -683,6 +683,11 @@ address {
   opacity: 1;
 }
 
+/* ховер — коло на крок темніше за шкалою (more-muted → text-muted), як доріжка перемикача теми */
+.accented-toggle:hover .accented-toggle__track {
+  background-color: var(--color-text-muted);
+}
+
 .accented-toggle__input:focus-visible ~ .accented-toggle__track {
   outline: 2px solid var(--color-text);
   outline-offset: 2px;
