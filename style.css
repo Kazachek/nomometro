@@ -617,6 +617,11 @@ address {
     align-items: center;
   }
 
+  /* проміжок між пунктами, щоб підсвітки сусідніх (ховер і вибраний) не зливались */
+  .time-sig__options--inside + .time-sig__options--inside {
+    margin-top: 0.125rem;
+  }
+
   .time-sig__options--inside:hover {
     background-color: var(--color-more-muted);
   }

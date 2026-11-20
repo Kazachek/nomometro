@@ -66,3 +66,10 @@ test('changing the signature does not move what sits next to the select', async 
     expect(await layout(), signature).toEqual(start);
   }
 });
+
+test('list items have a 2px gap between them', async ({ page }) => {
+  await select(page).click();
+  const gaps = await select(page).locator('option').evaluateAll((options) =>
+    options.slice(1).map((o, i) => o.getBoundingClientRect().top - options[i].getBoundingClientRect().bottom));
+  expect(gaps).toEqual(Array(gaps.length).fill(2));
+});
