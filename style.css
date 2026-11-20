@@ -39,6 +39,7 @@ button, input, select, textarea {
   --color-accent:      var(--salmon-800);
   --color-panel:       var(--white);
   --color-panel-text:  var(--dark-800);
+  --color-panel-text-muted: var(--dark-400);
 
   /* розрадяка для типографіки */
   --tracking-tight: 0.02em;
@@ -55,9 +56,18 @@ button, input, select, textarea {
   --color-text:        var(--light-800);
   --color-text-muted:  var(--light-200);
   --color-more-muted: var(--light-100);
-  /* панель лежить поверх вмісту, тож лише суцільна й трохи світліша за тло */
-  --color-panel:       color-mix(in srgb, var(--light-800) 20%, var(--dark-800));
-  --color-panel-text:  var(--light-800);
+  /* панелі в Nomometro світлі в обох темах (рішення Kyrylo, лише для метронома), тож --color-panel* тут не міняються */
+}
+
+/* усередині світлої панелі й на кнопці «i», що лежить поверх неї, діють денні ролі */
+[data-theme="night"] .info-panel,
+[data-theme="night"] .info-button button[aria-expanded="true"] {
+  --color-background: var(--light-800);
+  --color-surface:     var(--light-200);
+  --color-border:      var(--light-100);
+  --color-text:        var(--dark-800);
+  --color-text-muted:  var(--dark-200);
+  --color-more-muted:  var(--dark-100);
 }
 
 body {
@@ -189,7 +199,7 @@ body {
 }
 
 address {
-  color: var(--color-text-muted);
+  color: var(--color-panel-text-muted);
 }
 
 .info-panel__coffee {
@@ -556,6 +566,16 @@ address {
     outline: 2px solid var(--color-text);
     outline-offset: 2px;
     border-radius: 999px;
+  }
+
+  /* світлий список і вночі — як інфо-панель; окремим правилом, бо ::picker(select), невідомий браузеру, зламав би весь список селекторів */
+  [data-theme="night"] .time-sig__options::picker(select) {
+    --color-background: var(--light-800);
+    --color-surface:     var(--light-200);
+    --color-border:      var(--light-100);
+    --color-text:        var(--dark-800);
+    --color-text-muted:  var(--dark-200);
+    --color-more-muted:  var(--dark-100);
   }
 
   .time-sig__options::picker(select) {
