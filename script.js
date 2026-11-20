@@ -41,9 +41,10 @@ const store = createStore({
   theme: null,
 });
 
-// темп з будь-якого джерела (слайдер, «−»/«+», далі tap tempo) — у межах шкали й цілим
+// темп з будь-якого джерела (слайдер, «−»/«+», далі tap tempo) — у межах шкали й цілим; не число лишає попередній
 function setTempo(bpm) {
-  store.set({ bpm: clampTempo(bpm, MIN, MAX) });
+  const clamped = clampTempo(bpm, MIN, MAX);
+  if (clamped !== null) store.set({ bpm: clamped });
 }
 
 // далі сторінка малюється зі стану: кожна частина — лише коли змінилось те, що вона показує
