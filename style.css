@@ -616,7 +616,6 @@ address {
   }
 
   .time-sig__options--inside {
-    background-color: none;
     corner-shape: squircle;
     border-radius: 0.75rem;
     height: 2rem;
@@ -683,7 +682,8 @@ address {
   height: 0.5rem;
   border-radius: 50%;
   background-color: var(--color-text);
-  transition: transform 0.2s ease;
+  /* точка з'являється плавно */
+  transition: opacity 0.2s ease;
   opacity: 0;
 }
 

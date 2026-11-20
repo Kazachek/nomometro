@@ -53,3 +53,13 @@ test('hovering the Accented toggle darkens its circle one step, day and night', 
     await expect.poll(colour, { message: `${scheme}, hovered` }).toBe(hover);
   }
 });
+
+test('the Accented dot fades in rather than popping up', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const transition = await page.locator('.accented-toggle__thumb').evaluate((el) => {
+    const s = getComputedStyle(el);
+    return [s.transitionProperty, s.transitionDuration];
+  });
+  expect(transition).toEqual(['opacity', '0.2s']);
+});
