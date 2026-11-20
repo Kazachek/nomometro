@@ -1,5 +1,17 @@
 import { describe, it, expect } from 'vitest';
-import { toFraction, toTickPosition, getTempoTerm, describeTempo, beatsPerBar } from '../../tempo.js';
+import { clampTempo, toFraction, toTickPosition, getTempoTerm, describeTempo, beatsPerBar } from '../../tempo.js';
+
+describe('clampTempo', () => {
+  it('keeps the tempo within the range', () => {
+    expect(clampTempo(29, 30, 280)).toBe(30);
+    expect(clampTempo(281, 30, 280)).toBe(280);
+    expect(clampTempo(120, 30, 280)).toBe(120);
+  });
+
+  it('rounds to a whole number', () => {
+    expect(clampTempo(92.6, 30, 280)).toBe(93);
+  });
+});
 
 describe('toFraction', () => {
   it('maps the ends of the range to 0 and 1', () => {
