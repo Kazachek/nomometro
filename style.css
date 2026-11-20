@@ -278,13 +278,9 @@ address {
   transition: transform 0.2s ease;
 }
 
-.theme-toggle__input:checked ~ .theme-toggle__track {
-  background-color: var(--color-accent);
-}
-
+/* увімкнено (ніч) — лише точка внизу; доріжка й точка тих самих кольорів, що й вимкнено */
 .theme-toggle__input:checked ~ .theme-toggle__track .theme-toggle__thumb {
   transform: translateY(1rem);
-  background-color: var(--color-background);
 }
 
 .theme-toggle__input:focus-visible ~ .theme-toggle__track {

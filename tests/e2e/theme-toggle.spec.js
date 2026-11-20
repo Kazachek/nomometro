@@ -77,3 +77,16 @@ test('the theme follows the system until the user picks one', async ({ page }) =
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(html(page)).toHaveAttribute('data-theme', 'day');
 });
+
+test('at night the toggle keeps quiet colours: light 100 track, text-coloured thumb', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+
+  const [track, thumb, text] = await page.evaluate(() => [
+    getComputedStyle(document.querySelector('.theme-toggle__track')).backgroundColor,
+    getComputedStyle(document.querySelector('.theme-toggle__thumb')).backgroundColor,
+    getComputedStyle(document.body).color,
+  ]);
+  expect(track).toBe('rgba(242, 238, 230, 0.2)');
+  expect(thumb).toBe(text);
+});
