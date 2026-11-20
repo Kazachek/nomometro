@@ -1,0 +1,42 @@
+import { test, expect } from '@playwright/test';
+
+// у Nomometro панелі світлі в обох темах (рішення Kyrylo): інфо-панель і список розмірів такту
+const WHITE = 'rgb(255, 255, 255)';
+const DARK = 'rgb(38, 38, 38)';
+const DARK_400 = 'rgba(38, 38, 38, 0.4)';
+const DARK_100 = 'rgba(38, 38, 38, 0.1)';
+const LIGHT = 'rgb(242, 238, 230)';
+
+const setTheme = (page, theme) => page.evaluate((theme) => { document.documentElement.dataset.theme = theme; }, theme);
+const style = (page, selector, pseudo) => page.evaluate(([selector, pseudo]) => {
+  const s = getComputedStyle(document.querySelector(selector), pseudo);
+  return { background: s.backgroundColor, color: s.color };
+}, [selector, pseudo]);
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+});
+
+for (const theme of ['day', 'night']) {
+  test(`the info panel is white with dark text, ${theme}`, async ({ page }) => {
+    await setTheme(page, theme);
+    await page.getByRole('button', { name: 'About Nomometro' }).click();
+
+    expect(await style(page, '#info-panel')).toEqual({ background: WHITE, color: DARK });
+    // кнопка «i» лежить поверх панелі — темна, як удень
+    expect(await style(page, '[aria-label="About Nomometro"]')).toEqual({ background: DARK, color: LIGHT });
+    expect((await style(page, '.info-panel address')).color).toBe(DARK_400);
+  });
+
+  test(`the time signature list is white with dark items, ${theme}`, async ({ page }) => {
+    await setTheme(page, theme);
+
+    expect((await style(page, '.time-sig__options', '::picker(select)')).background).toBe(WHITE);
+    expect(await style(page, '.time-sig__options option:checked')).toEqual({ background: DARK_100, color: DARK });
+  });
+}
+
+test('the pill itself still follows the theme', async ({ page }) => {
+  await setTheme(page, 'night');
+  expect((await style(page, '.time-sig__options button')).background).toBe(LIGHT);
+});
