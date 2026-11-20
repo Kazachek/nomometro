@@ -46,3 +46,14 @@ test('the chevron sits inside the pill, at its right edge', async ({ page }) => 
   expect(pill.right - chevron.right).toBeCloseTo(6, 0);
   expect(Math.abs((pill.top + pill.bottom) / 2 - (chevron.top + chevron.bottom) / 2)).toBeLessThanOrEqual(0.5);
 });
+
+test('the chevron turns up while the list is open', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const rotate = () => page.locator('.time-sig__chevron path').evaluate((path) => getComputedStyle(path).rotate);
+
+  expect(await rotate()).toBe('none');
+  await page.getByRole('combobox', { name: 'Time signature' }).click();
+  expect(await rotate()).toBe('180deg');
+  await page.keyboard.press('Escape');
+  expect(await rotate()).toBe('none');
+});

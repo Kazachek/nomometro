@@ -510,6 +510,22 @@ address {
   pointer-events: none;
 }
 
+/* відкритий список — шеврон догори; обертається навколо власного центру, а не центру квадрата 20×20 */
+.time-sig__chevron path {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.time-sig__options:open + .time-sig__chevron path {
+  rotate: 180deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .time-sig__chevron path {
+    transition: rotate 0.2s ease;
+  }
+}
+
 @supports not (appearance: base-select) {
   .time-sig__options {
     appearance: none;
