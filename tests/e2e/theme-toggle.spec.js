@@ -90,3 +90,20 @@ test('at night the toggle keeps quiet colours: light 100 track, text-coloured th
   expect(track).toBe('rgba(242, 238, 230, 0.2)');
   expect(thumb).toBe(text);
 });
+
+test('hovering the toggle darkens its track one step, day and night', async ({ page }) => {
+  for (const [scheme, rest, hover] of [
+    ['light', 'rgba(38, 38, 38, 0.1)', 'rgba(38, 38, 38, 0.2)'],
+    ['dark', 'rgba(242, 238, 230, 0.2)', 'rgba(242, 238, 230, 0.4)'],
+  ]) {
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+    await page.goto('/');
+    const track = page.locator('.theme-toggle__track');
+    const colour = () => track.evaluate((el) => getComputedStyle(el).backgroundColor);
+
+    await page.mouse.move(0, 0);
+    await expect.poll(colour, { message: `${scheme}, at rest` }).toBe(rest);
+    await page.locator('.theme-toggle').hover();
+    await expect.poll(colour, { message: `${scheme}, hovered` }).toBe(hover);
+  }
+});

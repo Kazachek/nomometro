@@ -278,6 +278,11 @@ address {
   transition: transform 0.2s ease;
 }
 
+/* ховер — доріжка на крок темніша за шкалою (more-muted → text-muted), як тло кнопок */
+.theme-toggle:hover .theme-toggle__track {
+  background-color: var(--color-text-muted);
+}
+
 /* увімкнено (ніч) — лише точка внизу; доріжка й точка тих самих кольорів, що й вимкнено */
 .theme-toggle__input:checked ~ .theme-toggle__track .theme-toggle__thumb {
   transform: translateY(1rem);
