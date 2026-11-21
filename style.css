@@ -21,9 +21,13 @@ button, input, select, textarea {
   /* палітра з відсотками прозорості */
   --white:      rgb(var(--white-rgb));
   --light-800:  rgb(var(--light-rgb) / 100%);
+  --light-600:  rgb(var(--light-rgb) / 80%);
+  --light-400:  rgb(var(--light-rgb) / 60%);
   --light-200:  rgb(var(--light-rgb) / 40%);
   --light-100:  rgb(var(--light-rgb) / 20%);
   --dark-800:   rgb(var(--dark-rgb) / 100%);
+  --dark-700:   rgb(var(--dark-rgb) / 80%);
+  --dark-600:   rgb(var(--dark-rgb) / 60%);
   --dark-400:   rgb(var(--dark-rgb) / 40%);
   --dark-200:   rgb(var(--dark-rgb) / 20%);
   --dark-100:   rgb(var(--dark-rgb) / 10%);
@@ -34,6 +38,7 @@ button, input, select, textarea {
   --day-surface:    var(--light-200);
   --day-border:     var(--light-100);
   --day-text:       var(--dark-800);
+  --day-text-hover: var(--dark-700);
   --day-text-muted: var(--dark-200);
   --day-more-muted: var(--dark-100);
 
@@ -42,6 +47,7 @@ button, input, select, textarea {
   --color-surface:     var(--day-surface);
   --color-border:      var(--day-border);
   --color-text:        var(--day-text);
+  --color-text-hover:  var(--day-text-hover); /* тло кольору тексту на ховері (пігулка) */
   --color-text-muted:  var(--day-text-muted);
   --color-more-muted:  var(--day-more-muted);
   --color-accent:      var(--salmon-800);
@@ -62,6 +68,7 @@ button, input, select, textarea {
   --color-surface:     var(--dark-400);
   --color-border:      var(--dark-100);
   --color-text:        var(--light-800);
+  --color-text-hover:  var(--light-600);
   --color-text-muted:  var(--light-200);
   --color-more-muted: var(--light-100);
   /* панелі в Nomometro світлі в обох темах (рішення Kyrylo, лише для метронома), тож --color-panel* тут не міняються */
@@ -74,6 +81,7 @@ button, input, select, textarea {
   --color-surface:     var(--day-surface);
   --color-border:      var(--day-border);
   --color-text:        var(--day-text);
+  --color-text-hover:  var(--day-text-hover);
   --color-text-muted:  var(--day-text-muted);
   --color-more-muted:  var(--day-more-muted);
 }
@@ -544,6 +552,14 @@ address {
   }
 }
 
+/* ховер пігулки плавний — лише коли людина не просила менше руху */
+@media (prefers-reduced-motion: no-preference) {
+  select.time-sig__options,
+  .time-sig__options button {
+    transition: background-color 0.2s ease;
+  }
+}
+
 @supports not (appearance: base-select) {
   .time-sig__options {
     appearance: none;
@@ -565,6 +581,10 @@ address {
     outline: 2px solid var(--color-text);
     outline-offset: 2px;
     border-radius: 999px;
+  }
+
+  select.time-sig__options:hover {
+    background-color: var(--color-text-hover);
   }
 }
 
@@ -596,6 +616,11 @@ address {
     corner-shape: round;
   }
 
+  /* ховер — тло на крок світліше за шкалою (dark 700 удень, light 600 уночі); наведення ловить сам select, не кнопка в ньому */
+  .time-sig__options:hover button {
+    background-color: var(--color-text-hover);
+  }
+
   select.time-sig__options:focus-visible {
     outline: 2px solid var(--color-text);
     outline-offset: 2px;
@@ -608,6 +633,7 @@ address {
     --color-surface:     var(--day-surface);
     --color-border:      var(--day-border);
     --color-text:        var(--day-text);
+    --color-text-hover:  var(--day-text-hover);
     --color-text-muted:  var(--day-text-muted);
     --color-more-muted:  var(--day-more-muted);
   }

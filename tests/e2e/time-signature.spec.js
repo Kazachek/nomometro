@@ -73,3 +73,21 @@ test('list items have a 2px gap between them', async ({ page }) => {
     options.slice(1).map((o, i) => o.getBoundingClientRect().top - options[i].getBoundingClientRect().bottom));
   expect(gaps).toEqual(Array(gaps.length).fill(2));
 });
+
+test('hovering the pill lightens it one step: dark 700 by day, light 600 at night', async ({ page }) => {
+  for (const [scheme, rest, hover] of [
+    ['light', 'rgb(38, 38, 38)', 'rgba(38, 38, 38, 0.8)'],
+    ['dark', 'rgb(242, 238, 230)', 'rgba(242, 238, 230, 0.8)'],
+  ]) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.goto('/');
+    const pill = page.locator('.time-sig__options button');
+    const colour = () => pill.evaluate((el) => getComputedStyle(el).backgroundColor);
+
+    await page.mouse.move(0, 0);
+    await expect.poll(colour, { message: `${scheme}, at rest` }).toBe(rest);
+    const box = await select(page).boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await expect.poll(colour, { message: `${scheme}, hovered` }).toBe(hover);
+  }
+});
