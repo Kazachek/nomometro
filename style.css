@@ -25,12 +25,14 @@ button, input, select, textarea {
   --light-400:  rgb(var(--light-rgb) / 60%);
   --light-200:  rgb(var(--light-rgb) / 40%);
   --light-100:  rgb(var(--light-rgb) / 20%);
+  --light-50:   rgb(var(--light-rgb) / 5%);
   --dark-800:   rgb(var(--dark-rgb) / 100%);
   --dark-700:   rgb(var(--dark-rgb) / 80%);
   --dark-600:   rgb(var(--dark-rgb) / 60%);
   --dark-400:   rgb(var(--dark-rgb) / 40%);
   --dark-200:   rgb(var(--dark-rgb) / 20%);
   --dark-100:   rgb(var(--dark-rgb) / 10%);
+  --dark-50:    rgb(var(--dark-rgb) / 5%);
   --salmon-800: rgb(var(--salmon-rgb) / 100%);
 
   /* денні значення ролей — записані один раз: ними ж користуються світлі панелі вночі */
@@ -41,6 +43,7 @@ button, input, select, textarea {
   --day-text-hover: var(--dark-700);
   --day-text-muted: var(--dark-200);
   --day-more-muted: var(--dark-100);
+  --day-disabled:   var(--dark-50);
 
   /* семантика кольорів */
   --color-background: var(--day-background);
@@ -50,6 +53,7 @@ button, input, select, textarea {
   --color-text-hover:  var(--day-text-hover); /* тло кольору тексту на ховері (пігулка) */
   --color-text-muted:  var(--day-text-muted);
   --color-more-muted:  var(--day-more-muted);
+  --color-disabled:    var(--day-disabled); /* тло неактивної кнопки */
   --color-accent:      var(--salmon-800);
   --color-panel:       var(--white);
   --color-panel-text:  var(--dark-800);
@@ -71,6 +75,7 @@ button, input, select, textarea {
   --color-text-hover:  var(--light-600);
   --color-text-muted:  var(--light-200);
   --color-more-muted: var(--light-100);
+  --color-disabled:    var(--light-50);
   /* панелі в Nomometro світлі в обох темах (рішення Kyrylo, лише для метронома), тож --color-panel* тут не міняються */
 }
 
@@ -84,6 +89,7 @@ button, input, select, textarea {
   --color-text-hover:  var(--day-text-hover);
   --color-text-muted:  var(--day-text-muted);
   --color-more-muted:  var(--day-more-muted);
+  --color-disabled:    var(--day-disabled);
 }
 
 body {
@@ -636,6 +642,7 @@ address {
     --color-text-hover:  var(--day-text-hover);
     --color-text-muted:  var(--day-text-muted);
     --color-more-muted:  var(--day-more-muted);
+    --color-disabled:    var(--day-disabled);
   }
 
   .time-sig__options::picker(select) {
@@ -797,13 +804,12 @@ button:active {
 }
 
 /* неактивна кнопка (наприклад, «+» на 280): іконка напівпрозора, ховер і натиск не реагують; фокус лишається */
-button[aria-disabled="true"] {
+/* неактивна: тло dark 50 / light 50, іконка dark 200 / light 200 (рішення Kyrylo); ховер нічого не міняє */
+button[aria-disabled="true"],
+button[aria-disabled="true"]:hover {
+  background-color: var(--color-disabled);
   color: var(--color-text-muted);
   cursor: default;
-}
-
-button[aria-disabled="true"]:hover {
-  background-color: var(--color-more-muted);
 }
 
 button[aria-disabled="true"]:active {
