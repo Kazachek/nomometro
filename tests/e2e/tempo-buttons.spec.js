@@ -89,3 +89,22 @@ test('an inactive button looks muted and keeps focus', async ({ page }) => {
   });
   expect(button).toBe(muted);
 });
+
+test('an inactive button: dark 50 background and dark 200 icon by day, light 50 and light 200 at night, hover or not', async ({ page }) => {
+  for (const [scheme, background, icon] of [
+    ['light', 'rgba(38, 38, 38, 0.05)', 'rgba(38, 38, 38, 0.2)'],
+    ['dark', 'rgba(242, 238, 230, 0.05)', 'rgba(242, 238, 230, 0.4)'],
+  ]) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.goto('/');
+    await page.getByRole('slider').fill('280');
+    const look = () => plus(page).evaluate((el) => {
+      const s = getComputedStyle(el);
+      return [s.backgroundColor, s.color];
+    });
+
+    await expect.poll(look, { message: `${scheme}, at rest` }).toEqual([background, icon]);
+    await plus(page).hover({ force: true });
+    await expect.poll(look, { message: `${scheme}, hovered` }).toEqual([background, icon]);
+  }
+});
