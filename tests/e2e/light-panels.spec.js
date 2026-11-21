@@ -38,5 +38,6 @@ for (const theme of ['day', 'night']) {
 
 test('the pill itself still follows the theme', async ({ page }) => {
   await setTheme(page, 'night');
-  expect((await style(page, '.time-sig__options button')).background).toBe(LIGHT);
+  // колір пігулки переходить плавно, тож чекаємо кінця переходу
+  await expect.poll(async () => (await style(page, '.time-sig__options button')).background).toBe(LIGHT);
 });
