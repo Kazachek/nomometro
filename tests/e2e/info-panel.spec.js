@@ -56,3 +56,18 @@ test('on a narrow screen the panel lies over the page', async ({ page }) => {
   await expect(panel(page)).toBeVisible();
   await expect(panel(page)).toHaveCSS('position', 'fixed');
 });
+
+test('the panel takes 30% of the window but never more than 40rem', async ({ page }) => {
+  for (const width of [1440, 1920, 2560, 3440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'About Nomometro' }).click();
+    // відсотки рахуються від ширини батька без його внутрішніх відступів
+    const [panelWidth, containerWidth] = await panel(page).evaluate((el) => {
+      const parent = getComputedStyle(el.parentElement);
+      return [el.getBoundingClientRect().width, el.parentElement.clientWidth - parseFloat(parent.paddingLeft) - parseFloat(parent.paddingRight)];
+    });
+    // 40rem = 640px за звичайного розміру шрифту
+    expect(Math.abs(panelWidth - Math.min(containerWidth * 0.3, 640)), `${width}px window`).toBeLessThanOrEqual(1);
+  }
+});
