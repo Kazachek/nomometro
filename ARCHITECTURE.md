@@ -53,7 +53,7 @@ Uses the customizable `<select>` (`appearance: base-select`) where supported, wi
 The base `button` rule sets a 3rem square with a squircle corner (`corner-shape`, behind `@supports`). Local buttons override `width/height/corner-shape/padding`. Play/pause icons switch on `aria-pressed`.
 
 ### Info panel
-The "i" button toggles its own `aria-expanded`; `script.js` does nothing else. Escape also closes it and, if focus was inside the panel, moves focus back to the button. CSS reacts with `:has()`: the panel shows as a flex sibling of `.page` on desktop (the page narrows), and as a fixed overlay at `max-width: 37.5em` (600px at the default font size; in `em`, so it switches earlier when the user enlarges the text). While open, the button is pinned to the screen corner above the panel, so it doesn't move with the narrowed page; its corner offset is the same `--page-padding` as the page itself.
+The "i" button toggles its own `aria-expanded`; `script.js` does nothing else. Escape also closes it and, if focus was inside the panel, moves focus back to the button. CSS reacts with `:has()`: the panel shows as a flex sibling of `.page` on desktop (the page narrows), and as a fixed overlay at `max-width: 37.5em` (600px at the default font size; in `em`, so it switches earlier when the user enlarges the text). While open, the button is pinned to the screen corner above the panel, so it doesn't move with the narrowed page; its corner offset is the same `--page-padding` as the page itself. The panel is `min(30%, 40rem)` wide: a fixed share of the window, so the proportions stay the same on any screen, but no wider than 40rem (640px), so lines stay readable on ultra-wide monitors.
 
 ### Not built yet
 Audio, playback, tap tempo, saving settings. See `PLAN.md`.

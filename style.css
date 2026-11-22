@@ -179,7 +179,8 @@ body {
 /* стилі інформаційної панелі */
 
 .info-panel {
-  width: 30%;
+  /* третина вікна, щоб пропорції були однакові на різних екранах; не ширше 40rem, щоб рядки на дуже широких моніторах не ставали задовгими */
+  width: min(30%, 40rem);
   overflow: hidden;
   background-color: var(--color-panel);
   color: var(--color-panel-text);
