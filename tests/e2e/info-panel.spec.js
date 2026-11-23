@@ -71,3 +71,18 @@ test('the panel takes 30% of the window but never more than 40rem', async ({ pag
     expect(Math.abs(panelWidth - Math.min(containerWidth * 0.3, 640)), `${width}px window`).toBeLessThanOrEqual(1);
   }
 });
+
+test('the info button shows "i" while closed and a cross while open', async ({ page }) => {
+  const info = infoButton(page).locator('.info-button__icon--info');
+  const close = infoButton(page).locator('.info-button__icon--close');
+  await expect(info).toBeVisible();
+  await expect(close).toBeHidden();
+
+  await infoButton(page).click();
+  await expect(info).toBeHidden();
+  await expect(close).toBeVisible();
+
+  await infoButton(page).click();
+  await expect(info).toBeVisible();
+  await expect(close).toBeHidden();
+});
