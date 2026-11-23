@@ -865,3 +865,9 @@ button[aria-disabled="true"]:active {
   background-color: var(--color-text);
   color: var(--color-background);
 }
+
+/* закрита панель — іконка «i», відкрита — хрестик */
+.info-button button[aria-expanded="true"] .info-button__icon--info,
+.info-button button:not([aria-expanded="true"]) .info-button__icon--close {
+  display: none;
+}
