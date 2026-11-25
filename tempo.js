@@ -15,6 +15,14 @@ export function toTickPosition(fraction, tickCount) {
   return fraction * (tickCount - 1);
 }
 
+// темп, коли тягнуть назву темпу: від темпу в мить захоплення, на стільки, на скільки зсунувся вказівник.
+// deltaY — як у браузері, вниз додатне, тож угору темп росте; trackLength — довжина доріжки від min до max.
+// Відлік від місця захоплення, а не від абсолютної висоти: у мить натискання темп не стрибає.
+// Межі й округлення — справа clampTempo
+export function tempoFromDrag(startBpm, deltaY, trackLength, min, max) {
+  return startBpm - (deltaY / trackLength) * (max - min);
+}
+
 // назви темпів за таблицею Kyrylo. Діапазони в ній перекриваються й мають дірки,
 // тож правило таке: назва діє від своєї нижньої межі до нижньої межі наступної.
 // Larghissimo (<20 BPM) у наш діапазон 30–280 не потрапляє, тож нижче 45 — Largo.

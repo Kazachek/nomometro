@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { clampTempo, toFraction, toTickPosition, getTempoTerm, describeTempo, beatsPerBar } from '../../tempo.js';
+import { clampTempo, toFraction, toTickPosition, tempoFromDrag, getTempoTerm, describeTempo, beatsPerBar } from '../../tempo.js';
 
 describe('clampTempo', () => {
   it('keeps the tempo within the range', () => {
@@ -37,6 +37,22 @@ describe('toTickPosition', () => {
 
   it('lands between ticks for values in between', () => {
     expect(toTickPosition(0.5, 50)).toBe(24.5);
+  });
+});
+
+describe('tempoFromDrag', () => {
+  // доріжка 250px на 30–280: рівно 1 BPM на піксель
+  it('keeps the tempo where it was grabbed until the pointer moves', () => {
+    expect(tempoFromDrag(120, 0, 250, 30, 280)).toBe(120);
+  });
+
+  it('raises the tempo when dragged up and lowers it when dragged down', () => {
+    expect(tempoFromDrag(120, -40, 250, 30, 280)).toBe(160);
+    expect(tempoFromDrag(120, 40, 250, 30, 280)).toBe(80);
+  });
+
+  it('scales the move to the length of the track', () => {
+    expect(tempoFromDrag(120, -50, 500, 30, 280)).toBe(145);
   });
 });
 

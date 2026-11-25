@@ -1,4 +1,4 @@
-import { clampTempo, toFraction, toTickPosition, getTempoTerm, describeTempo, beatsPerBar } from './tempo.js';
+import { clampTempo, toFraction, toTickPosition, tempoFromDrag, getTempoTerm, describeTempo, beatsPerBar } from './tempo.js';
 import { createStore } from './state.js';
 import { createScheduler } from './scheduler.js';
 import { playClick } from './audio.js';
@@ -21,6 +21,7 @@ const input = document.querySelector('.tempo-slider input');
 const slider = document.querySelector('.tempo-slider');
 const bpmFigure = document.querySelector('.bpm-number .big-number__figure');
 const tempoTerm = document.querySelector('.tempo-slider__term');
+const tempoName = document.querySelector('.tempo-slider__name');
 const tempoButtons = document.querySelectorAll('[data-tempo-step]');
 const tempoAnnouncer = document.querySelector('.tempo-announcer');
 const sidebar = document.querySelector('.sidebar');
@@ -150,6 +151,30 @@ renderTheme(store.get());
 // далі дії людини: вони лише міняють стан
 
 input.addEventListener('input', () => setTempo(Number(input.value)));
+
+// назва темпу — друга ручка слайдера: за неї теж можна тягнути вгору-вниз
+let nameDrag = null; // { startY, startBpm, trackLength }, поки тягнуть
+
+tempoName.addEventListener('pointerdown', (event) => {
+  if (event.button !== 0) return;
+  event.preventDefault(); // без виділення тексту назви під час тягання
+  tempoName.setPointerCapture(event.pointerId); // рух і відпускання приходять сюди, навіть коли вказівник утік з назви
+  // як при таганні самого слайдера: фокус на ньому, далі можна стрілками, але без рамки — це мишка, не клавіатура
+  input.focus({ focusVisible: false });
+  // доріжка — від центру нижньої риски до центру верхньої, тобто шлях лінії від 30 до 280
+  const trackLength = ticksContainer.clientHeight - ticksContainer.firstElementChild.offsetHeight;
+  nameDrag = { startY: event.clientY, startBpm: store.get().bpm, trackLength };
+});
+
+tempoName.addEventListener('pointermove', (event) => {
+  if (!nameDrag) return;
+  const { startY, startBpm, trackLength } = nameDrag;
+  setTempo(tempoFromDrag(startBpm, event.clientY - startY, trackLength, MIN, MAX));
+});
+
+for (const type of ['pointerup', 'pointercancel']) {
+  tempoName.addEventListener(type, () => { nameDrag = null; });
+}
 
 // після «−»/«+» фокус на кнопці, тож aria-valuetext слайдера не прозвучить — кажемо темп через live-регіон
 for (const button of tempoButtons) {
