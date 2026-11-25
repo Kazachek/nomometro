@@ -832,11 +832,11 @@ button[aria-disabled="true"]:active {
   display: none;
 }
 
-.play-button[aria-pressed="true"] .play-button__icon--play {
+.play-button[data-playing="true"] .play-button__icon--play {
   display: none;
 }
 
-.play-button[aria-pressed="true"] .play-button__icon--pause {
+.play-button[data-playing="true"] .play-button__icon--pause {
   display: block;
 }
 

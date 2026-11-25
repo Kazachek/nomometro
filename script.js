@@ -1,5 +1,7 @@
 import { clampTempo, toFraction, toTickPosition, getTempoTerm, describeTempo, beatsPerBar } from './tempo.js';
 import { createStore } from './state.js';
+import { createScheduler } from './scheduler.js';
+import { playClick } from './audio.js';
 
 // далі весь код для кастомного слайдера
 
@@ -25,6 +27,7 @@ const sidebar = document.querySelector('.sidebar');
 const timeSignature = document.querySelector('.time-sig__options');
 const accentToggle = document.querySelector('.accented-toggle__input');
 const themeToggle = document.querySelector('.theme-toggle__input');
+const playButton = document.querySelector('.play-button');
 const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 const systemPrefersDark = matchMedia('(prefers-color-scheme: dark)');
 
@@ -33,12 +36,13 @@ const MIN = Number(input.min);
 const MAX = Number(input.max);
 
 // стан застосунку. Початкові значення — з розмітки (видимі значення за замовчуванням живуть в index.html);
-// у фазі 4 сюди ж ляже збережене. theme — ручний вибір людини, null — як у системі
+// у фазі 4 сюди ж ляже збережене. theme — ручний вибір людини, null — як у системі; playing — чи звучить метроном
 const store = createStore({
   bpm: Number(input.value),
   signature: timeSignature.value,
   accented: accentToggle.checked,
   theme: null,
+  playing: false,
 });
 
 // темп з будь-якого джерела (слайдер, «−»/«+», далі tap tempo) — у межах шкали й цілим; не число лишає попередній
@@ -96,8 +100,45 @@ function renderTheme({ theme }) {
   themeColorMeta.content = getComputedStyle(document.body).backgroundColor;
 }
 
+// звук: планувальник щоразу бере свіжий стан, тож темп, розмір і акцент міняються на ходу
+const TICK_INTERVAL = 25; // мс: так часто таймер ставить кліки в чергу наперед
+let context = null;
+let output = null;
+let timer = null;
+
+const scheduler = createScheduler({
+  getSettings: () => store.get(),
+  onBeat: ({ time, accent }) => playClick(context, output, time, accent),
+});
+
+function startSound() {
+  // AudioContext — лише з дотику людини: інакше браузер (особливо Safari на iOS) звуку не дасть
+  context ??= new AudioContext();
+  context.resume();
+  // свій вихід на кожен запуск: на паузі його відключаємо, і кліки, що вже стоять у черзі, не дозвучують
+  output = context.createGain();
+  output.connect(context.destination);
+  scheduler.start(context.currentTime + 0.05);
+  scheduler.tick(context.currentTime);
+  timer = setInterval(() => scheduler.tick(context.currentTime), TICK_INTERVAL);
+}
+
+function stopSound() {
+  clearInterval(timer);
+  output.disconnect();
+}
+
+// Play/Pause: читалка чує назву кнопки («Play» ↔ «Pause»), а вигляд іде за data-playing
+function renderPlaying({ playing }) {
+  playButton.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  playButton.dataset.playing = String(playing);
+  if (playing) startSound();
+  else stopSound();
+}
+
 store.subscribe((state, changed) => {
   if (changed.includes('bpm')) renderTempo(state);
+  if (changed.includes('playing')) renderPlaying(state);
   if (changed.includes('signature') || changed.includes('accented')) renderMarkers(state);
   if (changed.includes('theme')) renderTheme(state);
 });
@@ -121,6 +162,7 @@ for (const button of tempoButtons) {
 timeSignature.addEventListener('change', () => store.set({ signature: timeSignature.value }));
 accentToggle.addEventListener('change', () => store.set({ accented: accentToggle.checked }));
 themeToggle.addEventListener('change', () => store.set({ theme: themeToggle.checked ? 'night' : 'day' }));
+playButton.addEventListener('click', () => store.set({ playing: !store.get().playing }));
 
 // поки людина не вибрала тему сама, вона йде за системою
 systemPrefersDark.addEventListener('change', () => {

@@ -1,0 +1,94 @@
+import { describe, it, expect } from 'vitest';
+import { createScheduler, secondsPerBeat, LOOKAHEAD } from '../../scheduler.js';
+
+// планувальник із налаштуваннями, які тест може міняти на ходу, і списком поставлених кліків
+function setup(initial = {}) {
+  const settings = { bpm: 120, signature: '4/4', accented: true, ...initial };
+  const beats = [];
+  const scheduler = createScheduler({ getSettings: () => settings, onBeat: (b) => beats.push(b) });
+  return { settings, beats, scheduler };
+}
+
+// крутить таймер, як браузер: кожні 25 мс до часу until
+function run(scheduler, from, until) {
+  for (let now = from; now <= until + 1e-9; now += 0.025) scheduler.tick(now);
+}
+
+const times = (beats) => beats.map((b) => Number(b.time.toFixed(6)));
+
+describe('secondsPerBeat', () => {
+  it('turns BPM into the gap between clicks', () => {
+    expect(secondsPerBeat(60)).toBe(1);
+    expect(secondsPerBeat(120)).toBe(0.5);
+  });
+});
+
+describe('createScheduler', () => {
+  it('schedules clicks evenly at the tempo, starting at the start time', () => {
+    const { beats, scheduler } = setup({ bpm: 120 });
+    scheduler.start(1);
+    run(scheduler, 1, 3);
+    expect(times(beats).slice(0, 5)).toEqual([1, 1.5, 2, 2.5, 3]);
+  });
+
+  it('schedules only a little ahead of now', () => {
+    const { beats, scheduler } = setup({ bpm: 60 });
+    scheduler.start(0);
+    scheduler.tick(0);
+    expect(beats).toHaveLength(1);
+    scheduler.tick(1 - LOOKAHEAD + 0.01);
+    expect(beats).toHaveLength(2);
+  });
+
+  it('accents the first beat of every bar', () => {
+    const { beats, scheduler } = setup({ bpm: 120, signature: '3/4' });
+    scheduler.start(0);
+    run(scheduler, 0, 2.9);
+    expect(beats.map((b) => b.beat)).toEqual([0, 1, 2, 0, 1, 2]);
+    expect(beats.map((b) => b.accent)).toEqual([true, false, false, true, false, false]);
+  });
+
+  it('plays no accent when Accented is off', () => {
+    const { beats, scheduler } = setup({ accented: false });
+    scheduler.start(0);
+    run(scheduler, 0, 2);
+    expect(beats.some((b) => b.accent)).toBe(false);
+  });
+
+  it('applies a new tempo from the next click', () => {
+    const { settings, beats, scheduler } = setup({ bpm: 120 });
+    scheduler.start(0);
+    run(scheduler, 0, 1); // кліки на 0, 0.5, 1
+    settings.bpm = 60;
+    run(scheduler, 1.025, 3.1);
+    expect(times(beats).slice(0, 5)).toEqual([0, 0.5, 1, 2, 3]);
+  });
+
+  it('applies a new time signature from the next bar, not mid-bar', () => {
+    const { settings, beats, scheduler } = setup({ bpm: 120, signature: '4/4' });
+    scheduler.start(0);
+    run(scheduler, 0, 0.5); // долі 0 і 1 такту на 4
+    settings.signature = '3/4';
+    run(scheduler, 0.525, 4);
+    expect(beats.map((b) => b.beat).slice(0, 8)).toEqual([0, 1, 2, 3, 0, 1, 2, 0]);
+  });
+
+  it('does not fire a burst of missed clicks after the tab slept', () => {
+    const { beats, scheduler } = setup({ bpm: 120 });
+    scheduler.start(0);
+    run(scheduler, 0, 0.5);
+    const before = beats.length;
+    scheduler.tick(10); // десять секунд без жодного тіку
+    expect(beats.length - before).toBe(1);
+    expect(beats.at(-1).time).toBe(10);
+  });
+
+  it('starts a new bar on every start', () => {
+    const { beats, scheduler } = setup({ bpm: 120 });
+    scheduler.start(0);
+    run(scheduler, 0, 0.5);
+    scheduler.start(5);
+    scheduler.tick(5);
+    expect(beats.at(-1)).toEqual({ time: 5, beat: 0, accent: true });
+  });
+});
