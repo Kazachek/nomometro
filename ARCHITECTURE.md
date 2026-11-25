@@ -14,7 +14,7 @@ Ukrainian translation: `ARCHITECTURE.ua.md`. Keep both in sync.
 | `state.js` | The app state store with no DOM (`createStore`): one object (`bpm`, `signature`, `accented`, `theme`), changed only through `set`, which tells listeners what changed. |
 | `tempo.js` | Pure tempo logic with no DOM (`clampTempo`, `toFraction`, `toTickPosition`, tempo names `TEMPO_TERMS` / `getTempoTerm`, `describeTempo` for screen readers, `beatsPerBar` for the time signature), so it can be unit-tested. |
 | `package.json`, `vitest.config.js`, `playwright.config.js` | Dev-only tooling for tests; `package.json` also holds the project version (`version`, release tags `vX.Y.Z`). Nothing here ships to the site. |
-| `scripts/serve.js` | Local static server for `npm run dev` and the e2e tests. Dev-only. |
+| `scripts/serve.js` | Local static server: always on through launchd, also `npm run dev` and the e2e tests. Dev-only. |
 | `tests/` | `unit/` — Vitest tests for pure logic; `e2e/` — Playwright tests in a real browser. |
 | `modern-normalize.css` | Vendor CSS reset, modern-normalize v3.0.1. Do not edit; project resets the design relies on (`h1, h2, p` margins, `font: inherit` on form controls) live at the top of `style.css`. |
 | `img/` | `Checkmark-icon.svg` for the `::checkmark` of the time signature list, author photo for the info panel. A pseudo-element cannot hold inline SVG, and an image from `url()` cannot take `currentColor`, so the checkmark is a mask over `background-color: currentColor`. All other icons are inline SVG in `index.html` on `currentColor`. |
@@ -59,7 +59,7 @@ The "i" button toggles its own `aria-expanded`; `script.js` does nothing else. T
 Audio, playback, tap tempo, saving settings. See `PLAN.md`.
 
 ## Build and release
-No build. Run locally through `.claude/launch.json` (the Claude app starts the `nomometro` configuration and opens a browser pane) or with `npm run dev` (`scripts/serve.js`, a tiny Node static server on http://localhost:4173: listens on this Mac only, no caching, hides dotfiles and `node_modules`). Opening `index.html` by double-click no longer works: browsers block ES modules from `file://`.
+No build. Locally the app is always at http://localhost:4173: a launchd agent, `me.kazachek.nomometro` (installed with the `dev-workflow` skill's `always-on-server/install.sh`), runs `scripts/serve.js` from login and restarts it if it crashes; the log is `~/Library/Logs/nomometro.log`. `scripts/serve.js` is a tiny Node static server: listens on this Mac only, no caching, hides dotfiles and `node_modules`. It serves the working folder, so it shows whatever branch is checked out. `.claude/launch.json` only attaches the Claude app's browser pane to it, without starting a second server; `npm run dev` runs the same server by hand, but only while the agent is off (the port is taken). Opening `index.html` by double-click no longer works: browsers block ES modules from `file://`.
 
 Tests: `npm test` runs Vitest (`tests/unit/`) and then Playwright (`tests/e2e/`, Chromium for now; it starts its own server on port 4174, independent of the one you run). Node is needed only for tests; first-time setup is `npm install` and `npx playwright install chromium`.
 
