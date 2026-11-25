@@ -6,7 +6,7 @@
 Спілкуємось українською. Відповіді короткі й прямі.
 
 ## Стек
-Чистий HTML + CSS + JS (ES-модулі), без збірки й фреймворків. Файли: `index.html`, `style.css`, `script.js` (вхідний модуль: DOM і події), `tempo.js` (чиста логіка без DOM), `state.js` (стан застосунку, без DOM), `modern-normalize.css` (v3.0.1, vendor, НЕ редагувати; власні скидання — на початку `style.css`), `img/` (SVG-іконки, фото). Node — лише для тестів (`package.json`, `tests/`), на сайт не потрапляє; у `package.json` ще й версія. Дорожня карта, відкриті задачі й питання до Kyrylo: `PLAN.md` (фази 1–8, MVP — 1–5, 7 і 8). Прогрес — на дашборді https://claude.ai/artifact/Yb688LBWuMJ3okn2mg6X8K.
+Чистий HTML + CSS + JS (ES-модулі), без збірки й фреймворків. Файли: `index.html`, `style.css`, `script.js` (вхідний модуль: DOM і події), `tempo.js` (чиста логіка без DOM), `state.js` (стан застосунку, без DOM), `scheduler.js` (планувальник кліків, без DOM і звуку), `audio.js` (синтезований клік, Web Audio), `modern-normalize.css` (v3.0.1, vendor, НЕ редагувати; власні скидання — на початку `style.css`), `img/` (SVG-іконки, фото). Node — лише для тестів (`package.json`, `tests/`), на сайт не потрапляє; у `package.json` ще й версія. Дорожня карта, відкриті задачі й питання до Kyrylo: `PLAN.md` (фази 1–8, MVP — 1–5, 7 і 8). Прогрес — на дашборді https://claude.ai/artifact/Yb688LBWuMJ3okn2mg6X8K.
 
 ## Режим роботи
 Навчальна частина завершена: Claude веде розробку за вказівками Kyrylo.
@@ -49,8 +49,8 @@
 
 ## Тести
 - `npm test` — усе; `npm run test:unit` — лише логіка; `npm run test:e2e` — лише інтерфейс (сам піднімає сервер).
-- Unit (Vitest), `tests/unit/`: чиста логіка з модулів без DOM — зараз `clampTempo`, `toFraction`, `toTickPosition`, `getTempoTerm(bpm)`, `describeTempo(bpm)`, `beatsPerBar(signature)` і сховище стану `createStore`; далі планувальник метронома.
-- E2E (Playwright, поки лише Chromium), `tests/e2e/`: слайдер, число BPM, назва темпу, інфо-панель, тема, кнопки «−»/«+», доступність слайдера, розмір такту й маркери, іконки випадайки в обох темах, світлі панелі вночі, менше руху (`prefers-reduced-motion`), тексти (назви кнопок, заголовок, інфо-панель). WebKit (Safari) і Firefox додаються у фазі 7.
+- Unit (Vitest), `tests/unit/`: чиста логіка з модулів без DOM — зараз `clampTempo`, `toFraction`, `toTickPosition`, `getTempoTerm(bpm)`, `describeTempo(bpm)`, `beatsPerBar(signature)` сховище стану `createStore` і планувальник `createScheduler` (рівні кліки, акцент, зміни на ходу, без пачки кліків після сну вкладки).
+- E2E (Playwright, поки лише Chromium), `tests/e2e/`: слайдер, число BPM, назва темпу, інфо-панель, тема, кнопки «−»/«+», доступність слайдера, розмір такту й маркери, іконки випадайки в обох темах, світлі панелі вночі, менше руху (`prefers-reduced-motion`), Play/Pause і звук (кліки в темп, акцент, пауза, темп на ходу — через підслуханий `OscillatorNode.start`), тексти (назви кнопок, заголовок, інфо-панель). WebKit (Safari) і Firefox додаються у фазі 7.
 - Нова логіка й нова поведінка — з тестом у тому ж PR. Перед злиттям PR: усі тести зелені.
 
 ## Відкриті задачі

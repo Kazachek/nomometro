@@ -1,0 +1,84 @@
+import { test, expect } from '@playwright/test';
+
+const playButton = (page) => page.locator('.play-button');
+
+// записуємо кожен клік, який сторінка ставить у чергу: коли він звучить і якої висоти
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__clicks = [];
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (when) {
+      window.__clicks.push({ when, frequency: this.frequency.value });
+      return start.call(this, when);
+    };
+  });
+  await page.goto('/');
+});
+
+const clicks = (page) => page.evaluate(() => window.__clicks);
+
+test('Play and Pause swap the button name and icon', async ({ page }) => {
+  const play = playButton(page).locator('.play-button__icon--play');
+  const pause = playButton(page).locator('.play-button__icon--pause');
+  await expect(playButton(page)).toHaveAccessibleName('Play');
+  await expect(playButton(page)).not.toHaveAttribute('aria-pressed');
+  await expect(play).toBeVisible();
+  await expect(pause).toBeHidden();
+
+  await playButton(page).click();
+  await expect(playButton(page)).toHaveAccessibleName('Pause');
+  await expect(play).toBeHidden();
+  await expect(pause).toBeVisible();
+
+  await playButton(page).click();
+  await expect(playButton(page)).toHaveAccessibleName('Play');
+  await expect(play).toBeVisible();
+});
+
+test('nothing sounds until Play', async ({ page }) => {
+  await page.waitForTimeout(300);
+  expect(await clicks(page)).toHaveLength(0);
+});
+
+test('Play clicks at the tempo with the accent on the first beat', async ({ page }) => {
+  // 120 BPM за замовчуванням: клік кожні 0.5 с, 4/4 з акцентом
+  await playButton(page).click();
+  await expect.poll(async () => (await clicks(page)).length, { timeout: 4000 }).toBeGreaterThanOrEqual(5);
+
+  const played = (await clicks(page)).slice(0, 5);
+  const gaps = played.slice(1).map((c, i) => c.when - played[i].when);
+  for (const gap of gaps) expect(gap).toBeCloseTo(0.5, 3);
+
+  const [first, ...rest] = played;
+  expect(rest.slice(0, 3).every((c) => c.frequency < first.frequency)).toBe(true);
+  expect(played[4].frequency).toBe(first.frequency); // новий такт — знову акцент
+});
+
+test('without Accented every beat sounds the same', async ({ page }) => {
+  await page.locator('.accented-toggle__input').uncheck({ force: true });
+  await playButton(page).click();
+  await expect.poll(async () => (await clicks(page)).length, { timeout: 3000 }).toBeGreaterThanOrEqual(3);
+  const frequencies = new Set((await clicks(page)).map((c) => c.frequency));
+  expect(frequencies.size).toBe(1);
+});
+
+test('Pause stops the clicks', async ({ page }) => {
+  await playButton(page).click();
+  await expect.poll(async () => (await clicks(page)).length).toBeGreaterThanOrEqual(1);
+  await playButton(page).click();
+  const after = (await clicks(page)).length;
+  await page.waitForTimeout(800);
+  expect(await clicks(page)).toHaveLength(after);
+});
+
+test('a new tempo is picked up while playing', async ({ page }) => {
+  await playButton(page).click();
+  await expect.poll(async () => (await clicks(page)).length).toBeGreaterThanOrEqual(2);
+  const slider = page.getByRole('slider');
+  await slider.focus();
+  await slider.press('End'); // 280 BPM
+  const from = (await clicks(page)).length;
+  await expect.poll(async () => (await clicks(page)).length, { timeout: 3000 }).toBeGreaterThanOrEqual(from + 4);
+  const recent = (await clicks(page)).slice(-3);
+  expect(recent[2].when - recent[1].when).toBeCloseTo(60 / 280, 3);
+});
