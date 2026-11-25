@@ -96,6 +96,9 @@ body {
   background-color: var(--color-background);
   font-family: 'DM Sans', sans-serif;
   font-optical-sizing: auto;
+  /* тонке згладжування, як у Figma: без нього macOS потовщує штрихи, особливо світлий текст на темному */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   font-weight: 500;
   font-style: normal;
   font-size: 1rem;
@@ -119,7 +122,7 @@ body {
 .text-body-smaller {
   font-size: 1rem;
   line-height: 1.25rem;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: var(--tracking-tight);
 }
 
@@ -184,12 +187,18 @@ body {
   overflow: hidden;
   background-color: var(--color-panel);
   color: var(--color-panel-text);
-  corner-shape: squircle;
-  border-radius: 2rem;
+  border-radius: 1.25rem; /* без squircle звичайне коло з тим самим радіусом виглядає «пухкішим» — тому менше */
   padding: 1.25rem;
   display: none;
   flex-direction: column;
   margin-left: 1.5rem;
+}
+
+@supports (corner-shape: squircle) {
+  .info-panel {
+    border-radius: 2.5rem;
+    corner-shape: squircle;
+  }
 }
 
 .page:has(.info-button [aria-expanded="true"]) ~ .info-panel {
@@ -659,13 +668,19 @@ address {
   }
 
   .time-sig__options--inside {
-    corner-shape: squircle;
-    border-radius: 0.75rem;
+    border-radius: 0.5rem; /* запасний, де squircle немає */
     height: 2rem;
     padding: 0 0.5rem 0 0.75rem;
     min-height: 0;
     display: flex;
     align-items: center;
+  }
+
+  @supports (corner-shape: squircle) {
+    .time-sig__options--inside {
+      border-radius: 1rem;
+      corner-shape: squircle;
+    }
   }
 
   /* проміжок між пунктами, щоб підсвітки сусідніх (ховер і вибраний) не зливались */
