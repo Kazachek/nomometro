@@ -506,7 +506,7 @@ address {
   bottom: calc(var(--line-center) - var(--line-thickness) / 2);
 }
 
-/* назва темпу праворуч від лінії, на її висоті; лежить за межами range, тож ховер не заважає тягати */
+/* назва темпу праворуч від лінії, на її висоті; лежить за межами range, але й сама — ручка: за неї тягнуть угору-вниз (script.js) */
 .tempo-slider__name {
   position: absolute;
   left: calc(var(--slider-padding) + var(--line-length) + 1.25rem);
@@ -514,7 +514,9 @@ address {
   translate: 0 50%;
   color: var(--color-text-muted);
   white-space: nowrap;
-  cursor: default;
+  cursor: pointer; /* як над самим слайдером */
+  user-select: none;
+  touch-action: none; /* пальцем тягнемо темп, а не прокручуємо сторінку */
 }
 
 /* футер застосунку */

@@ -49,3 +49,51 @@ test('the name does not cover the slider', async ({ page }) => {
   const name = await term(page).boundingBox();
   expect(name.x).toBeGreaterThanOrEqual(range.x + range.width);
 });
+
+// назва — друга ручка слайдера: тягнеш її, і темп іде, як від лінії
+const centre = async (locator) => {
+  const box = await locator.boundingBox();
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+};
+
+test('the name can be dragged like the slider, without a jump on grab', async ({ page }) => {
+  const slider = page.getByRole('slider');
+  const { x, y } = await centre(term(page));
+
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await expect(slider).toHaveValue('120'); // схопили — темп не стрибнув
+
+  await page.mouse.move(x, y - 60, { steps: 5 });
+  const raised = Number(await slider.inputValue());
+  expect(raised).toBeGreaterThan(120);
+  // назва їде разом із лінією й лишається під вказівником
+  expect(Math.abs((await centreY(term(page))) - (y - 60))).toBeLessThanOrEqual(2);
+
+  await page.mouse.move(x + 200, y + 120, { steps: 5 }); // вказівник утік з назви — тягання триває
+  expect(Number(await slider.inputValue())).toBeLessThan(120);
+  await page.mouse.up();
+
+  const released = await slider.inputValue();
+  await page.mouse.move(x, y - 100);
+  await expect(slider).toHaveValue(released); // відпустили — далі рух мишки темп не міняє
+  await expect(slider).toBeFocused(); // далі можна стрілками, як після тягання лінії
+  // але без рамки фокусу: тягали мишкою, а не клавіатурою
+  expect(await slider.evaluate((el) => el.matches(':focus-visible'))).toBe(false);
+});
+
+test('dragging the name past the ends stops at 30 and 280', async ({ page }) => {
+  const slider = page.getByRole('slider');
+  const { x, y } = await centre(term(page));
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y - 2000, { steps: 5 });
+  await expect(slider).toHaveValue('280');
+  await page.mouse.move(x, y + 2000, { steps: 5 });
+  await expect(slider).toHaveValue('30');
+  await page.mouse.up();
+});
+
+test('the name shows a pointer cursor, like the slider', async ({ page }) => {
+  await expect(page.locator('.tempo-slider__name')).toHaveCSS('cursor', 'pointer');
+});
