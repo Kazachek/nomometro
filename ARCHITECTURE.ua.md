@@ -14,7 +14,7 @@
 | `state.js` | Сховище стану застосунку без DOM (`createStore`): один об'єкт (`bpm`, `signature`, `accented`, `theme`), міняється лише через `set`, який каже слухачам, що змінилось. |
 | `tempo.js` | Чиста логіка темпу без DOM (`clampTempo`, `toFraction`, `toTickPosition`, назви темпів `TEMPO_TERMS` / `getTempoTerm`, `describeTempo` для читалок, `beatsPerBar` для розміру такту), тож її можна тестувати окремо. |
 | `package.json`, `vitest.config.js`, `playwright.config.js` | Інструменти лише для тестів; у `package.json` ще й версія проєкту (`version`, теги випусків `vX.Y.Z`). На сайт нічого з цього не потрапляє. |
-| `scripts/serve.js` | Локальний статичний сервер для `npm run dev` і e2e-тестів. Лише для розробки. |
+| `scripts/serve.js` | Локальний статичний сервер: постійно через launchd, а також `npm run dev` і e2e-тести. Лише для розробки. |
 | `tests/` | `unit/` — тести Vitest на чисту логіку; `e2e/` — тести Playwright у справжньому браузері. |
 | `modern-normalize.css` | Сторонній CSS-ресет, modern-normalize v3.0.1. Не редагувати; власні скидання, на які спирається дизайн (відступи `h1, h2, p`, `font: inherit` для полів і кнопок), — на початку `style.css`. |
 | `img/` | `Checkmark-icon.svg` для `::checkmark` у списку розмірів такту, фото автора для інфо-панелі. У псевдоелемент інлайн SVG не вставиш, а картинка з `url()` не бере `currentColor`, тож галочка — маска поверх `background-color: currentColor`. Решта іконок — інлайн SVG в `index.html` на `currentColor`. |
@@ -59,7 +59,7 @@
 Звук, відтворення, tap tempo, збереження налаштувань. Див. `PLAN.md`.
 
 ## Збирання й випуски
-Збирання немає. Локально — через `.claude/launch.json` (застосунок Claude запускає конфігурацію `nomometro` і відкриває панель браузера) або `npm run dev` (`scripts/serve.js` — крихітний статичний сервер на Node, http://localhost:4173: лише цей мак, без кешу, ховає приховані файли й `node_modules`). Подвійним кліком `index.html` більше не відкривається: браузери не вантажать ES-модулі з `file://`.
+Збирання немає. Локально застосунок завжди на http://localhost:4173: launchd-агент `me.kazachek.nomometro` (ставиться скриптом `always-on-server/install.sh` зі скілу `dev-workflow`) запускає `scripts/serve.js` із входом у систему й піднімає після падіння; лог — `~/Library/Logs/nomometro.log`. `scripts/serve.js` — крихітний статичний сервер на Node: лише цей мак, без кешу, ховає приховані файли й `node_modules`. Він віддає робочу теку, тож показує ту гілку, що зараз вибрана. `.claude/launch.json` лише підчіплює до нього панель браузера застосунку Claude, другий сервер не запускає; `npm run dev` запускає той самий сервер вручну, але лише коли агент вимкнено (порт зайнятий). Подвійним кліком `index.html` більше не відкривається: браузери не вантажать ES-модулі з `file://`.
 
 Тести: `npm test` запускає Vitest (`tests/unit/`), а потім Playwright (`tests/e2e/`, поки лише Chromium; сервер він піднімає власний, на порту 4174, незалежно від того, що запущено в терміналі). Node потрібен лише для тестів; перше налаштування — `npm install` і `npx playwright install chromium`.
 

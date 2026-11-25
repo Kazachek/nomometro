@@ -3,8 +3,7 @@
   "configurations": [
     {
       "name": "nomometro",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "url": "http://localhost:4173",
       "port": 4173
     }
   ]
