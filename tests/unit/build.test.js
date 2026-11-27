@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { build, collect } from '../../scripts/build.js';
+import { createHash } from 'node:crypto';
+import { build, collect, contentSecurityPolicy, inlineScriptHashes } from '../../scripts/build.js';
 
 describe('collect', () => {
   it('follows the page: HTML, its styles and modules, every module they import, pictures from CSS and HTML', async () => {
@@ -29,9 +30,28 @@ describe('build', () => {
       expect(top).toContain('index.html');
       expect(await readFile(join(out, 'img/Checkmark-icon.svg'))).toBeTruthy();
       expect(files.length).toBeGreaterThan(0);
-      expect(await readFile(join(out, '.htaccess'), 'utf8')).toMatch(/X-Robots-Tag "noindex/);
+      const rules = await readFile(join(out, '.htaccess'), 'utf8');
+      expect(rules).toMatch(/X-Robots-Tag "noindex/);
+      expect(rules).toMatch(/Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-/);
+      expect(rules).not.toContain('__CONTENT_SECURITY_POLICY__');
+      expect(rules).toMatch(/X-Content-Type-Options "nosniff"/);
     } finally {
       await rm(out, { recursive: true, force: true });
     }
+  });
+});
+
+describe('contentSecurityPolicy', () => {
+  it('allows an inline script only by the hash of its exact text; scripts with src are not hashed', () => {
+    const html = '<script>let a = 1;</script><script type="module" src="script.js"></script><script>\n  b();\n</script>';
+    const hash = (text) => `'sha256-${createHash('sha256').update(text).digest('base64')}'`;
+    expect(inlineScriptHashes(html)).toEqual([hash('let a = 1;'), hash('\n  b();\n')]);
+  });
+
+  it('lets the page load only its own files and never inline code without a hash', () => {
+    const csp = contentSecurityPolicy('<script>x()</script>');
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).not.toMatch(/unsafe-inline|unsafe-eval|https?:/);
   });
 });

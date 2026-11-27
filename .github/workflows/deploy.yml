@@ -22,7 +22,8 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # закріплено на коміт, а не на мітку: мітку можна пересунути, а цей job бачить пароль FTP
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build
         run: npm run build
@@ -51,3 +52,6 @@ jobs:
           curl -fsS https://kazachek.me/nomometro/ | grep -q '<title>Nomometro'
           curl -fsSI https://kazachek.me/nomometro/script.js | grep -qiE '^content-type: .*javascript'
           curl -fsSI https://kazachek.me/nomometro/ | grep -qi '^x-robots-tag: noindex'
+          curl -fsSI https://kazachek.me/nomometro/ | grep -qi "^content-security-policy: default-src 'self'"
+          curl -fsSI https://kazachek.me/nomometro/ | grep -qi '^x-content-type-options: nosniff'
+          curl -fsSI https://kazachek.me/nomometro/fonts/dm-sans-latin.woff2 | grep -qiE '^content-type: .*woff2'

@@ -1,4 +1,4 @@
-# Лежить у public_html/nomometro на хостингу; кладе сюди scripts/build.js.
+# Лежить у public_html/nomometro на хостингу; кладе сюди scripts/build.js, підставивши CSP замість заглушки нижче.
 
 # Поки метроном на тестуванні (до 1.0.0), пошуковики його не показують.
 Header set X-Robots-Tag "noindex, nofollow"
@@ -8,3 +8,16 @@ Header set X-Robots-Tag "noindex, nofollow"
 <FilesMatch "\.(html|css|js)$">
 	Header set Cache-Control "no-cache"
 </FilesMatch>
+
+# Безпека. Сторінка вантажить лише своє: скрипти, стилі, шрифти й картинки — з цього ж сайту; вбудований скрипт
+# теми в <head> дозволено за відбитком його вмісту (рахує збирання). Чуже, навіть якщо колись потрапить у сторінку,
+# не виконається. frame-ancestors — не показувати метроном у чужій рамці.
+Header set Content-Security-Policy "__CONTENT_SECURITY_POLICY__"
+# те саме для старих браузерів, що не знають frame-ancestors
+Header set X-Frame-Options "DENY"
+# браузер не вгадує тип файлу — лише той, що сказав сервер
+Header set X-Content-Type-Options "nosniff"
+# іншим сайтам — лише домен, без шляху
+Header set Referrer-Policy "strict-origin-when-cross-origin"
+# метроному не потрібні ні камера, ні мікрофон, ні геолокація
+Header set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
