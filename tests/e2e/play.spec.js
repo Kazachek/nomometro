@@ -117,3 +117,44 @@ test('Play switches the audio session to playback where the browser has one', as
   await playButton(page).click();
   await expect.poll(() => page.evaluate(() => window.__sessionAtStart)).toBe('playback');
 });
+
+// екран не гасне, поки грає: блок на Play, знято на Pause, знову — коли вкладка повертається (браузер його знімає сам)
+test('the screen stays awake while playing and may sleep after Pause', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__wake = [];
+    Object.defineProperty(navigator, 'wakeLock', {
+      value: {
+        request: async (type) => {
+          window.__wake.push(`request ${type}`);
+          return { release: async () => { window.__wake.push('release'); } };
+        },
+      },
+    });
+  });
+  await page.goto('/');
+  const log = () => page.evaluate(() => window.__wake);
+
+  await playButton(page).click();
+  await expect.poll(log).toEqual(['request screen']);
+
+  // вкладку сховали й повернули, поки метроном грає
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect.poll(log).toEqual(['request screen', 'request screen']);
+
+  await playButton(page).click();
+  await expect.poll(log).toEqual(['request screen', 'request screen', 'release']);
+
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); // на паузі — не просимо
+  await page.waitForTimeout(200);
+  expect(await log()).toEqual(['request screen', 'request screen', 'release']);
+});
+
+test('without a wake lock the metronome still plays', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'wakeLock', { value: { request: async () => { throw new Error('denied'); } } });
+  });
+  await page.goto('/');
+  await playButton(page).click();
+  await expect.poll(async () => (await clicks(page)).length, { timeout: 3000 }).toBeGreaterThan(0);
+  await expect(playButton(page)).toHaveAccessibleName('Pause');
+});
