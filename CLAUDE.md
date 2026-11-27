@@ -1,6 +1,7 @@
 # Nomometro
 
 **Стадія:** розробка
+**Звірено зі скілами:** dev-workflow 1.0, kazachek-design 1.28.1
 
 Мінімалістичний веб-метроном без реклами й зайвого. Автор: Kyrylo (Kazachek). Репозиторій: github.com/Kazachek/nomometro (приватний), гілка `main`. Опублікується на kazachek.me/nomometro.
 Спілкуємось українською. Відповіді короткі й прямі.
