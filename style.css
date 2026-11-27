@@ -378,8 +378,13 @@ address {
 }
 
 .marker__thumb--accented {
+  /* акцентна доля лише трохи більша, колір — як у решти (рішення Kyrylo) */
   width: 0.75rem;
   height: 0.75rem;
+}
+
+/* доля, що звучить зараз: кольору тексту, розмір свій — акцентний лишається більшим (рішення Kyrylo) */
+.marker__thumb--active {
   background-color: var(--color-text);
 }
 
