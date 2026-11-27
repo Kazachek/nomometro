@@ -71,6 +71,8 @@ describe('createScheduler', () => {
     settings.signature = '3/4';
     run(scheduler, 0.525, 4);
     expect(beats.map((b) => b.beat).slice(0, 8)).toEqual([0, 1, 2, 3, 0, 1, 2, 0]);
+    // кожен клік знає розмір свого такту: долі 2 і 3 ще з такту на 4 — по ньому малюються маркери
+    expect(beats.map((b) => b.beats).slice(0, 8)).toEqual([4, 4, 4, 4, 3, 3, 3, 3]);
   });
 
   it('does not fire a burst of missed clicks after the tab slept', () => {
@@ -89,7 +91,7 @@ describe('createScheduler', () => {
     run(scheduler, 0, 0.5);
     scheduler.start(5);
     scheduler.tick(5);
-    expect(beats.at(-1)).toEqual({ time: 5, beat: 0, accent: true });
+    expect(beats.at(-1)).toEqual({ time: 5, beat: 0, beats: 4, accent: true });
   });
 });
 
@@ -97,15 +99,15 @@ describe('takeSounded', () => {
   const queue = [{ time: 1, beat: 0 }, { time: 1.5, beat: 1 }, { time: 2, beat: 2 }];
 
   it('shows nothing before the first click sounds', () => {
-    expect(takeSounded(queue, 0.9)).toEqual({ beat: null, rest: queue });
+    expect(takeSounded(queue, 0.9)).toEqual({ last: null, rest: queue });
   });
 
   it('shows the click that is sounding and keeps the ones still to come', () => {
-    expect(takeSounded(queue, 1.2)).toEqual({ beat: 0, rest: queue.slice(1) });
-    expect(takeSounded(queue, 1.5)).toEqual({ beat: 1, rest: queue.slice(2) });
+    expect(takeSounded(queue, 1.2)).toEqual({ last: queue[0], rest: queue.slice(1) });
+    expect(takeSounded(queue, 1.5)).toEqual({ last: queue[1], rest: queue.slice(2) });
   });
 
   it('after a sleep shows only the latest click, not every missed one', () => {
-    expect(takeSounded(queue, 10)).toEqual({ beat: 2, rest: [] });
+    expect(takeSounded(queue, 10)).toEqual({ last: queue[2], rest: [] });
   });
 });

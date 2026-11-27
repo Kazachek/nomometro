@@ -14,16 +14,23 @@ const htaccess = join(root, 'scripts', 'deploy.htaccess');
 
 const isExternal = (ref) => /^([a-z]+:|\/\/|#)/i.test(ref);
 
-function refsIn(file, text) {
+// на що посилається файл. Лапки — будь-які: пропущене посилання не зламає жодного тесту на робочій теці,
+// лише сайт (тож e2e ще й ганяються на зібраному сайті — built-site.spec.js)
+export function refsIn(file, text) {
   if (file.endsWith('.html')) {
-    return [...text.matchAll(/\b(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
+    const plain = [...text.matchAll(/\b(?:href|src)\s*=\s*(["'])(.+?)\1/g)].map((m) => m[2]);
+    const sets = [...text.matchAll(/\bsrcset\s*=\s*(["'])(.+?)\1/g)]
+      .flatMap((m) => m[2].split(',').map((candidate) => candidate.trim().split(/\s+/)[0]));
+    return [...plain, ...sets];
   }
   if (file.endsWith('.css')) {
     const code = text.replace(/\/\*[\s\S]*?\*\//g, '');
     return [...code.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)].map((m) => m[1]);
   }
   if (file.endsWith('.js')) {
-    return [...text.matchAll(/\b(?:from|import)\s*\(?\s*'([^']+)'/g)].map((m) => m[1]);
+    const imports = [...text.matchAll(/\b(?:from|import)\s*\(?\s*(["'`])(.+?)\1/g)].map((m) => m[2]);
+    const urls = [...text.matchAll(/new URL\(\s*(["'`])(.+?)\1\s*,\s*import\.meta\.url/g)].map((m) => m[2]);
+    return [...imports, ...urls];
   }
   return [];
 }

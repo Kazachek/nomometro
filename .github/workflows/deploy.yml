@@ -1,7 +1,8 @@
 # Викладка на kazachek.me/nomometro/: тег випуску vX.Y.Z → збирання (scripts/build.js) → FTPS у public_html/nomometro.
 # FTP-акаунт nomometro@kazachek.me бачить лише цю теку, тож старого сайту викладка не зачепить.
 # Пароль — у секреті репозиторію FTP_PASSWORD (Settings → Secrets and variables → Actions).
-# Відкат: Actions → Deploy → Run workflow, у «Use workflow from» обрати тег попереднього випуску.
+# Відкат: Actions → Deploy → Run workflow, у «Use workflow from» обрати тег попереднього випуску
+# (лише від v0.10.1: запуск бере автоматику з обраного тегу, а в старіших її немає).
 name: Deploy
 
 on:
