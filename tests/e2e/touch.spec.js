@@ -58,3 +58,35 @@ test('buttons do not zoom the page on quick taps and show no long-press menu', a
   expect(styles).toEqual(['manipulation none']);
   await expect(page.getByRole('slider')).toHaveCSS('touch-action', 'none');
 });
+
+// на телефоні мишки немає: після тапу кнопка не лишається «наведеною»
+test.describe('on a touch screen without a mouse', () => {
+  test.use({ isMobile: true });
+
+  test('a tapped button does not keep its hover colour', async ({ page }) => {
+    expect(await page.evaluate(() => matchMedia('(hover: hover)').matches)).toBe(false);
+    const plus = page.getByRole('button', { name: 'Increase tempo' });
+    const before = await plus.evaluate((b) => getComputedStyle(b).backgroundColor);
+    await plus.tap();
+    await expect(page.getByRole('slider')).toHaveValue('121');
+    expect(await plus.evaluate((b) => getComputedStyle(b).backgroundColor)).toBe(before);
+  });
+});
+
+test('with a mouse, hover still darkens a button', async ({ browser }) => {
+  const page = await browser.newPage({ hasTouch: false, isMobile: false }); // звичайний компʼютер: мишка є
+  await page.goto('/');
+  const plus = page.getByRole('button', { name: 'Increase tempo' });
+  const before = await plus.evaluate((b) => getComputedStyle(b).backgroundColor);
+  await plus.hover();
+  await expect.poll(() => plus.evaluate((b) => getComputedStyle(b).backgroundColor)).not.toBe(before);
+  await page.close();
+});
+
+test('a long press selects no text on buttons, toggles and the tempo name', async ({ page }) => {
+  const selectable = await page.evaluate(() =>
+    [...document.querySelectorAll('button, .theme-toggle, .accented-toggle, .tempo-slider__name')]
+      .filter((el) => getComputedStyle(el).webkitUserSelect !== 'none')
+      .map((el) => el.className || el.getAttribute('aria-label')));
+  expect(selectable).toEqual([]);
+});
