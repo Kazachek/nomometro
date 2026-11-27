@@ -88,6 +88,7 @@ Deployment: pushing a `vX.Y.Z` tag runs `.github/workflows/deploy.yml` on GitHub
 - `index.html` holds what is visible before `script.js` runs (120, Allegro, four markers), so a slow network never shows empty spots; `script.js` draws the same again. `initial-state.spec.js` fails if the two drift apart. Attributes nobody sees (`aria-valuetext`, `title`, `aria-disabled`) live only in `script.js`.
 
 ## Where things live
+- History: `LOG.md` (what was done and why, newest first; in Ukrainian), plan: `PLAN.md`.
 - Code: github.com/Kazachek/nomometro (private), branch `main`; work happens in `feat/*`, `fix/*`, `chore/*` branches merged via PR.
 - Fonts: DM Sans in `fonts/` (from Google Fonts, SIL Open Font License); the page asks nothing from other sites.
 - Public URL: https://kazachek.me/nomometro/ (for testers until 1.0.0; the same address is the canonical link in `index.html`).

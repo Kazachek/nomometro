@@ -88,6 +88,7 @@
 - У `index.html` лежить те, що видно до запуску `script.js` (120, Allegro, чотири маркери), тож на повільному інтернеті ніде не блимає порожнеча; `script.js` малює те саме ще раз. `initial-state.spec.js` падає, якщо вони розійдуться. Атрибути, яких не видно (`aria-valuetext`, `title`, `aria-disabled`), — лише в `script.js`.
 
 ## Де що лежить
+- Історія: `LOG.md` (що робили й чому, нове зверху), план: `PLAN.md`.
 - Код: github.com/Kazachek/nomometro (приватний), гілка `main`; робота йде в гілках `feat/*`, `fix/*`, `chore/*`, які зливаються через PR.
 - Шрифти: DM Sans у `fonts/` (з Google Fonts, SIL Open Font License); сторінка нічого не просить у чужих серверів.
 - Публічна адреса: https://kazachek.me/nomometro/ (для тестувальників до 1.0.0; та сама адреса — канонічне посилання в `index.html`).
