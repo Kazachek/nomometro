@@ -157,6 +157,32 @@ function showBeats() {
   frame = requestAnimationFrame(showBeats);
 }
 
+// екран не гасне, поки метроном грає: інакше телефон засинає посеред вправи, і маркерів не видно.
+// Де цього API немає чи браузер відмовив (наприклад, режим економії батареї) — граємо далі без нього
+let wakeLock = null;
+
+async function keepAwake() {
+  if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+  try {
+    const lock = await navigator.wakeLock.request('screen');
+    // поки чекали, метроном могли вже зупинити — тоді блок одразу знімаємо
+    if (store.get().playing) wakeLock = lock;
+    else lock.release();
+  } catch {
+    wakeLock = null;
+  }
+}
+
+function letSleep() {
+  wakeLock?.release();
+  wakeLock = null;
+}
+
+// сховали вкладку — браузер сам знімає блок; повернулись, а метроном досі грає — просимо знову
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && store.get().playing) keepAwake();
+});
+
 function startSound() {
   // iPhone й iPad: за замовчуванням звук сторінки глушиться беззвучним перемикачем. 'playback' — метроном чутно
   // завжди, але музика з інших застосунків на цей час замовкає (рішення Kyrylo). Де цього API немає
@@ -173,6 +199,7 @@ function startSound() {
   scheduler.tick(context.currentTime);
   timer = setInterval(() => scheduler.tick(context.currentTime), TICK_INTERVAL);
   frame = requestAnimationFrame(showBeats);
+  keepAwake();
 }
 
 function stopSound() {
@@ -181,6 +208,7 @@ function stopSound() {
   // приспати звук цілком: інакше аудіосистема телефона працює далі, поки відкрита вкладка (батарея, а на iOS —
   // зайнята звукова сесія). Play будить його через resume()
   context.suspend();
+  letSleep();
   cancelAnimationFrame(frame);
   beatQueue = [];
   renderBeat(null);
