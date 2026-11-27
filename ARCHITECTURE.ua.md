@@ -89,4 +89,4 @@
 ## Де що лежить
 - Код: github.com/Kazachek/nomometro (приватний), гілка `main`; робота йде в гілках `feat/*`, `fix/*`, `chore/*`, які зливаються через PR.
 - Шрифти: DM Sans у `fonts/` (з Google Fonts, SIL Open Font License); сторінка нічого не просить у чужих серверів.
-- Публічна адреса: https://kazachek.me/nomometro/ (для тестувальників до 1.0.0; канонічне посилання в `index.html` досі `http://www.kazachek.me/nomometro`).
+- Публічна адреса: https://kazachek.me/nomometro/ (для тестувальників до 1.0.0; та сама адреса — канонічне посилання в `index.html`).

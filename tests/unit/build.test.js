@@ -55,3 +55,10 @@ describe('contentSecurityPolicy', () => {
     expect(csp).not.toMatch(/unsafe-inline|unsafe-eval|https?:/);
   });
 });
+
+describe('index.html', () => {
+  it('names the address it is deployed to as canonical, over https', async () => {
+    const html = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
+    expect(html).toContain('<link rel="canonical" href="https://kazachek.me/nomometro/" />');
+  });
+});
