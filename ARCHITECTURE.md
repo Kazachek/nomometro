@@ -89,4 +89,4 @@ Deployment: pushing a `vX.Y.Z` tag runs `.github/workflows/deploy.yml` on GitHub
 ## Where things live
 - Code: github.com/Kazachek/nomometro (private), branch `main`; work happens in `feat/*`, `fix/*`, `chore/*` branches merged via PR.
 - Fonts: DM Sans in `fonts/` (from Google Fonts, SIL Open Font License); the page asks nothing from other sites.
-- Public URL: https://kazachek.me/nomometro/ (for testers until 1.0.0; the canonical link in `index.html` still says `http://www.kazachek.me/nomometro`).
+- Public URL: https://kazachek.me/nomometro/ (for testers until 1.0.0; the same address is the canonical link in `index.html`).
