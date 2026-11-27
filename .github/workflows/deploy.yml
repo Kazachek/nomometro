@@ -1,0 +1,53 @@
+# Викладка на kazachek.me/nomometro/: тег випуску vX.Y.Z → збирання (scripts/build.js) → FTPS у public_html/nomometro.
+# FTP-акаунт nomometro@kazachek.me бачить лише цю теку, тож старого сайту викладка не зачепить.
+# Пароль — у секреті репозиторію FTP_PASSWORD (Settings → Secrets and variables → Actions).
+# Відкат: Actions → Deploy → Run workflow, у «Use workflow from» обрати тег попереднього випуску.
+name: Deploy
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # лише з тегу випуску — і за тегом, і вручну, щоб не викласти випадкову гілку
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: npm run build
+
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Upload to kazachek.me/nomometro/
+        env:
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        # --delete прибирає з теки те, чого вже немає у збірці; .ftpquota — службовий файл хостингу
+        run: |
+          lftp -c "
+            set ftp:ssl-force true;
+            set ftp:ssl-protect-data true;
+            set ssl:verify-certificate true;
+            set net:timeout 30;
+            set net:max-retries 2;
+            open --env-password -u nomometro@kazachek.me ftp://server219.web-hosting.com;
+            mirror --reverse --delete --verbose --exclude-glob .ftpquota dist/ /;
+            bye
+          "
+
+      - name: Check the live page
+        run: |
+          curl -fsS https://kazachek.me/nomometro/ | grep -q '<title>Nomometro'
+          curl -fsSI https://kazachek.me/nomometro/script.js | grep -qiE '^content-type: .*javascript'
+          curl -fsSI https://kazachek.me/nomometro/ | grep -qi '^x-robots-tag: noindex'

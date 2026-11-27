@@ -17,6 +17,8 @@
 | `tempo.js` | Чиста логіка темпу без DOM (`clampTempo`, `toFraction`, `toTickPosition`, `tempoFromDrag`, tap tempo `recordTap` / `tempoFromTaps`, назви темпів `TEMPO_TERMS` / `getTempoTerm`, `describeTempo` для читалок, `beatsPerBar` для розміру такту), тож її можна тестувати окремо. |
 | `package.json`, `vitest.config.js`, `playwright.config.js` | Інструменти лише для тестів; у `package.json` ще й версія проєкту (`version`, теги випусків `vX.Y.Z`). На сайт нічого з цього не потрапляє. |
 | `scripts/serve.js` | Локальний статичний сервер: постійно через launchd, а також `npm run dev` і e2e-тести. Лише для розробки. |
+| `scripts/build.js`, `scripts/deploy.htaccess` | Збирання для сайту: копіює в `dist/` лише те, що потрібне сторінці, плюс `.htaccess` для сервера. |
+| `.github/workflows/deploy.yml` | Викладка: тег `vX.Y.Z` збирає сайт і заливає його на kazachek.me/nomometro/. |
 | `tests/` | `unit/` — тести Vitest на чисту логіку; `e2e/` — тести Playwright у справжньому браузері. |
 | `modern-normalize.css` | Сторонній CSS-ресет, modern-normalize v3.0.1. Не редагувати; власні скидання, на які спирається дизайн (відступи `h1, h2, p`, `font: inherit` для полів і кнопок), — на початку `style.css`. |
 | `img/` | `Checkmark-icon.svg` для `::checkmark` у списку розмірів такту, фото автора для інфо-панелі. У псевдоелемент інлайн SVG не вставиш, а картинка з `url()` не бере `currentColor`, тож галочка — маска поверх `background-color: currentColor`. Решта іконок — інлайн SVG в `index.html` на `currentColor`. |
@@ -69,13 +71,13 @@
 Збереження налаштувань. Див. `PLAN.md`.
 
 ## Збирання й випуски
-Збирання немає. Локально застосунок завжди на http://localhost:4173: launchd-агент `me.kazachek.nomometro` (ставиться скриптом `always-on-server/install.sh` зі скілу `dev-workflow`) запускає `scripts/serve.js` із входом у систему й піднімає після падіння; лог — `~/Library/Logs/nomometro.log`. `scripts/serve.js` — крихітний статичний сервер на Node: лише цей мак, без кешу, ховає приховані файли й `node_modules`. Він віддає робочу теку, тож показує ту гілку, що зараз вибрана. `.claude/launch.json` лише підчіплює до нього панель браузера застосунку Claude, другий сервер не запускає; `npm run dev` запускає той самий сервер вручну, але лише коли агент вимкнено (порт зайнятий). Подвійним кліком `index.html` більше не відкривається: браузери не вантажать ES-модулі з `file://`.
+Компілювати нічого не треба: браузер виконує файли як є. Локально застосунок завжди на http://localhost:4173: launchd-агент `me.kazachek.nomometro` (ставиться скриптом `always-on-server/install.sh` зі скілу `dev-workflow`) запускає `scripts/serve.js` із входом у систему й піднімає після падіння; лог — `~/Library/Logs/nomometro.log`. `scripts/serve.js` — крихітний статичний сервер на Node: лише цей мак, без кешу, ховає приховані файли й `node_modules`. Він віддає робочу теку, тож показує ту гілку, що зараз вибрана. `.claude/launch.json` лише підчіплює до нього панель браузера застосунку Claude, другий сервер не запускає; `npm run dev` запускає той самий сервер вручну, але лише коли агент вимкнено (порт зайнятий). Подвійним кліком `index.html` більше не відкривається: браузери не вантажать ES-модулі з `file://`.
 
 Тести: `npm test` запускає Vitest (`tests/unit/`), а потім Playwright (`tests/e2e/`, поки лише Chromium; сервер він піднімає власний, на порту 4174, незалежно від того, що запущено в терміналі). Node потрібен лише для тестів; перше налаштування — `npm install` і `npx playwright install chromium`.
 
-Версії семантичні (`MAJOR.MINOR.PATCH`) і живуть у `package.json`: `0.x` до публікації сайту, `1.0.0` — перша версія на kazachek.me. Випуск — свідомий крок: коміт `Release X.Y.Z` (`npm version X.Y.Z --no-git-tag-version`) через PR, потім тег `vX.Y.Z` на коміт злиття в `main`. Хук post-commit рахує коміти від останнього тегу `v*`.
+Версії семантичні (`MAJOR.MINOR.PATCH`) і живуть у `package.json`: `0.x`, поки друзі тестують на kazachek.me/nomometro/, `1.0.0` — офіційний запуск, коли на метроном посилатиметься сам сайт. Випуск — свідомий крок: коміт `Release X.Y.Z` (`npm version X.Y.Z --no-git-tag-version`) через PR, потім тег `vX.Y.Z` на коміт злиття в `main`. Хук post-commit рахує коміти від останнього тегу `v*`.
 
-Деплой ще не налаштований (план: прев'ю-деплой на кожен PR, на сайт — лише явним тегом випуску, тож поки випуск — лише позначка).
+Викладка: push тегу `vX.Y.Z` запускає на GitHub `.github/workflows/deploy.yml`. Він виконує `npm run build` (`scripts/build.js`): від `index.html` іде за `href`/`src`, `url()` у CSS і `import` у JS і копіює в `dist/` лише ці файли, тож тести, документи й інструменти на сервер не потрапляють, а посилання на відсутній файл валить збирання (`tests/unit/build.test.js`). Поруч кладе `scripts/deploy.htaccess` як `.htaccess`: `X-Robots-Tag: noindex`, поки друзі тестують (до 1.0.0), і `Cache-Control: no-cache` для HTML, CSS і JS, щоб новий випуск було видно одразу. Потім `lftp` дзеркалить `dist/` через explicit FTPS (порт 21, сертифікат перевіряється) на `server219.web-hosting.com` — спільний cPanel-хостинг kazachek.me — як `nomometro@kazachek.me`: FTP-акаунт бачить лише `public_html/nomometro`, тож старого сайту в `public_html` не зачепить; `--delete` прибирає файли, яких уже немає у збірці. Пароль — секрет репозиторію `FTP_PASSWORD`. (`ftp.kazachek.me`, який пропонує cPanel, вказує на внутрішню адресу й з GitHub недосяжний.) Наостанок перевіряє, що сторінка відповідає, `script.js` віддається як JavaScript і `noindex` стоїть. Злиття в `main` нічого не викладає. Відкат: Actions → Deploy → Run workflow з тегу попереднього випуску; вручну запускається лише з тегу `v*`.
 
 ## Міни
 - Safari за замовчуванням не фокусує кнопки клавішею Tab (налаштування macOS). Це не баг.
@@ -85,4 +87,4 @@
 ## Де що лежить
 - Код: github.com/Kazachek/nomometro (приватний), гілка `main`; робота йде в гілках `feat/*`, `fix/*`, `chore/*`, які зливаються через PR.
 - Шрифти: DM Sans з Google Fonts.
-- Запланована публічна адреса: kazachek.me/nomometro (канонічне посилання в `index.html`).
+- Публічна адреса: https://kazachek.me/nomometro/ (для тестувальників до 1.0.0; канонічне посилання в `index.html` досі `http://www.kazachek.me/nomometro`).
