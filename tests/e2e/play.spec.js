@@ -101,3 +101,19 @@ test('Pause puts the audio to sleep and Play wakes it up', async ({ page }) => {
   await expect.poll(state).toBe('running');
   await expect.poll(async () => (await clicks(page)).length, { timeout: 3000 }).toBeGreaterThan(before);
 });
+
+// iPhone: у беззвучному режимі метроном чутно, бо звук сторінки — у режимі 'playback' (Chromium цього API не має,
+// тож підставляємо його самі й дивимось, що сторінка ставить режим ще до першого кліку)
+test('Play switches the audio session to playback where the browser has one', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.audioSession = { type: 'auto' };
+    const create = window.AudioContext;
+    window.AudioContext = function (...args) {
+      window.__sessionAtStart = navigator.audioSession.type;
+      return new create(...args);
+    };
+  });
+  await page.goto('/');
+  await playButton(page).click();
+  await expect.poll(() => page.evaluate(() => window.__sessionAtStart)).toBe('playback');
+});

@@ -23,6 +23,21 @@ export function tempoFromDrag(startBpm, deltaY, trackLength, min, max) {
   return startBpm - (deltaY / trackLength) * (max - min);
 }
 
+// темп за висотою пальця на шкалі: y — де палець, bottom — висота min (центр нижньої риски), top — висота max
+// (центр верхньої). Як клацання мишкою по доріжці: темп — там, куди торкнулись. Межі й округлення — справа clampTempo
+export function tempoFromPosition(y, bottom, top, min, max) {
+  return min + ((bottom - y) / (bottom - top)) * (max - min);
+}
+
+// затискання «−»/«+»: перший повтор — через HOLD_DELAY (інакше звичайне натискання давало б зайві кроки),
+// далі крок кожні 150 мс, а після HOLD_SPEEDUP утримання — кожні 50 мс: спершу точно, потім швидко
+export const HOLD_DELAY = 400; // мс
+export const HOLD_SPEEDUP = 1500; // мс від натискання
+
+export function holdInterval(heldMs) {
+  return heldMs < HOLD_SPEEDUP ? 150 : 50;
+}
+
 // tap tempo: людина стукає в ритм, темп — із середнього проміжку між останніми ударами.
 // Пауза довша за TAP_RESET — новий відлік. 2.5 с, а не 2: на 30 BPM удари йдуть рівно кожні 2 с,
 // і живий удар трохи пізніше не мусить скидати рахунок

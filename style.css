@@ -518,6 +518,7 @@ address {
   height: calc(100% - var(--track-inset) * 2 + var(--thumb-reach) * 2);
   opacity: 0;
   cursor: pointer;
+  touch-action: none; /* пальцем — темп, а не прокрутка сторінки (дотик веде script.js) */
 }
 
 .tempo-slider input::-webkit-slider-thumb {
@@ -838,6 +839,11 @@ address {
 }
 
 button {
+  /* дотик: без зуму від швидких тапів (подвійний тап у Arc на iOS збільшував сторінку), без меню й виділення
+     від довгого натискання (затискання «−»/«+») */
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  user-select: none;
   width: 3rem;
   height: 3rem;
   background-color: var(--color-more-muted);

@@ -1,4 +1,4 @@
-import { clampTempo, toFraction, toTickPosition, tempoFromDrag, recordTap, tempoFromTaps, getTempoTerm, describeTempo, beatsPerBar } from './tempo.js';
+import { clampTempo, toFraction, toTickPosition, tempoFromDrag, tempoFromPosition, HOLD_DELAY, holdInterval, recordTap, tempoFromTaps, getTempoTerm, describeTempo, beatsPerBar } from './tempo.js';
 import { createStore } from './state.js';
 import { createScheduler, takeSounded } from './scheduler.js';
 import { playClick } from './audio.js';
@@ -158,6 +158,10 @@ function showBeats() {
 }
 
 function startSound() {
+  // iPhone й iPad: за замовчуванням звук сторінки глушиться беззвучним перемикачем. 'playback' — метроном чутно
+  // завжди, але музика з інших застосунків на цей час замовкає (рішення Kyrylo). Де цього API немає
+  // (Chrome, Firefox, Android) — нічого не міняється
+  if ('audioSession' in navigator) navigator.audioSession.type = 'playback';
   // AudioContext — лише з дотику людини: інакше браузер (особливо Safari на iOS) звуку не дасть
   context ??= new AudioContext();
   context.resume();
@@ -208,6 +212,25 @@ renderTheme(store.get());
 
 input.addEventListener('input', () => setTempo(Number(input.value)));
 
+// пальцем range на телефоні не тягнеться: iOS бере вертикальний жест по ньому за прокрутку сторінки.
+// Тож дотик ведемо самі: темп — там, де палець на шкалі, і далі за пальцем. Мишка й клавіатура — у самого range
+function tempoAtFinger(touch) {
+  const low = ticksContainer.firstElementChild.getBoundingClientRect(); // нижня риска — MIN (риски йдуть знизу вгору)
+  const high = ticksContainer.lastElementChild.getBoundingClientRect();
+  return tempoFromPosition(touch.clientY, low.top + low.height / 2, high.top + high.height / 2, MIN, MAX);
+}
+
+input.addEventListener('touchstart', (event) => {
+  event.preventDefault(); // ні прокрутки сторінки, ні власного руху range
+  input.focus({ focusVisible: false });
+  setTempo(tempoAtFinger(event.touches[0]));
+}, { passive: false });
+
+input.addEventListener('touchmove', (event) => {
+  event.preventDefault();
+  setTempo(tempoAtFinger(event.touches[0]));
+}, { passive: false });
+
 // назва темпу — друга ручка слайдера: за неї теж можна тягнути вгору-вниз
 let nameDrag = null; // { startY, startBpm, trackLength }, поки тягнуть
 
@@ -233,10 +256,49 @@ for (const type of ['pointerup', 'pointercancel']) {
 }
 
 // після «−»/«+» фокус на кнопці, тож aria-valuetext слайдера не прозвучить — кажемо темп через live-регіон
+function announceTempo() {
+  tempoAnnouncer.textContent = describeTempo(store.get().bpm);
+}
+
+// затискання «−»/«+»: поки тримають, темп іде сам — спершу повільно, потім швидше (tempo.js)
+let hold = null; // { timer, repeated } поточного затискання
+
+function startHold(button) {
+  const step = Number(button.dataset.tempoStep);
+  const started = performance.now();
+  const repeat = () => {
+    if (button.getAttribute('aria-disabled') === 'true') return stopHold(); // уперлись у 30 чи 280
+    setTempo(store.get().bpm + step);
+    hold.repeated = true;
+    hold.timer = setTimeout(repeat, holdInterval(performance.now() - started));
+  };
+  hold = { repeated: false, timer: setTimeout(repeat, HOLD_DELAY) };
+}
+
+function stopHold() {
+  if (!hold?.timer) return;
+  clearTimeout(hold.timer);
+  hold.timer = null;
+  if (hold.repeated) announceTempo();
+}
+
 for (const button of tempoButtons) {
-  button.addEventListener('click', () => {
+  button.addEventListener('pointerdown', (event) => {
+    if (event.button === 0) startHold(button);
+  });
+  for (const type of ['pointerup', 'pointercancel', 'pointerleave']) {
+    button.addEventListener(type, stopHold);
+  }
+  button.addEventListener('contextmenu', (event) => event.preventDefault()); // довгий дотик на Android — без меню
+
+  button.addEventListener('click', (event) => {
+    // відпустили після затискання — темп уже пішов, зайвого кроку не робимо. Клавіатура (detail = 0) — завжди крок
+    if (event.detail !== 0 && hold?.repeated) {
+      hold = null;
+      return;
+    }
     setTempo(store.get().bpm + Number(button.dataset.tempoStep));
-    tempoAnnouncer.textContent = describeTempo(store.get().bpm);
+    announceTempo();
   });
 }
 
@@ -248,7 +310,7 @@ function tap(time) {
   const bpm = tempoFromTaps(taps);
   if (bpm === null) return;
   setTempo(bpm);
-  tempoAnnouncer.textContent = describeTempo(store.get().bpm); // фокус на кнопці — кажемо темп, як після «−»/«+»
+  announceTempo(); // фокус на кнопці — кажемо темп, як після «−»/«+»
 }
 
 // мишка й палець — у мить натискання, а не відпускання: удар — це натиск, і так не заважає, скільки тримаєш.
