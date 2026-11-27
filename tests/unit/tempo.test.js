@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { clampTempo, toFraction, toTickPosition, tempoFromDrag, recordTap, tempoFromTaps, TAP_RESET, TAP_INTERVALS, getTempoTerm, describeTempo, beatsPerBar } from '../../tempo.js';
+import { clampTempo, toFraction, toTickPosition, tempoFromDrag, tempoFromPosition, HOLD_DELAY, HOLD_SPEEDUP, holdInterval, recordTap, tempoFromTaps, TAP_RESET, TAP_INTERVALS, getTempoTerm, describeTempo, beatsPerBar } from '../../tempo.js';
 
 describe('clampTempo', () => {
   it('keeps the tempo within the range', () => {
@@ -143,5 +143,32 @@ describe('beatsPerBar', () => {
     expect(beatsPerBar('4/4')).toBe(4);
     expect(beatsPerBar('7/8')).toBe(7);
     expect(beatsPerBar('12/8')).toBe(12);
+  });
+});
+
+describe('tempoFromPosition', () => {
+  // шкала: min на висоті 500 px (нижня риска), max — на 100 px (верхня); y росте вниз, як у браузері
+  it('gives min at the bottom tick, max at the top one and the middle in between', () => {
+    expect(tempoFromPosition(500, 500, 100, 30, 280)).toBe(30);
+    expect(tempoFromPosition(100, 500, 100, 30, 280)).toBe(280);
+    expect(tempoFromPosition(300, 500, 100, 30, 280)).toBe(155);
+  });
+
+  it('goes past the ends when the finger does — clampTempo keeps it in range', () => {
+    expect(tempoFromPosition(20, 500, 100, 30, 280)).toBeGreaterThan(280);
+    expect(tempoFromPosition(560, 500, 100, 30, 280)).toBeLessThan(30);
+  });
+});
+
+describe('holdInterval', () => {
+  it('waits before the first repeat, so a plain press is one step', () => {
+    expect(HOLD_DELAY).toBeGreaterThanOrEqual(300);
+  });
+
+  it('steps slowly at first and faster after holding for a while', () => {
+    expect(holdInterval(HOLD_DELAY)).toBe(150);
+    expect(holdInterval(HOLD_SPEEDUP - 1)).toBe(150);
+    expect(holdInterval(HOLD_SPEEDUP)).toBe(50);
+    expect(holdInterval(10000)).toBe(50);
   });
 });

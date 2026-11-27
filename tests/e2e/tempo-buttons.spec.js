@@ -108,3 +108,40 @@ test('an inactive button: dark 50 background and dark 200 icon by day, light 50 
     await expect.poll(look, { message: `${scheme}, hovered` }).toEqual([background, icon]);
   }
 });
+
+// затискання: поки тримають, темп іде сам; відпустили — стоїть, і зайвого кроку від відпускання немає
+test('holding + keeps raising the tempo until released', async ({ page }) => {
+  const slider = page.getByRole('slider');
+  await plus(page).hover();
+  await page.mouse.down();
+  await page.waitForTimeout(1000); // перший повтор через 0.4 с, далі кожні 0.15 с
+  // відпускаємо одразу після чергового кроку: до наступного ще 0.15 с, тож усе, що додасться, — від самого відпускання
+  const before = await slider.inputValue();
+  await page.waitForFunction((v) => document.querySelector('.tempo-slider input').value !== v, before);
+  const held = Number(await slider.inputValue());
+  await page.mouse.up();
+  expect(held).toBeGreaterThanOrEqual(122);
+  await page.waitForTimeout(400);
+  await expect(slider).toHaveValue(String(held)); // відпустили — темп стоїть
+  await expect(page.locator('.tempo-announcer')).toHaveText(`${held} BPM, ${held >= 156 ? 'Vivace' : 'Allegro'}`);
+});
+
+test('a short press is still exactly one step', async ({ page }) => {
+  await plus(page).click();
+  await page.waitForTimeout(600);
+  await expect(page.getByRole('slider')).toHaveValue('121');
+});
+
+test('holding − stops at 30', async ({ page }) => {
+  const slider = page.getByRole('slider');
+  await slider.focus();
+  await slider.press('Home');
+  await slider.press('ArrowUp');
+  await slider.press('ArrowUp'); // 32
+  await minus(page).hover();
+  await page.mouse.down();
+  await page.waitForTimeout(1200);
+  await page.mouse.up();
+  await expect(slider).toHaveValue('30');
+  await expect(minus(page)).toHaveAttribute('aria-disabled', 'true');
+});
