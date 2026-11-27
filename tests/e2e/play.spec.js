@@ -82,3 +82,22 @@ test('a new tempo is picked up while playing', async ({ page }) => {
   const recent = (await clicks(page)).slice(-3);
   expect(recent[2].when - recent[1].when).toBeCloseTo(60 / 280, 3);
 });
+
+// на паузі звук приспано цілком, а Play знову будить його — і кліки йдуть далі
+test('Pause puts the audio to sleep and Play wakes it up', async ({ page }) => {
+  const state = () => page.evaluate(() => window.__audio?.state);
+  await page.evaluate(() => {
+    const create = AudioContext.prototype.createGain;
+    AudioContext.prototype.createGain = function () { window.__audio = this; return create.call(this); };
+  });
+  await playButton(page).click();
+  await expect.poll(state).toBe('running');
+
+  await playButton(page).click();
+  await expect.poll(state).toBe('suspended');
+
+  const before = (await clicks(page)).length;
+  await playButton(page).click();
+  await expect.poll(state).toBe('running');
+  await expect.poll(async () => (await clicks(page)).length, { timeout: 3000 }).toBeGreaterThan(before);
+});

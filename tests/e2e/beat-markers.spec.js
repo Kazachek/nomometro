@@ -87,3 +87,25 @@ test('toggling Accented while playing keeps the beat lit', async ({ page }) => {
   });
   expect(litAfterRedraw).toBe(1);
 });
+
+// новий розмір такту звучить з наступного такту — і маркери міняються тоді ж, а не посеред такту,
+// де долі, яких уже немає на сайдбарі, звучали б без підсвітки
+test('a new time signature redraws the markers when its first bar starts', async ({ page }) => {
+  await playButton(page).click();
+  await expect(thumbs(page).nth(1)).toHaveClass(/marker__thumb--active/, { timeout: 3000 });
+  await page.evaluate(() => {
+    window.__lit = [];
+    const select = document.querySelector('.time-sig__options');
+    select.value = '2/4';
+    select.dispatchEvent(new Event('change'));
+  });
+  await expect(thumbs(page)).toHaveCount(4); // такт на 4 ще звучить
+  await expect(thumbs(page)).toHaveCount(2, { timeout: 3000 });
+  // перемалювали — доля 1 світиться далі; долі 2 і 3 старого такту світились, потім новий такт почався з першої
+  expect((await page.evaluate(() => window.__lit)).slice(0, 4)).toEqual([1, 2, 3, 0]);
+});
+
+test('when stopped, a new time signature redraws the markers at once', async ({ page }) => {
+  await page.locator('.time-sig__options').selectOption('6/8');
+  await expect(thumbs(page)).toHaveCount(6);
+});

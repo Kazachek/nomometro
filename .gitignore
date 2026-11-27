@@ -5,3 +5,4 @@ playwright-report/
 .env
 .claude/settings.local.json
 dist/
+dist-e2e/

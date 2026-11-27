@@ -78,11 +78,20 @@ function renderTempo({ bpm }) {
   }
 }
 
-// маркери в сайдбарі: стільки, скільки долей у такті; перший — акцентний, якщо ввімкнено «Accented»
-function renderMarkers({ signature, accented }) {
+// маркери в сайдбарі: стільки, скільки долей у такті, що звучить; перший — акцентний, якщо ввімкнено «Accented».
+// Під час гри новий розмір діє з наступного такту (так рахує планувальник), тож і маркери міняються тоді ж —
+// їх перемальовує showBeats, коли звучить перша доля нового такту. Поки тихо — одразу
+let shownBeats = beatsPerBar(store.get().signature);
+
+function renderMarkers({ signature, accented, playing }) {
   timeSignature.value = signature;
   accentToggle.checked = accented;
-  const markers = Array.from({ length: beatsPerBar(signature) }, (_, index) => {
+  if (!playing) shownBeats = beatsPerBar(signature);
+  drawMarkers(accented);
+}
+
+function drawMarkers(accented) {
+  const markers = Array.from({ length: shownBeats }, (_, index) => {
     const marker = document.createElement('div');
     marker.className = 'marker';
     const thumb = document.createElement('div');
@@ -122,9 +131,9 @@ let timer = null;
 
 const scheduler = createScheduler({
   getSettings: () => store.get(),
-  onBeat: ({ time, beat, accent }) => {
+  onBeat: ({ time, beat, beats, accent }) => {
     playClick(context, output, time, accent);
-    beatQueue.push({ time, beat });
+    beatQueue.push({ time, beat, beats });
   },
 });
 
@@ -135,9 +144,16 @@ let frame = null;
 
 function showBeats() {
   const heard = context.currentTime - (context.outputLatency || 0);
-  const { beat, rest } = takeSounded(beatQueue, heard);
+  const { last, rest } = takeSounded(beatQueue, heard);
   beatQueue = rest;
-  if (beat !== null) renderBeat(beat);
+  if (last !== null) {
+    // зазвучав такт іншого розміру — тепер і маркерів стільки ж
+    if (last.beats !== shownBeats) {
+      shownBeats = last.beats;
+      drawMarkers(store.get().accented);
+    }
+    renderBeat(last.beat);
+  }
   frame = requestAnimationFrame(showBeats);
 }
 
@@ -158,6 +174,9 @@ function startSound() {
 function stopSound() {
   clearInterval(timer);
   output.disconnect();
+  // приспати звук цілком: інакше аудіосистема телефона працює далі, поки відкрита вкладка (батарея, а на iOS —
+  // зайнята звукова сесія). Play будить його через resume()
+  context.suspend();
   cancelAnimationFrame(frame);
   beatQueue = [];
   renderBeat(null);
@@ -168,7 +187,10 @@ function renderPlaying({ playing }) {
   playButton.setAttribute('aria-label', playing ? 'Pause' : 'Play');
   playButton.dataset.playing = String(playing);
   if (playing) startSound();
-  else stopSound();
+  else {
+    stopSound();
+    renderMarkers(store.get()); // розмір, змінений посеред останнього такту, — одразу
+  }
 }
 
 store.subscribe((state, changed) => {

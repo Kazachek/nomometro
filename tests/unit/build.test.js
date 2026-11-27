@@ -3,7 +3,7 @@ import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { build, collect, contentSecurityPolicy, inlineScriptHashes } from '../../scripts/build.js';
+import { build, collect, contentSecurityPolicy, inlineScriptHashes, refsIn } from '../../scripts/build.js';
 
 describe('collect', () => {
   it('follows the page: HTML, its styles and modules, every module they import, pictures from CSS and HTML', async () => {
@@ -60,5 +60,21 @@ describe('index.html', () => {
   it('names the address it is deployed to as canonical, over https', async () => {
     const html = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
     expect(html).toContain('<link rel="canonical" href="https://kazachek.me/nomometro/" />');
+  });
+});
+
+describe('refsIn', () => {
+  it('finds links in HTML with either quotes, and every candidate of srcset', () => {
+    const html = `<link href="a.css"><script src='b.js'></script><img srcset="c.png 1x, d.png 2x">`;
+    expect(refsIn('index.html', html)).toEqual(['a.css', 'b.js', 'c.png', 'd.png']);
+  });
+
+  it('finds imports with any quotes, dynamic imports and new URL(…, import.meta.url)', () => {
+    const js = `import a from './a.js'; import "./b.js"; const c = await import(\`./c.js\`); new URL('./d.wav', import.meta.url);`;
+    expect(refsIn('x.js', js)).toEqual(['./a.js', './b.js', './c.js', './d.wav']);
+  });
+
+  it('skips url() inside CSS comments', () => {
+    expect(refsIn('x.css', '/* url(old.svg) */ a { mask: url("img/new.svg") }')).toEqual(['img/new.svg']);
   });
 });

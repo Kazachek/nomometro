@@ -10,7 +10,8 @@ export function secondsPerBeat(bpm) {
   return 60 / bpm;
 }
 
-// getSettings() — поточні bpm, signature, accented; onBeat({ time, beat, accent }) — поставити клік на time
+// getSettings() — поточні bpm, signature, accented; onBeat({ time, beat, beats, accent }) — поставити клік на time;
+// beats — скільки долей у такті, до якого він належить (новий розмір діє з наступного такту, тож це не завжди signature)
 export function createScheduler({ getSettings, onBeat }) {
   let startTime = 0;
   let lastTime = null; // коли прозвучав останній поставлений клік; null — ще жодного
@@ -37,7 +38,7 @@ export function createScheduler({ getSettings, onBeat }) {
 
         // розмір такту береться лише на початку такту: зміна посеред такту не збиває рахунок
         if (beat === 0) beatsInBar = beatsPerBar(signature);
-        onBeat({ time, beat, accent: beat === 0 && accented });
+        onBeat({ time, beat, beats: beatsInBar, accent: beat === 0 && accented });
         lastTime = time;
         beat = (beat + 1) % beatsInBar;
       }
@@ -45,14 +46,14 @@ export function createScheduler({ getSettings, onBeat }) {
   };
 }
 
-// які долі вже прозвучали до now. queue — поставлені кліки { time, beat } по черзі; повертає останню долю,
-// що вже звучить (null — ще жодна), і решту черги. Кілька долей одразу (вкладку приспали) — показуємо лише останню
+// які кліки вже прозвучали до now. queue — поставлені кліки { time, … } по черзі; повертає останній, що вже звучить
+// (null — ще жоден), і решту черги. Кілька одразу (вкладку приспали) — показуємо лише останній
 export function takeSounded(queue, now) {
-  let beat = null;
+  let last = null;
   let i = 0;
   while (i < queue.length && queue[i].time <= now) {
-    beat = queue[i].beat;
+    last = queue[i];
     i++;
   }
-  return { beat, rest: queue.slice(i) };
+  return { last, rest: queue.slice(i) };
 }

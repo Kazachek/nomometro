@@ -1,10 +1,12 @@
-// локальний статичний сервер для розробки й тестів: лише цей мак, без кешу, без прихованих файлів
+// локальний статичний сервер для розробки й тестів: лише цей мак, без кешу, без прихованих файлів.
+// node scripts/serve.js [порт] [тека]
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { extname, join, normalize, sep } from 'node:path';
+import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = fileURLToPath(new URL('..', import.meta.url));
+// друга опція — тека, яку віддавати (для тестів зібраного сайту: dist-e2e); без неї — сам репозиторій
+const root = process.argv[3] ? resolve(process.argv[3]) + sep : fileURLToPath(new URL('..', import.meta.url));
 const port = Number(process.argv[2] ?? 4173);
 const host = '127.0.0.1';
 
