@@ -24,6 +24,7 @@
 - Загальні типографічні класи: `.text-body`, `.text-body-smaller`, `.text-caption`.
 - Прогресивне покращення через `@supports` (fallback вище або в `@supports not`). Базовий `button` задає розміри 3rem і squircle, тож локальні кнопки мусять перевизначати `width/height/corner-shape/padding`.
 - Декоративні шари поверх інпутів: `pointer-events: none`.
+- Ховер — лише в `@media (hover: hover)`, щоб на телефоні після тапу не лишався «залиплий» стан. Заборона виділення — `user-select` разом із `-webkit-user-select` (Safari знає лише його).
 - Доступність: інтерактив має бути клавіатурним, видимий фокус, `aria-label` на іконкових кнопках.
 - Safari: Tab не фокусує кнопки за замовчуванням (налаштування macOS), це не баг.
 

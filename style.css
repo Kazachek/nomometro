@@ -282,8 +282,10 @@ address {
   }
 }
 
-.info-panel__coffee a:hover {
-  background-color: var(--color-more-muted);
+@media (hover: hover) {
+  .info-panel__coffee a:hover {
+    background-color: var(--color-more-muted);
+  }
 }
 
 .info-panel__coffee a:focus-visible {
@@ -327,6 +329,10 @@ address {
   align-items: center;
   gap: 0.5rem;
   cursor: pointer;
+  /* перемикач, а не текст: довге натискання пальцем — без лупи, виділення й меню */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .theme-toggle__track {
@@ -359,8 +365,10 @@ address {
 }
 
 /* ховер — доріжка на крок темніша за шкалою (more-muted → text-muted), як тло кнопок */
-.theme-toggle:hover .theme-toggle__track {
-  background-color: var(--color-text-muted);
+@media (hover: hover) {
+  .theme-toggle:hover .theme-toggle__track {
+    background-color: var(--color-text-muted);
+  }
 }
 
 /* увімкнено (ніч) — лише точка внизу; доріжка й точка тих самих кольорів, що й вимкнено */
@@ -560,7 +568,9 @@ address {
   color: var(--color-text-muted);
   white-space: nowrap;
   cursor: pointer; /* як над самим слайдером */
+  -webkit-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;
   touch-action: none; /* пальцем тягнемо темп, а не прокручуємо сторінку */
 }
 
@@ -646,8 +656,10 @@ address {
     border-radius: 999px;
   }
 
-  select.time-sig__options:hover {
-    background-color: var(--color-text-hover);
+  @media (hover: hover) {
+    select.time-sig__options:hover {
+      background-color: var(--color-text-hover);
+    }
   }
 }
 
@@ -680,8 +692,10 @@ address {
   }
 
   /* ховер — тло на крок світліше за шкалою (dark 700 удень, light 600 уночі); наведення ловить сам select, не кнопка в ньому */
-  .time-sig__options:hover button {
-    background-color: var(--color-text-hover);
+  @media (hover: hover) {
+    .time-sig__options:hover button {
+      background-color: var(--color-text-hover);
+    }
   }
 
   select.time-sig__options:focus-visible {
@@ -735,8 +749,10 @@ address {
     margin-top: 0.125rem;
   }
 
-  .time-sig__options--inside:hover {
-    background-color: var(--color-more-muted);
+  @media (hover: hover) {
+    .time-sig__options--inside:hover {
+      background-color: var(--color-more-muted);
+    }
   }
 
   .time-sig__options--inside:checked {
@@ -769,6 +785,10 @@ address {
   align-items: center;
   gap: 0.5rem;
   cursor: pointer;
+  /* перемикач, а не текст: довге натискання пальцем — без лупи, виділення й меню */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .accented-toggle__track {
@@ -805,8 +825,10 @@ address {
 }
 
 /* ховер — коло на крок темніше за шкалою (more-muted → text-muted), як доріжка перемикача теми */
-.accented-toggle:hover .accented-toggle__track {
-  background-color: var(--color-text-muted);
+@media (hover: hover) {
+  .accented-toggle:hover .accented-toggle__track {
+    background-color: var(--color-text-muted);
+  }
 }
 
 .accented-toggle__input:focus-visible ~ .accented-toggle__track {
@@ -839,10 +861,11 @@ address {
 }
 
 button {
-  /* дотик: без зуму від швидких тапів (подвійний тап у Arc на iOS збільшував сторінку), без меню й виділення
-     від довгого натискання (затискання «−»/«+») */
+  /* дотик: без зуму від швидких тапів (подвійний тап у Arc на iOS збільшував сторінку), без лупи, виділення й меню
+     від довгого натискання (затискання «−»/«+»). Safari знає лише -webkit-user-select: без нього iOS виділяв «TAP» */
   touch-action: manipulation;
   -webkit-touch-callout: none;
+  -webkit-user-select: none;
   user-select: none;
   width: 3rem;
   height: 3rem;
@@ -857,9 +880,11 @@ button {
   padding: 0;
 }
 
-button:hover {
-  cursor: pointer;
-  background-color: var(--color-text-muted);
+@media (hover: hover) {
+  button:hover {
+    cursor: pointer;
+    background-color: var(--color-text-muted);
+  }
 }
 
 button:focus-visible {
