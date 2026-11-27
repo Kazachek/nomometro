@@ -47,6 +47,11 @@
   - Аудитів UX-текстів проведено: 1.
 - **Робота з UI**: при зміні візуальних деталей показуй таблицю параметрів, що зараз впливають на вигляд, з поточними значеннями.
 
+## Секрети
+Лише назви й де лежать — значень тут ніколи не пишемо.
+- `FTP_PASSWORD` — пароль FTP-акаунта `nomometro@kazachek.me` (бачить лише `public_html/nomometro`): у GitHub → Settings → Secrets and variables → Actions; копія — у менеджері паролів Kyrylo. Новий пароль — у cPanel → FTP Accounts, тоді й секрет у GitHub.
+- Доступ до cPanel хостингу kazachek.me — лише в Kyrylo.
+
 ## Тести
 - `npm test` — усе; `npm run test:unit` — лише логіка; `npm run test:e2e` — лише інтерфейс (сам піднімає сервер).
 - Unit (Vitest), `tests/unit/`: чиста логіка з модулів без DOM — зараз `clampTempo`, `toFraction`, `toTickPosition`, `tempoFromDrag`, `recordTap`, `tempoFromTaps`, `getTempoTerm(bpm)`, `describeTempo(bpm)`, `beatsPerBar(signature)`, збирання сайту (`collect`, `build`, `contentSecurityPolicy` зі `scripts/build.js`), сховище стану `createStore` і планувальник `createScheduler` (рівні кліки, акцент, зміни на ходу, без пачки кліків після сну вкладки) з `takeSounded` для маркерів.
