@@ -49,8 +49,8 @@
 
 ## Тести
 - `npm test` — усе; `npm run test:unit` — лише логіка; `npm run test:e2e` — лише інтерфейс (сам піднімає сервер).
-- Unit (Vitest), `tests/unit/`: чиста логіка з модулів без DOM — зараз `clampTempo`, `toFraction`, `toTickPosition`, `tempoFromDrag`, `getTempoTerm(bpm)`, `describeTempo(bpm)`, `beatsPerBar(signature)` сховище стану `createStore` і планувальник `createScheduler` (рівні кліки, акцент, зміни на ходу, без пачки кліків після сну вкладки).
-- E2E (Playwright, поки лише Chromium), `tests/e2e/`: слайдер, число BPM, назва темпу (і тягання за неї), інфо-панель, тема, кнопки «−»/«+», доступність слайдера, розмір такту й маркери, іконки випадайки в обох темах, світлі панелі вночі, менше руху (`prefers-reduced-motion`), Play/Pause і звук (кліки в темп, акцент, пауза, темп на ходу — через підслуханий `OscillatorNode.start`), тексти (назви кнопок, заголовок, інфо-панель). WebKit (Safari) і Firefox додаються у фазі 7.
+- Unit (Vitest), `tests/unit/`: чиста логіка з модулів без DOM — зараз `clampTempo`, `toFraction`, `toTickPosition`, `tempoFromDrag`, `recordTap`, `tempoFromTaps`, `getTempoTerm(bpm)`, `describeTempo(bpm)`, `beatsPerBar(signature)` сховище стану `createStore` і планувальник `createScheduler` (рівні кліки, акцент, зміни на ходу, без пачки кліків після сну вкладки).
+- E2E (Playwright, поки лише Chromium), `tests/e2e/`: слайдер, число BPM, назва темпу (і тягання за неї), інфо-панель, тема, кнопки «−»/«+», tap tempo (мишкою й клавіатурою, скидання після паузи), доступність слайдера, розмір такту й маркери, іконки випадайки в обох темах, світлі панелі вночі, менше руху (`prefers-reduced-motion`), Play/Pause і звук (кліки в темп, акцент, пауза, темп на ходу — через підслуханий `OscillatorNode.start`), тексти (назви кнопок, заголовок, інфо-панель). WebKit (Safari) і Firefox додаються у фазі 7.
 - Нова логіка й нова поведінка — з тестом у тому ж PR. Перед злиттям PR: усі тести зелені.
 
 ## Відкриті задачі

@@ -1,4 +1,4 @@
-import { clampTempo, toFraction, toTickPosition, tempoFromDrag, getTempoTerm, describeTempo, beatsPerBar } from './tempo.js';
+import { clampTempo, toFraction, toTickPosition, tempoFromDrag, recordTap, tempoFromTaps, getTempoTerm, describeTempo, beatsPerBar } from './tempo.js';
 import { createStore } from './state.js';
 import { createScheduler } from './scheduler.js';
 import { playClick } from './audio.js';
@@ -29,6 +29,7 @@ const timeSignature = document.querySelector('.time-sig__options');
 const accentToggle = document.querySelector('.accented-toggle__input');
 const themeToggle = document.querySelector('.theme-toggle__input');
 const playButton = document.querySelector('.play-button');
+const tapButton = document.querySelector('.tap-button');
 const themeColorMeta = document.querySelector('meta[name="theme-color"]');
 const systemPrefersDark = matchMedia('(prefers-color-scheme: dark)');
 
@@ -46,7 +47,7 @@ const store = createStore({
   playing: false,
 });
 
-// темп з будь-якого джерела (слайдер, «−»/«+», далі tap tempo) — у межах шкали й цілим; не число лишає попередній
+// темп з будь-якого джерела (слайдер, «−»/«+», tap tempo) — у межах шкали й цілим; не число лишає попередній
 function setTempo(bpm) {
   const clamped = clampTempo(bpm, MIN, MAX);
   if (clamped !== null) store.set({ bpm: clamped });
@@ -183,6 +184,26 @@ for (const button of tempoButtons) {
     tempoAnnouncer.textContent = describeTempo(store.get().bpm);
   });
 }
+
+// tap tempo: стукаєш у ритм — темп із середнього проміжку між ударами (tempo.js)
+let taps = [];
+
+function tap(time) {
+  taps = recordTap(taps, time);
+  const bpm = tempoFromTaps(taps);
+  if (bpm === null) return;
+  setTempo(bpm);
+  tempoAnnouncer.textContent = describeTempo(store.get().bpm); // фокус на кнопці — кажемо темп, як після «−»/«+»
+}
+
+// мишка й палець — у мить натискання, а не відпускання: удар — це натиск, і так не заважає, скільки тримаєш.
+// Клавіатура (Enter, пробіл) дає лише click, і в нього detail = 0
+tapButton.addEventListener('pointerdown', (event) => {
+  if (event.button === 0) tap(event.timeStamp);
+});
+tapButton.addEventListener('click', (event) => {
+  if (event.detail === 0) tap(event.timeStamp);
+});
 
 timeSignature.addEventListener('change', () => store.set({ signature: timeSignature.value }));
 accentToggle.addEventListener('change', () => store.set({ accented: accentToggle.checked }));

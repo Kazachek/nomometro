@@ -23,6 +23,29 @@ export function tempoFromDrag(startBpm, deltaY, trackLength, min, max) {
   return startBpm - (deltaY / trackLength) * (max - min);
 }
 
+// tap tempo: людина стукає в ритм, темп — із середнього проміжку між останніми ударами.
+// Пауза довша за TAP_RESET — новий відлік. 2.5 с, а не 2: на 30 BPM удари йдуть рівно кожні 2 с,
+// і живий удар трохи пізніше не мусить скидати рахунок
+export const TAP_RESET = 2500; // мс
+// скільки останніх проміжків усереднюємо: досить, щоб згладити руку, і досить мало, щоб темп швидко йшов за зміною
+export const TAP_INTERVALS = 4;
+
+// новий список ударів після удару в time (мс): або продовжуємо, або після довгої паузи починаємо заново.
+// Тримаємо лише стільки ударів, скільки потрібно для TAP_INTERVALS проміжків
+export function recordTap(taps, time) {
+  const last = taps.at(-1);
+  if (last === undefined || time - last > TAP_RESET) return [time];
+  return [...taps, time].slice(-(TAP_INTERVALS + 1));
+}
+
+// темп за ударами (мс): 60 000 на середній проміжок; з одного удару темпу ще немає — null.
+// Межі й округлення — справа clampTempo
+export function tempoFromTaps(taps) {
+  if (taps.length < 2) return null;
+  const average = (taps.at(-1) - taps[0]) / (taps.length - 1);
+  return 60000 / average;
+}
+
 // назви темпів за таблицею Kyrylo. Діапазони в ній перекриваються й мають дірки,
 // тож правило таке: назва діє від своєї нижньої межі до нижньої межі наступної.
 // Larghissimo (<20 BPM) у наш діапазон 30–280 не потрапляє, тож нижче 45 — Largo.

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { clampTempo, toFraction, toTickPosition, tempoFromDrag, getTempoTerm, describeTempo, beatsPerBar } from '../../tempo.js';
+import { clampTempo, toFraction, toTickPosition, tempoFromDrag, recordTap, tempoFromTaps, TAP_RESET, TAP_INTERVALS, getTempoTerm, describeTempo, beatsPerBar } from '../../tempo.js';
 
 describe('clampTempo', () => {
   it('keeps the tempo within the range', () => {
@@ -53,6 +53,49 @@ describe('tempoFromDrag', () => {
 
   it('scales the move to the length of the track', () => {
     expect(tempoFromDrag(120, -50, 500, 30, 280)).toBe(145);
+  });
+});
+
+describe('recordTap', () => {
+  it('starts counting from the first tap', () => {
+    expect(recordTap([], 1000)).toEqual([1000]);
+  });
+
+  it('adds taps that come in time', () => {
+    expect(recordTap([0, 500], 1000)).toEqual([0, 500, 1000]);
+  });
+
+  it('keeps a 2 s gap, so 30 BPM can be tapped even a little late', () => {
+    expect(recordTap([0], 2000)).toEqual([0, 2000]);
+    expect(recordTap([0], TAP_RESET)).toEqual([0, TAP_RESET]);
+  });
+
+  it('starts again after a longer pause', () => {
+    expect(recordTap([0, 500, 1000], 1000 + TAP_RESET + 1)).toEqual([1000 + TAP_RESET + 1]);
+  });
+
+  it('keeps only the taps for the last few gaps', () => {
+    let taps = [];
+    for (let t = 0; t <= 5000; t += 500) taps = recordTap(taps, t);
+    expect(taps).toHaveLength(TAP_INTERVALS + 1);
+    expect(taps.at(-1)).toBe(5000);
+  });
+});
+
+describe('tempoFromTaps', () => {
+  it('has no tempo from a single tap', () => {
+    expect(tempoFromTaps([])).toBeNull();
+    expect(tempoFromTaps([1000])).toBeNull();
+  });
+
+  it('turns the gap between taps into BPM', () => {
+    expect(tempoFromTaps([0, 500])).toBe(120);
+    expect(tempoFromTaps([0, 1000, 2000])).toBe(60);
+  });
+
+  it('averages an uneven hand', () => {
+    // 480, 520, 490, 510 мс — у середньому 500, тобто 120
+    expect(tempoFromTaps([0, 480, 1000, 1490, 2000])).toBe(120);
   });
 });
 
