@@ -11,7 +11,7 @@ test('controls with visible text keep that text in their accessible name', async
     [page.getByRole('checkbox', { name: /Accented/ }), 'Accented'],
     [page.getByRole('switch', { name: /Night/ }), 'Night'],
     [page.getByRole('button', { name: /Tap/ }), 'Tap'],
-    [page.getByRole('button', { name: /Buy me a coffee/ }), 'Buy me a coffee'],
+    [page.getByRole('link', { name: /Buy me a coffee/ }), 'Buy me a coffee'],
   ];
   for (const [control, text] of checks) {
     await expect(control).toHaveCount(1);

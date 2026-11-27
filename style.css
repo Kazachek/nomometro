@@ -261,20 +261,38 @@ address {
   flex-direction: column;
 }
 
-.info-panel__coffee button {
-  width: auto;
+.info-panel__coffee a {
+  /* посилання на buymeacoffee.com у вигляді кнопки: розміри, радіус, фокус і натиск — як у базового button */
   align-self: flex-start;
   height: 2rem;
   display: flex;
+  align-items: center;
   gap: 0.25rem;
-  background: none;
   color: inherit;
+  text-decoration: none;
   padding: 0 0.25rem 0 0.5rem;
   margin-top: auto;
+  border-radius: 1rem;
 }
 
-.info-panel__coffee button:hover {
+@supports (corner-shape: squircle) {
+  .info-panel__coffee a {
+    border-radius: 1.5rem;
+    corner-shape: squircle;
+  }
+}
+
+.info-panel__coffee a:hover {
   background-color: var(--color-more-muted);
+}
+
+.info-panel__coffee a:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.info-panel__coffee a:active {
+  transform: scale(0.95);
 }
 
 /* стилі хедера */
