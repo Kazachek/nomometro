@@ -6,7 +6,7 @@
 Спілкуємось українською. Відповіді короткі й прямі.
 
 ## Стек
-Чистий HTML + CSS + JS (ES-модулі), без збірки й фреймворків. Файли: `index.html`, `style.css`, `script.js` (вхідний модуль: DOM і події), `tempo.js` (чиста логіка без DOM), `state.js` (стан застосунку, без DOM), `scheduler.js` (планувальник кліків, без DOM і звуку), `audio.js` (синтезований клік, Web Audio), `modern-normalize.css` (v3.0.1, vendor, НЕ редагувати; власні скидання — на початку `style.css`), `img/` (SVG-іконки, фото). Node — лише для тестів (`package.json`, `tests/`), на сайт не потрапляє; у `package.json` ще й версія. Дорожня карта, відкриті задачі й питання до Kyrylo: `PLAN.md` (фази 1–8, MVP — 1–5, 7 і 8). Прогрес — на дашборді https://claude.ai/artifact/Yb688LBWuMJ3okn2mg6X8K.
+Чистий HTML + CSS + JS (ES-модулі), без збірки й фреймворків. Файли: `index.html`, `style.css`, `script.js` (вхідний модуль: DOM і події), `tempo.js` (чиста логіка без DOM), `state.js` (стан застосунку, без DOM), `scheduler.js` (планувальник кліків, без DOM і звуку), `audio.js` (синтезований клік, Web Audio), `modern-normalize.css` (v3.0.1, vendor, НЕ редагувати; власні скидання — на початку `style.css`), `img/` (SVG-іконки, фото). Node — лише для тестів (`package.json`, `tests/`), на сайт не потрапляє; у `package.json` ще й версія. Дорожня карта, відкриті задачі й питання до Kyrylo: `PLAN.md` (фази 1–8; пункти лише для MDP позначені *(MDP)*, решта — MVP). Прогрес — на дашборді https://claude.ai/artifact/Yb688LBWuMJ3okn2mg6X8K.
 
 ## Режим роботи
 Навчальна частина завершена: Claude веде розробку за вказівками Kyrylo.
