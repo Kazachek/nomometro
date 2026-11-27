@@ -1,6 +1,6 @@
 import { clampTempo, toFraction, toTickPosition, tempoFromDrag, recordTap, tempoFromTaps, getTempoTerm, describeTempo, beatsPerBar } from './tempo.js';
 import { createStore } from './state.js';
-import { createScheduler } from './scheduler.js';
+import { createScheduler, takeSounded } from './scheduler.js';
 import { playClick } from './audio.js';
 
 // далі весь код для кастомного слайдера
@@ -91,6 +91,18 @@ function renderMarkers({ signature, accented }) {
     return marker;
   });
   sidebar.replaceChildren(...markers);
+  renderBeat(currentBeat); // перемалювали маркери посеред гри — доля, що звучить, лишається підсвіченою
+}
+
+// доля, що звучить зараз (null — тиша): її маркер кольору тексту, розмір свій.
+// Не в store: міняється щокадру й ніде не зберігається
+let currentBeat = null;
+
+function renderBeat(beat) {
+  currentBeat = beat;
+  sidebar.querySelectorAll('.marker__thumb').forEach((thumb, index) => {
+    thumb.classList.toggle('marker__thumb--active', index === beat);
+  });
 }
 
 // тема: вибір людини, а поки його немає — як у системі. Початкову тему вже поставив скрипт у <head>
@@ -110,8 +122,24 @@ let timer = null;
 
 const scheduler = createScheduler({
   getSettings: () => store.get(),
-  onBeat: ({ time, accent }) => playClick(context, output, time, accent),
+  onBeat: ({ time, beat, accent }) => {
+    playClick(context, output, time, accent);
+    beatQueue.push({ time, beat });
+  },
 });
+
+// кліки стоять у черзі наперед, тож маркер підсвічуємо не тоді, коли клік поставили, а коли він звучить:
+// щокадру дивимось на годинник звуку. outputLatency — затримка до динаміків (де браузер її не знає — 0)
+let beatQueue = [];
+let frame = null;
+
+function showBeats() {
+  const heard = context.currentTime - (context.outputLatency || 0);
+  const { beat, rest } = takeSounded(beatQueue, heard);
+  beatQueue = rest;
+  if (beat !== null) renderBeat(beat);
+  frame = requestAnimationFrame(showBeats);
+}
 
 function startSound() {
   // AudioContext — лише з дотику людини: інакше браузер (особливо Safari на iOS) звуку не дасть
@@ -120,14 +148,19 @@ function startSound() {
   // свій вихід на кожен запуск: на паузі його відключаємо, і кліки, що вже стоять у черзі, не дозвучують
   output = context.createGain();
   output.connect(context.destination);
+  beatQueue = [];
   scheduler.start(context.currentTime + 0.05);
   scheduler.tick(context.currentTime);
   timer = setInterval(() => scheduler.tick(context.currentTime), TICK_INTERVAL);
+  frame = requestAnimationFrame(showBeats);
 }
 
 function stopSound() {
   clearInterval(timer);
   output.disconnect();
+  cancelAnimationFrame(frame);
+  beatQueue = [];
+  renderBeat(null);
 }
 
 // Play/Pause: читалка чує назву кнопки («Play» ↔ «Pause»), а вигляд іде за data-playing

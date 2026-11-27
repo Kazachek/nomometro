@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createScheduler, secondsPerBeat, LOOKAHEAD } from '../../scheduler.js';
+import { createScheduler, secondsPerBeat, takeSounded, LOOKAHEAD } from '../../scheduler.js';
 
 // планувальник із налаштуваннями, які тест може міняти на ходу, і списком поставлених кліків
 function setup(initial = {}) {
@@ -90,5 +90,22 @@ describe('createScheduler', () => {
     scheduler.start(5);
     scheduler.tick(5);
     expect(beats.at(-1)).toEqual({ time: 5, beat: 0, accent: true });
+  });
+});
+
+describe('takeSounded', () => {
+  const queue = [{ time: 1, beat: 0 }, { time: 1.5, beat: 1 }, { time: 2, beat: 2 }];
+
+  it('shows nothing before the first click sounds', () => {
+    expect(takeSounded(queue, 0.9)).toEqual({ beat: null, rest: queue });
+  });
+
+  it('shows the click that is sounding and keeps the ones still to come', () => {
+    expect(takeSounded(queue, 1.2)).toEqual({ beat: 0, rest: queue.slice(1) });
+    expect(takeSounded(queue, 1.5)).toEqual({ beat: 1, rest: queue.slice(2) });
+  });
+
+  it('after a sleep shows only the latest click, not every missed one', () => {
+    expect(takeSounded(queue, 10)).toEqual({ beat: 2, rest: [] });
   });
 });

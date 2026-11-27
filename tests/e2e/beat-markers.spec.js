@@ -1,0 +1,89 @@
+import { test, expect } from '@playwright/test';
+
+const playButton = (page) => page.locator('.play-button');
+const thumbs = (page) => page.locator('.sidebar .marker__thumb');
+const active = (page) => page.locator('.sidebar .marker__thumb--active');
+
+// записуємо, який маркер підсвічувався, щоразу коли підсвітка переходить
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__lit = [];
+    addEventListener('DOMContentLoaded', () => {
+      new MutationObserver(() => {
+        const all = [...document.querySelectorAll('.sidebar .marker__thumb')];
+        const index = all.findIndex((t) => t.classList.contains('marker__thumb--active'));
+        if (index !== -1 && window.__lit.at(-1) !== index) window.__lit.push(index);
+      }).observe(document.querySelector('.sidebar'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+    });
+  });
+  await page.goto('/');
+});
+
+test('no marker is lit until Play', async ({ page }) => {
+  await expect(active(page)).toHaveCount(0);
+});
+
+test('markers light up one by one in time and start over each bar', async ({ page }) => {
+  const slider = page.getByRole('slider');
+  await slider.focus();
+  await slider.press('End'); // 280 BPM, щоб такт пройшов швидко
+  await playButton(page).click();
+  await expect.poll(() => page.evaluate(() => window.__lit.length), { timeout: 4000 }).toBeGreaterThanOrEqual(6);
+  expect((await page.evaluate(() => window.__lit)).slice(0, 6)).toEqual([0, 1, 2, 3, 0, 1]);
+  await expect(active(page)).toHaveCount(1); // завжди лише один
+});
+
+test('when stopped every marker is quiet; the accented one is only bigger', async ({ page }) => {
+  const look = (i) => thumbs(page).nth(i).evaluate((t) => {
+    const s = getComputedStyle(t);
+    return { size: s.width, colour: s.backgroundColor };
+  });
+  const [accented, quiet] = [await look(0), await look(1)];
+  expect(accented.size).toBe('12px');
+  expect(quiet.size).toBe('8px');
+  expect(accented.colour).toBe(quiet.colour);
+});
+
+test('the lit marker turns text-coloured and keeps its size; the accented one stays bigger', async ({ page }) => {
+  await playButton(page).click();
+  await expect(thumbs(page).nth(1)).toHaveClass(/marker__thumb--active/, { timeout: 3000 });
+
+  const look = (i) => thumbs(page).nth(i).evaluate((t) => {
+    const s = getComputedStyle(t);
+    return { size: s.width, colour: s.backgroundColor };
+  });
+  const text = await page.evaluate(() => getComputedStyle(document.body).color);
+  const [accented, lit, quiet] = [await look(0), await look(1), await look(2)];
+  expect(lit).toEqual({ size: '8px', colour: text });
+  expect(quiet.size).toBe('8px');
+  expect(quiet.colour).not.toBe(text);
+  expect(accented).toEqual({ size: '12px', colour: quiet.colour }); // поки не звучить, акцентний лише більший
+
+  await expect(thumbs(page).nth(0)).toHaveClass(/marker__thumb--active/, { timeout: 3000 });
+  expect(await look(0)).toEqual({ size: '12px', colour: text }); // і коли звучить — той самий розмір
+});
+
+test('without Accented the first marker lights up small, like the rest', async ({ page }) => {
+  await page.locator('.accented-toggle__input').uncheck({ force: true });
+  await playButton(page).click();
+  await expect(thumbs(page).nth(0)).toHaveClass(/marker__thumb--active/, { timeout: 3000 });
+  expect(await thumbs(page).nth(0).evaluate((t) => getComputedStyle(t).width)).toBe('8px');
+});
+
+test('Pause switches the light off', async ({ page }) => {
+  await playButton(page).click();
+  await expect(active(page)).toHaveCount(1, { timeout: 3000 });
+  await playButton(page).click();
+  await expect(active(page)).toHaveCount(0);
+});
+
+test('toggling Accented while playing keeps the beat lit', async ({ page }) => {
+  await playButton(page).click();
+  await expect(active(page)).toHaveCount(1, { timeout: 3000 });
+  // маркери перемальовуються — підсвітка не мусить зникати до наступної долі
+  const litAfterRedraw = await page.evaluate(() => {
+    document.querySelector('.accented-toggle__input').click();
+    return document.querySelectorAll('.sidebar .marker__thumb--active').length;
+  });
+  expect(litAfterRedraw).toBe(1);
+});

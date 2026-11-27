@@ -44,3 +44,15 @@ export function createScheduler({ getSettings, onBeat }) {
     },
   };
 }
+
+// які долі вже прозвучали до now. queue — поставлені кліки { time, beat } по черзі; повертає останню долю,
+// що вже звучить (null — ще жодна), і решту черги. Кілька долей одразу (вкладку приспали) — показуємо лише останню
+export function takeSounded(queue, now) {
+  let beat = null;
+  let i = 0;
+  while (i < queue.length && queue[i].time <= now) {
+    beat = queue[i].beat;
+    i++;
+  }
+  return { beat, rest: queue.slice(i) };
+}
