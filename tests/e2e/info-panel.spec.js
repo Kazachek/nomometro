@@ -21,7 +21,7 @@ test('the info button opens and closes the panel', async ({ page }) => {
 
 test('Escape from inside the panel closes it and returns focus to the button', async ({ page }) => {
   await infoButton(page).click();
-  await page.getByRole('button', { name: 'Buy me a coffee' }).focus();
+  await page.getByRole('link', { name: 'Buy me a coffee' }).focus();
 
   await page.keyboard.press('Escape');
 
@@ -85,4 +85,15 @@ test('the info button shows "i" while closed and a cross while open', async ({ p
   await infoButton(page).click();
   await expect(info).toBeVisible();
   await expect(close).toBeHidden();
+});
+
+// «Buy me a coffee» — посилання (а не кнопка) на сторінку Kyrylo, у новій вкладці: метроном не зупиняється.
+// Читалка чує, що відкриється нова вкладка
+test('Buy me a coffee links to Kyrylo’s page in a new tab', async ({ page }) => {
+  await infoButton(page).click();
+  const coffee = page.getByRole('link', { name: 'Buy me a coffee' });
+  await expect(coffee).toHaveAttribute('href', 'https://buymeacoffee.com/kazachek');
+  await expect(coffee).toHaveAttribute('target', '_blank');
+  await expect(coffee).toHaveAttribute('rel', /noopener/);
+  await expect(coffee).toHaveAccessibleName('Buy me a coffee (opens in a new tab)');
 });
