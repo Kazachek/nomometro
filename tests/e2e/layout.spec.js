@@ -92,3 +92,27 @@ for (const [width, height] of [[393, 852], [430, 932], [320, 568]]) {
     expect(scroll).toBe('auto');
   });
 }
+
+// маркери на телефоні: рядок не заходить під шкалу навіть на 12/8; поки їх мало — крок, як на десктопі
+for (const width of [393, 320]) {
+  test(`phone markers at ${width}px: 12/8 stays clear of the scale, 4/4 keeps its spacing`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 852 });
+    await page.goto('/');
+    const centres = () => page.locator('.sidebar .marker').evaluateAll((ms) => ms.map((m) => {
+      const r = m.getBoundingClientRect();
+      return r.left + r.width / 2;
+    }));
+    const four = await centres();
+    expect(Math.round(four[1] - four[0])).toBe(26); // 1.5rem + 0.125rem
+
+    await page.locator('.time-sig__options').selectOption('12/8');
+    const twelve = await page.locator('.sidebar .marker').evaluateAll((ms) => ms.map((m) => m.getBoundingClientRect()));
+    expect(twelve).toHaveLength(12);
+    // крок — лише зі сітки: 1rem на iPhone, 0.75rem на найвужчому екрані, жодних 18.75
+    expect(twelve[1].left - twelve[0].left).toBe(width >= 393 ? 16 : 12);
+    const scale = await box(page, '.tempo-slider');
+    expect(twelve.at(-1).right).toBeLessThanOrEqual(scale.left);
+    expect(twelve[0].left).toBeGreaterThanOrEqual(width - scale.right); // симетрично: стільки ж від лівого краю
+    expect(await fitsWidth(page)).toBe(true);
+  });
+}

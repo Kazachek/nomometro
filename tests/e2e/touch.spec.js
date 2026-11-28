@@ -120,6 +120,22 @@ test.describe('the info panel on a phone', () => {
     await expect(page.getByRole('button', { name: 'About Nomometro' })).toHaveAttribute('aria-expanded', 'false');
   });
 
+  test('the close button rides down with the panel while it is pulled', async ({ page }) => {
+    const from = await open(page);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from.x, y: from.y + 40 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from.x, y: from.y + 80 }] });
+    const moved = await page.evaluate(() => [
+      document.querySelector('.info-panel').style.translate,
+      document.querySelector('.info-button').style.translate,
+    ]);
+    expect(moved).toEqual(['0px 80px', '0px 80px']);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    // повернулась — і хрестик теж
+    await expect.poll(() => page.evaluate(() => document.querySelector('.info-button').style.translate)).toBe('');
+  });
+
   test('a short slow pull lets it go back into place', async ({ page }) => {
     const from = await open(page);
     await swipe(page, from, 100, 5, 60); // 100px за ~0.3 с: менше чверті висоти й повільно
