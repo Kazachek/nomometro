@@ -42,8 +42,14 @@ test('the chevron sits outside the select and lets clicks through to it', async 
 });
 
 test('the chevron sits inside the pill, at its right edge', async ({ page }) => {
-  const [pill, chevron] = await page.evaluate(() =>
-    ['.time-sig__options', '.time-sig__chevron'].map((s) => document.querySelector(s).getBoundingClientRect().toJSON()));
+  const [pill, chevron] = await page.evaluate(() => {
+    // видима пігулка — select без прозорої рамки навколо (зона дотику, style.css)
+    const select = document.querySelector('.time-sig__options');
+    const box = select.getBoundingClientRect();
+    const frame = parseFloat(getComputedStyle(select).borderTopWidth);
+    const pill = { top: box.top + frame, bottom: box.bottom - frame, right: box.right - frame };
+    return [pill, document.querySelector('.time-sig__chevron').getBoundingClientRect().toJSON()];
+  });
   expect(pill.right - chevron.right).toBeCloseTo(6, 0);
   expect(Math.abs((pill.top + pill.bottom) / 2 - (chevron.top + chevron.bottom) / 2)).toBeLessThanOrEqual(0.5);
 });
