@@ -702,12 +702,20 @@ address {
     appearance: base-select;
     background-color: var(--color-panel);
     color: var(--color-panel-text);
-    corner-shape: squircle;
-    border-radius: 2rem;
+    border-radius: 1rem; /* запасний, де squircle немає (Safari): звичайне коло того ж радіуса виглядало б «пухким» */
     border: none;
+    /* Safari малює під списком свою тінь; глибина в дизайн-системі — лише кольором */
+    box-shadow: none;
     padding: 0.5rem;
     width: 9rem;
     margin-bottom: 0.5rem;
+  }
+
+  @supports (corner-shape: squircle) {
+    .time-sig__options::picker(select) {
+      border-radius: 2rem;
+      corner-shape: squircle;
+    }
   }
 
   .time-sig__options--inside {
