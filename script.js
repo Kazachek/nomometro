@@ -167,9 +167,12 @@ async function keepAwake() {
   if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
   try {
     const lock = await navigator.wakeLock.request('screen');
-    // поки чекали, метроном могли вже зупинити — тоді блок одразу знімаємо
-    if (store.get().playing) wakeLock = lock;
-    else lock.release();
+    // поки чекали, метроном могли вже зупинити — тоді блок одразу знімаємо. А ще могли встигнути Pause і знову
+    // Play: тоді приходить і попередній запит, і цей — старий блок знімаємо, щоб після Pause не лишилось жодного
+    if (store.get().playing) {
+      wakeLock?.release();
+      wakeLock = lock;
+    } else lock.release();
   } catch {
     wakeLock = null;
   }
@@ -294,6 +297,7 @@ function announceTempo() {
 let hold = null; // { timer, repeated } поточного затискання
 
 function startHold(button) {
+  stopHold(); // друге затискання (другим пальцем) замінює перше, а не лишає його таймер без господаря
   const step = Number(button.dataset.tempoStep);
   const started = performance.now();
   const repeat = () => {

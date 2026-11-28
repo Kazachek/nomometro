@@ -4,6 +4,25 @@ const playButton = (page) => page.locator('.play-button');
 const thumbs = (page) => page.locator('.sidebar .marker__thumb');
 const active = (page) => page.locator('.sidebar .marker__thumb--active');
 
+// дочекатись, поки маркер i засвітиться, і в ту ж мить прочитати вигляд усіх маркерів. Доля світиться лише
+// 0.5 с із 2 с такту, а звичайне очікування перевіряє дедалі рідше — під навантаженням (п'ять браузерів разом)
+// воно цю мить пропускає, а наступний крок тесту читав би вже іншу долю
+const whenLit = (page, i) => page.evaluate((index) => new Promise((resolve) => {
+  const thumbs = () => [...document.querySelectorAll('.sidebar .marker__thumb')];
+  const read = () => thumbs().map((t) => {
+    const s = getComputedStyle(t);
+    return { size: s.width, colour: s.backgroundColor };
+  });
+  const lit = () => thumbs()[index]?.classList.contains('marker__thumb--active');
+  if (lit()) return resolve(read());
+  // стежимо за всім сайдбаром: маркери перемальовуються (новий розмір такту, Accented), і старий вузол зникає
+  new MutationObserver((_, observer) => {
+    if (!lit()) return;
+    observer.disconnect();
+    resolve(read());
+  }).observe(document.querySelector('.sidebar'), { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
+}), i);
+
 // записуємо, який маркер підсвічувався, щоразу коли підсвітка переходить
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -46,42 +65,23 @@ test('when stopped every marker is quiet; the accented one is only bigger', asyn
 
 test('the lit marker turns text-coloured and keeps its size; the accented one stays bigger', async ({ page }) => {
   await playButton(page).click();
-  await expect(thumbs(page).nth(1)).toHaveClass(/marker__thumb--active/, { timeout: 3000 });
-
-  const look = (i) => thumbs(page).nth(i).evaluate((t) => {
-    const s = getComputedStyle(t);
-    return { size: s.width, colour: s.backgroundColor };
-  });
+  const [accented, lit, quiet] = await whenLit(page, 1);
   const text = await page.evaluate(() => getComputedStyle(document.body).color);
-  const [accented, lit, quiet] = [await look(0), await look(1), await look(2)];
   expect(lit).toEqual({ size: '8px', colour: text });
   expect(quiet.size).toBe('8px');
   expect(quiet.colour).not.toBe(text);
   expect(accented).toEqual({ size: '12px', colour: quiet.colour }); // поки не звучить, акцентний лише більший
 
-  // і коли звучить — той самий розмір. Читаємо в ту саму мить, коли він засвітився: повільний емулятор
-  // між двома кроками тесту може вже перейти на наступну долю
-  const litFirst = await page.evaluate(() => new Promise((resolve) => {
-    const thumb = document.querySelector('.sidebar .marker__thumb');
-    const read = () => {
-      const s = getComputedStyle(thumb);
-      return { size: s.width, colour: s.backgroundColor };
-    };
-    if (thumb.classList.contains('marker__thumb--active')) return resolve(read());
-    new MutationObserver((_, observer) => {
-      if (!thumb.classList.contains('marker__thumb--active')) return;
-      observer.disconnect();
-      resolve(read());
-    }).observe(thumb, { attributes: true, attributeFilter: ['class'] });
-  }));
+  // і коли звучить — той самий розмір
+  const [litFirst] = await whenLit(page, 0);
   expect(litFirst).toEqual({ size: '12px', colour: text });
 });
 
 test('without Accented the first marker lights up small, like the rest', async ({ page }) => {
   await page.locator('.accented-toggle').click(); // як людина — по підпису: прихований чекбокс WebKit і Firefox не клацають
   await playButton(page).click();
-  await expect(thumbs(page).nth(0)).toHaveClass(/marker__thumb--active/, { timeout: 3000 });
-  expect(await thumbs(page).nth(0).evaluate((t) => getComputedStyle(t).width)).toBe('8px');
+  const [first] = await whenLit(page, 0);
+  expect(first.size).toBe('8px');
 });
 
 test('Pause switches the light off', async ({ page }) => {
@@ -106,7 +106,7 @@ test('toggling Accented while playing keeps the beat lit', async ({ page }) => {
 // де долі, яких уже немає на сайдбарі, звучали б без підсвітки
 test('a new time signature redraws the markers when its first bar starts', async ({ page }) => {
   await playButton(page).click();
-  await expect(thumbs(page).nth(1)).toHaveClass(/marker__thumb--active/, { timeout: 3000 });
+  await whenLit(page, 1);
   await page.evaluate(() => {
     window.__lit = [];
     const select = document.querySelector('.time-sig__options');

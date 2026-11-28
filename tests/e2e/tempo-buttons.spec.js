@@ -126,6 +126,19 @@ test('holding + keeps raising the tempo until released', async ({ page }) => {
   await expect(page.locator('.tempo-announcer')).toHaveText(`${held} beats per minute, ${held >= 156 ? 'Vivace' : 'Allegro'}`);
 });
 
+// «−» і «+» двома пальцями: відпустили обидва — темп стоїть, а не повзе далі сам
+test('holding − and + at once stops once both are released', async ({ page }) => {
+  const slider = page.getByRole('slider');
+  await minus(page).dispatchEvent('pointerdown', { button: 0, pointerId: 1, isPrimary: true });
+  await plus(page).dispatchEvent('pointerdown', { button: 0, pointerId: 2, isPrimary: false });
+  await page.waitForTimeout(800);
+  await plus(page).dispatchEvent('pointerup', { button: 0, pointerId: 2 });
+  await minus(page).dispatchEvent('pointerup', { button: 0, pointerId: 1 });
+  const released = await slider.inputValue();
+  await page.waitForTimeout(800);
+  await expect(slider).toHaveValue(released);
+});
+
 test('a short press is still exactly one step', async ({ page }) => {
   await plus(page).click();
   await page.waitForTimeout(600);

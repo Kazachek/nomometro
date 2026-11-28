@@ -138,15 +138,42 @@ test('the screen stays awake while playing and may sleep after Pause', async ({ 
   await expect.poll(log).toEqual(['request screen']);
 
   // вкладку сховали й повернули, поки метроном грає
+  // (подія тут несправжня, тож браузер старого блоку не зняв — сторінка знімає його сама, отримавши новий)
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  await expect.poll(log).toEqual(['request screen', 'request screen']);
+  await expect.poll(log).toEqual(['request screen', 'request screen', 'release']);
 
   await playButton(page).click();
-  await expect.poll(log).toEqual(['request screen', 'request screen', 'release']);
+  await expect.poll(log).toEqual(['request screen', 'request screen', 'release', 'release']);
 
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); // на паузі — не просимо
   await page.waitForTimeout(200);
-  expect(await log()).toEqual(['request screen', 'request screen', 'release']);
+  expect(await log()).toEqual(['request screen', 'request screen', 'release', 'release']);
+});
+
+// Play → Pause → Play швидше, ніж браузер видає блок: обидва запити приходять, поки грає, — після Pause не лишається жодного
+test('a quick Play, Pause, Play leaves no wake lock behind after Pause', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__held = new Set(); // блоки, які сторінка отримала й ще не зняла
+    let next = 0;
+    Object.defineProperty(navigator, 'wakeLock', {
+      value: {
+        request: () => new Promise((resolve) => {
+          const id = ++next;
+          setTimeout(() => {
+            window.__held.add(id);
+            resolve({ release: async () => { window.__held.delete(id); } });
+          }, 300);
+        }),
+      },
+    });
+  });
+  await page.goto('/');
+  await playButton(page).click();
+  await playButton(page).click();
+  await playButton(page).click(); // обидва запити ще в дорозі
+  await page.waitForTimeout(500);
+  await playButton(page).click(); // Pause
+  await expect.poll(() => page.evaluate(() => window.__held.size)).toBe(0);
 });
 
 test('without a wake lock the metronome still plays', async ({ page }) => {
