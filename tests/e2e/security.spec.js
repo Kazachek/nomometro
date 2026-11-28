@@ -18,7 +18,7 @@ test('the page works under the Content-Security-Policy it is deployed with', asy
 
   // вбудований скрипт теми виконався, модулі завантажились, шрифт свій
   await expect(page.locator('html')).toHaveAttribute('data-theme', /day|night/);
-  await expect(page.getByRole('slider')).toHaveAttribute('aria-valuetext', /BPM/);
+  await expect(page.getByRole('slider')).toHaveAttribute('aria-valuetext', /beats per minute/);
   expect(await page.evaluate(async () => (await document.fonts.ready, document.fonts.check('500 16px "DM Sans"')))).toBe(true);
 
   await page.locator('.play-button').click();

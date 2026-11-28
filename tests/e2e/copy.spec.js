@@ -24,6 +24,24 @@ test('the page title and description read cleanly', async ({ page }) => {
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'A dead simple metronome: clean, unobtrusive and free of ads.');
 });
 
+// читалка називає відкриту панель так само, як кнопку, що її відкриває
+test('the info panel is named like the button that opens it', async ({ page }) => {
+  await page.getByRole('button', { name: 'About Nomometro' }).click();
+  await expect(page.getByRole('complementary', { name: 'About Nomometro' })).toBeVisible();
+});
+
+// темп для читалки — повними словами: «BPM» VoiceOver читає по літерах
+test('the tempo is spoken in full words', async ({ page }) => {
+  await expect(page.getByRole('slider', { name: 'Tempo' })).toHaveAttribute('aria-valuetext', /^\d+ beats per minute, /);
+});
+
+// три крапки — одним знаком «…», як тире «—» у заголовку
+test('the info panel uses a real ellipsis', async ({ page }) => {
+  const text = await page.locator('#info-panel').textContent();
+  expect(text).not.toContain('...');
+  expect(text).toContain('…');
+});
+
 test('the info panel has no doubled words', async ({ page }) => {
   const text = await page.locator('#info-panel').textContent();
   expect(text).not.toMatch(/\b(\w+)\s+\1\b/i);
