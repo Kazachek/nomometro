@@ -6,6 +6,7 @@ test.beforeEach(async ({ page }) => {
 
 for (const theme of ['day', 'night']) {
   test(`the checkmark takes the panel text colour, ${theme}`, async ({ page }) => {
+    test.skip(!(await page.evaluate(() => CSS.supports('appearance', 'base-select'))), 'без base-select список малює сам браузер (Firefox)');
     await page.evaluate((theme) => { document.documentElement.dataset.theme = theme; }, theme);
     const [mark, text] = await page.evaluate(() => {
       const option = document.querySelector('.time-sig__options option:checked');
@@ -48,6 +49,7 @@ test('the chevron sits inside the pill, at its right edge', async ({ page }) => 
 });
 
 test('the chevron turns up while the list is open', async ({ page }) => {
+  test.skip(!(await page.evaluate(() => CSS.supports('appearance', 'base-select'))), 'без base-select список малює сам браузер (Firefox)');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const rotate = () => page.locator('.time-sig__chevron path').evaluate((path) => getComputedStyle(path).rotate);
 

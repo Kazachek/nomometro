@@ -11,6 +11,9 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/');
 });
 
+// на телефоні назви темпу немає (рішення Kyrylo), тож і тягати за неї нічого
+test.skip(({ isMobile }) => isMobile, 'на телефоні назву темпу сховано');
+
 test('the tempo name follows the slider', async ({ page }) => {
   const slider = page.getByRole('slider');
   await expect(term(page)).toHaveText('Allegro');
@@ -87,9 +90,11 @@ test('dragging the name past the ends stops at 30 and 280', async ({ page }) => 
   const { x, y } = await centre(term(page));
   await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x, y - 2000, { steps: 5 });
+  // до самих країв вікна: шкала коротша, тож обидва рази — далі за її кінці (за вікно Firefox у тесті подій не шле)
+  const { height } = page.viewportSize();
+  await page.mouse.move(x, 0, { steps: 5 });
   await expect(slider).toHaveValue('280');
-  await page.mouse.move(x, y + 2000, { steps: 5 });
+  await page.mouse.move(x, height - 1, { steps: 5 });
   await expect(slider).toHaveValue('30');
   await page.mouse.up();
 });

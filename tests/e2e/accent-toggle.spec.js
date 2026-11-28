@@ -37,7 +37,8 @@ test('the accent setting survives a time signature change', async ({ page }) => 
   await expect(accented(page)).toHaveCount(0);
 });
 
-test('hovering the Accented toggle darkens its circle one step, day and night', async ({ page }) => {
+test('hovering the Accented toggle darkens its circle one step, day and night', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'на телефоні ховеру немає — і стилі ховеру вимкнені (@media (hover: hover))');
   for (const [scheme, rest, hover] of [
     ['light', 'rgba(38, 38, 38, 0.1)', 'rgba(38, 38, 38, 0.2)'],
     ['dark', 'rgba(242, 238, 230, 0.2)', 'rgba(242, 238, 230, 0.4)'],

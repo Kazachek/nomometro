@@ -29,6 +29,7 @@ for (const theme of ['day', 'night']) {
   });
 
   test(`the time signature list is white with dark items, ${theme}`, async ({ page }) => {
+    test.skip(!(await page.evaluate(() => CSS.supports('appearance', 'base-select'))), 'без base-select список малює сам браузер (Firefox)');
     await setTheme(page, theme);
 
     expect((await style(page, '.time-sig__options', '::picker(select)')).background).toBe(WHITE);
@@ -39,5 +40,7 @@ for (const theme of ['day', 'night']) {
 test('the pill itself still follows the theme', async ({ page }) => {
   await setTheme(page, 'night');
   // колір пігулки переходить плавно, тож чекаємо кінця переходу
-  await expect.poll(async () => (await style(page, '.time-sig__options button')).background).toBe(LIGHT);
+  // з base-select пігулку малює <button> у select, без нього (Firefox) — сам select
+  const pill = await page.evaluate(() => (CSS.supports('appearance', 'base-select') ? '.time-sig__options button' : '.time-sig__options'));
+  await expect.poll(async () => (await style(page, pill)).background).toBe(LIGHT);
 });

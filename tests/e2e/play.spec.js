@@ -55,7 +55,7 @@ test('Play clicks at the tempo with the accent on the first beat', async ({ page
 });
 
 test('without Accented every beat sounds the same', async ({ page }) => {
-  await page.locator('.accented-toggle__input').uncheck({ force: true });
+  await page.locator('.accented-toggle').click(); // як людина — по підпису: прихований чекбокс WebKit і Firefox не клацають
   await playButton(page).click();
   await expect.poll(async () => (await clicks(page)).length, { timeout: 3000 }).toBeGreaterThanOrEqual(3);
   const frequencies = new Set((await clicks(page)).map((c) => c.frequency));
