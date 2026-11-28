@@ -45,18 +45,18 @@ for (const [width, height] of [[320, 568], [375, 667], [393, 852], [430, 932], [
   });
 }
 
-test('the phone layout matches the mockup on an iPhone 15 Pro (393×852)', async ({ page }) => {
+test('the phone layout on an iPhone 15 Pro (393×852): the mockup, with the middle group 32pt lower', async ({ page }) => {
   await page.setViewportSize({ width: 393, height: 852 });
   await page.goto('/');
-  // числа — з макета Kyrylo (точки екрана), з допуском у кілька точок
+  // точки екрана: макет Kyrylo, лише група від числа до кнопок нижча на ~32 (рядки 1.5fr : 1fr замість 1.25fr, його рішення)
   const near = (actual, expected) => expect(Math.abs(actual - expected)).toBeLessThanOrEqual(8);
-  near((await box(page, '.big-number__unit')).bottom, 462);
-  near((await box(page, '.marker__thumb')).top + 6, 501);
-  near((await box(page, '.controls')).top, 572);
+  near((await box(page, '.big-number__unit')).bottom, 462 + 32);
+  near((await box(page, '.marker__thumb')).top + 6, 501 + 32);
+  near((await box(page, '.controls')).top, 572 + 32);
   near((await box(page, '.time-sig')).top, 796);
   const ticks = page.locator('.tempo-slider__tick');
-  near((await ticks.last().evaluate((t) => t.getBoundingClientRect().top)), 222);
-  near((await ticks.first().evaluate((t) => t.getBoundingClientRect().bottom)), 527);
+  near((await ticks.last().evaluate((t) => t.getBoundingClientRect().top)), 222 + 32);
+  near((await ticks.first().evaluate((t) => t.getBoundingClientRect().bottom)), 527 + 32);
 });
 
 for (const width of [737, 1024, 1280]) {

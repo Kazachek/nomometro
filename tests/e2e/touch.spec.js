@@ -90,3 +90,54 @@ test('a long press selects no text on buttons, toggles and the tempo name', asyn
       .map((el) => el.className || el.getAttribute('aria-label')));
   expect(selectable).toEqual([]);
 });
+
+// інфо-панель на телефоні: свайп униз закриває, короткий повільний — повертає на місце, угору — ні; сторінка під
+// відкритою панеллю не прокручується
+test.describe('the info panel on a phone', () => {
+  const panel = (page) => page.locator('.info-panel');
+  const open = async (page) => {
+    await page.getByRole('button', { name: 'About Nomometro' }).click();
+    await expect(panel(page)).toBeVisible();
+    return page.evaluate(() => {
+      const r = document.querySelector('.info-panel').getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + 200 };
+    });
+  };
+  async function swipe(page, from, dy, steps, pause = 0) {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [from] });
+    for (let i = 1; i <= steps; i++) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: from.x, y: from.y + (dy * i) / steps }] });
+      if (pause) await page.waitForTimeout(pause);
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  }
+
+  test('a swipe down closes it and the focus is not lost', async ({ page }) => {
+    const from = await open(page);
+    await swipe(page, from, 300, 6);
+    await expect(panel(page)).toBeHidden();
+    await expect(page.getByRole('button', { name: 'About Nomometro' })).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('a short slow pull lets it go back into place', async ({ page }) => {
+    const from = await open(page);
+    await swipe(page, from, 100, 5, 60); // 100px за ~0.3 с: менше чверті висоти й повільно
+    await expect(panel(page)).toBeVisible();
+    await expect.poll(() => panel(page).evaluate((p) => p.style.translate)).toBe('');
+  });
+
+  test('a swipe up does not close it', async ({ page }) => {
+    const from = await open(page);
+    await swipe(page, { x: from.x, y: from.y + 200 }, -200, 6);
+    await expect(panel(page)).toBeVisible();
+  });
+
+  test('the page under the open panel does not scroll', async ({ page }) => {
+    await open(page);
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe('hidden');
+    expect(await panel(page).evaluate((p) => getComputedStyle(p).overscrollBehaviorY)).toBe('contain');
+    await page.getByRole('button', { name: 'About Nomometro' }).click();
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe('visible');
+  });
+});
