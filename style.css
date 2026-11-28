@@ -960,8 +960,8 @@ button[aria-disabled="true"]:active {
 @media (max-width: 46em) {
   .page {
     grid-template-columns: 1fr;
-    /* дві гнучкі смуги: над числом і під кнопками; верхня трохи більша — середина нижче центру, як на макеті */
-    grid-template-rows: auto 1.25fr auto 1fr;
+    /* дві гнучкі смуги: над числом і під кнопками; верхня в 1.5 раза більша — середина нижче центру (Kyrylo) */
+    grid-template-rows: auto 1.5fr auto 1fr;
     grid-template-areas:
       "header"
       "main"
@@ -1072,6 +1072,23 @@ button[aria-disabled="true"]:active {
 
   .info-panel__coffee {
     margin-top: 0.5rem; /* разом із проміжком панелі — 2rem від підпису */
+  }
+
+  /* поки панель відкрита, сторінка під нею не прокручується й не пружинить: жест лишається в панелі */
+  .info-panel {
+    overscroll-behavior: contain;
+  }
+
+  html:has(.info-button [aria-expanded="true"]) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+}
+
+/* панель після свайпу, який її не закрив, плавно повертається на місце (script.js) */
+@media (prefers-reduced-motion: no-preference) {
+  .info-panel--settling {
+    transition: translate 0.2s ease-out;
   }
 }
 

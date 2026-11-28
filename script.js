@@ -2,6 +2,7 @@ import { clampTempo, toFraction, toTickPosition, tempoFromDrag, tempoFromPositio
 import { createStore } from './state.js';
 import { createScheduler, takeSounded } from './scheduler.js';
 import { playClick } from './audio.js';
+import { shouldCloseSheet } from './sheet.js';
 
 // далі весь код для кастомного слайдера
 
@@ -377,10 +378,67 @@ infoButton.addEventListener('click', () => {
   setInfoPanelOpen(!isInfoPanelOpen());
 });
 
-document.addEventListener('keydown', (event) => {
-  if (event.key !== 'Escape' || !isInfoPanelOpen()) return;
-  // фокус усередині панелі зник би разом із нею, тож повертаємо його на кнопку «i»
+// закрити панель не кнопкою (Escape, свайп): фокус усередині панелі зник би разом із нею, тож повертаємо його на «i»
+function closeInfoPanel() {
   const focusWasInPanel = infoPanel.contains(document.activeElement);
   setInfoPanelOpen(false);
+  infoPanel.style.translate = '';
   if (focusWasInPanel) infoButton.focus();
+}
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && isInfoPanelOpen()) closeInfoPanel();
+});
+
+// телефон: панель — як нижня панель у застосунках. Тягнеш униз — їде за пальцем; відпустив далеко чи швидко —
+// закрилась (sheet.js), ні — плавно повернулась. Лише коли текст у ній прокручений до верху: інакше жест — прокрутка
+const phoneLayout = matchMedia('(max-width: 46em)');
+let sheetDrag = null; // { startY, lastY, lastTime, velocity, dragging }, поки палець на панелі
+
+infoPanel.addEventListener('touchstart', (event) => {
+  if (!phoneLayout.matches || infoPanel.scrollTop > 0) return;
+  const y = event.touches[0].clientY;
+  sheetDrag = { startY: y, lastY: y, lastTime: event.timeStamp, velocity: 0, dragging: false };
+}, { passive: true });
+
+infoPanel.addEventListener('touchmove', (event) => {
+  if (!sheetDrag) return;
+  const y = event.touches[0].clientY;
+  const distance = y - sheetDrag.startY;
+  if (!sheetDrag.dragging && distance <= 0) {
+    sheetDrag = null; // перший рух угору — це прокрутка тексту, не тягання
+    return;
+  }
+  sheetDrag.dragging = true;
+  event.preventDefault(); // ні прокрутки, ні пружини сторінки — панель їде сама
+  const dt = event.timeStamp - sheetDrag.lastTime;
+  if (dt > 0) sheetDrag.velocity = (y - sheetDrag.lastY) / dt;
+  sheetDrag.lastY = y;
+  sheetDrag.lastTime = event.timeStamp;
+  infoPanel.classList.remove('info-panel--settling');
+  infoPanel.style.translate = `0 ${Math.max(0, distance)}px`;
+}, { passive: false });
+
+// повернути панель на місце (плавно — лише коли людина не просила менше руху, це вирішує CSS)
+function settleSheet() {
+  infoPanel.classList.add('info-panel--settling');
+  infoPanel.style.translate = '';
+}
+
+infoPanel.addEventListener('transitionend', () => infoPanel.classList.remove('info-panel--settling'));
+
+infoPanel.addEventListener('touchend', () => {
+  if (!sheetDrag?.dragging) {
+    sheetDrag = null;
+    return;
+  }
+  const { startY, lastY, velocity } = sheetDrag;
+  sheetDrag = null;
+  if (shouldCloseSheet(lastY - startY, velocity, infoPanel.offsetHeight)) closeInfoPanel();
+  else settleSheet();
+});
+
+infoPanel.addEventListener('touchcancel', () => {
+  if (sheetDrag?.dragging) settleSheet();
+  sheetDrag = null;
 });
