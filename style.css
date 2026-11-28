@@ -180,13 +180,6 @@ body {
   min-width: 1.87em;
 }
 
-@media (max-width: 37.5em) {
-  .bpm-number {
-    font-size: 9rem;
-    line-height: 9rem;
-  }
-}
-
 /* стилі загальних блоків */
 
 .page {
@@ -224,17 +217,6 @@ body {
 
 .page:has(.info-button [aria-expanded="true"]) ~ .info-panel {
   display: flex;
-}
-
-/* на мобільному панель лягає поверх застосунку, а не поруч */
-@media (max-width: 37.5em) {
-  .info-panel {
-    position: fixed;
-    inset: 8.75rem 1rem 1rem;
-    width: auto;
-    margin-left: 0;
-    overflow-y: auto;
-  }
 }
 
 .info-panel__greeting {
@@ -963,3 +945,108 @@ button[aria-disabled="true"]:active {
 .info-button button:not([aria-expanded="true"]) .info-button__icon--close {
   display: none;
 }
+
+/* телефон і вузьке вікно (за мобільним макетом Kyrylo): усе в один стовпчик. Згори вниз — хедер, число зі шкалою
+   біля правого краю, маркери рядком, кнопки, а внизу — розмір такту, Accented і «i». Ширше 46em (736px)
+   поміщається десктопна розкладка разом із назвою темпу */
+@media (max-width: 46em) {
+  .page {
+    grid-template-columns: 1fr;
+    /* дві гнучкі смуги: над числом і під кнопками; верхня трохи більша — середина нижче центру, як на макеті */
+    grid-template-rows: auto 1.25fr auto 1fr;
+    grid-template-areas:
+      "header"
+      "main"
+      "sidebar"
+      "footer";
+  }
+
+  .app-header {
+    padding: 0;
+  }
+
+  /* маркери — рядком по центру під числом */
+  .sidebar {
+    flex-direction: row;
+    padding: 0;
+    margin-top: 1.5rem;
+  }
+
+  /* число праворуч, шкала — під самим правим краєм екрана */
+  .big-number {
+    align-self: end;
+    justify-content: flex-end;
+    gap: 1.5rem;
+  }
+
+  /* 9rem: на iPhone найширше число (200) якраз вміщується від поля сторінки до шкали; на вужчому екрані — менше,
+     щоб і там вмістилось: ширина мінус поля (2 × 1.5rem), шкала в межах сторінки (3.25rem) і проміжок (1.5rem),
+     поділене на ширину «200» (1.87em). Число притиснуте праворуч і росте ліворуч, тож шкала не рухається */
+  .bpm-number {
+    font-size: min(9rem, (100vw - 7.75rem) / 1.87);
+    line-height: 1;
+  }
+
+  .bpm-number .big-number__figure {
+    min-width: 0;
+  }
+
+  .tempo-slider {
+    height: 20rem;
+    width: var(--line-length);
+    padding-inline: 0;
+    /* до краю екрана лишається 0.25rem: шкала заходить у поле сторінки */
+    margin-right: calc(0.25rem - var(--page-padding));
+    /* риски й лінія ростуть від правого краю ліворуч — дзеркало десктопної шкали */
+    scale: -1 1;
+    /* шкала вища за число й виходить за нього вгору й униз порівну, але місця в рядку не забирає:
+       маркери стоять одразу під «bpm», як на макеті (20rem шкали − 11rem числа з «bpm» = по 4.5rem) */
+    margin-block: -4.5rem;
+  }
+
+  /* назви темпу на телефоні немає (рішення Kyrylo) — їй немає місця праворуч від шкали */
+  .tempo-slider__name {
+    display: none;
+  }
+
+  /* кнопки — окремим рядком над низом; низ — розмір такту зліва, «i» справа */
+  .app-footer {
+    align-self: stretch;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      "controls controls controls"
+      ". . ."
+      "time-sig . info";
+  }
+
+  .controls {
+    grid-area: controls;
+    gap: 1rem;
+    margin-top: 4rem;
+  }
+
+  .controls > :nth-child(3) {
+    margin-left: -0.5rem;
+  }
+
+  .time-sig {
+    grid-area: time-sig;
+    padding: 0;
+  }
+
+  .info-button {
+    grid-area: info;
+    padding: 0;
+  }
+
+  /* панель лягає поверх застосунку, а не поруч */
+  .info-panel {
+    position: fixed;
+    inset: 8.75rem 1rem 1rem;
+    width: auto;
+    margin-left: 0;
+    overflow-y: auto;
+  }
+}
+
