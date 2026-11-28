@@ -8,7 +8,8 @@
     "build": "node scripts/build.js",
     "test": "vitest run && playwright test",
     "test:unit": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:quick": "vitest run && playwright test --project=chromium"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
