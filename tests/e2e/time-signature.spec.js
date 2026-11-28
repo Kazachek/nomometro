@@ -91,3 +91,9 @@ test('hovering the pill lightens it one step: dark 700 by day, light 600 at nigh
     await expect.poll(colour, { message: `${scheme}, hovered` }).toBe(hover);
   }
 });
+
+// Safari малює під списком свою тінь; у дизайн-системі глибина — лише кольором, тож тіні немає в жодному браузері
+test('the time signature list has no shadow', async ({ page }) => {
+  const shadow = await page.locator('.time-sig__options').evaluate((select) => getComputedStyle(select, '::picker(select)').boxShadow);
+  expect(shadow).toBe('none');
+});
