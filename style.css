@@ -1048,13 +1048,30 @@ button[aria-disabled="true"]:active {
     padding: 0;
   }
 
-  /* панель лягає поверх застосунку, а не поруч */
+  /* панель лягає поверх застосунку, а не поруч: від низу екрана вгору до самого хедера (лого 2rem у полі сторінки
+     й 1rem проміжку). Відступи всередині сталі, лише між фото й текстом — скільки лишилось: текст, підпис і
+     «Buy me a coffee» тримаються низу. Не вміщується (маленький екран) — прокручується */
   .info-panel {
     position: fixed;
-    inset: 8.75rem 1rem 1rem;
+    inset: calc(var(--page-padding) + 3rem) 1rem 1rem;
     width: auto;
     margin-left: 0;
     overflow-y: auto;
+    gap: 1.5rem;
+  }
+
+  .info-panel__greeting,
+  .info-panel__paragraph,
+  .info-panel__coffee {
+    flex: none;
+  }
+
+  .info-panel__paragraph {
+    margin-top: auto;
+  }
+
+  .info-panel__coffee {
+    margin-top: 0.5rem; /* разом із проміжком панелі — 2rem від підпису */
   }
 }
 

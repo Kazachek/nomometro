@@ -69,3 +69,26 @@ for (const width of [737, 1024, 1280]) {
     expect(new Set(lefts).size).toBe(1); // стовпчиком
   });
 }
+
+// інфо-панель на телефоні: від низу екрана до хедера; між фото й текстом — скільки лишилось, решта відступів сталі
+for (const [width, height] of [[393, 852], [430, 932], [320, 568]]) {
+  test(`phone info panel at ${width}×${height}: up to the header, the photo-to-text gap floats`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'About Nomometro' }).click();
+    const panel = await box(page, '.info-panel');
+    const logo = await box(page, '.logo');
+    expect(panel.top).toBe(logo.bottom + 16);
+    expect(panel.bottom).toBe(height - 16);
+
+    const photo = await box(page, '.info-panel img');
+    const text = await box(page, '.info-panel__paragraph');
+    const name = await box(page, '.info-panel address');
+    const coffee = await box(page, '.info-panel__coffee');
+    expect(text.top - photo.bottom).toBeGreaterThanOrEqual(24); // щонайменше 1.5rem, а далі — що лишилось
+    expect(coffee.top - name.bottom).toBe(32); // сталі 2rem
+    // що не вміщується — прокручується в самій панелі, а не вилазить за неї
+    const scroll = await page.locator('.info-panel').evaluate((p) => getComputedStyle(p).overflowY);
+    expect(scroll).toBe('auto');
+  });
+}
