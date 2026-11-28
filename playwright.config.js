@@ -22,7 +22,12 @@ export default defineConfig({
       reuseExistingServer: false,
     },
   ],
+  // п'ять браузерів зі скілу dev-workflow («Браузери»): три рушії на компʼютері й дві емуляції телефона
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+    { name: 'iphone', use: { ...devices['iPhone 15 Pro'] } },
+    { name: 'android', use: { ...devices['Pixel 8'] } },
   ],
 });

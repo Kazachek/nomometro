@@ -68,21 +68,24 @@ test('changing the signature does not move what sits next to the select', async 
 });
 
 test('list items have a 2px gap between them', async ({ page }) => {
+  test.skip(!(await page.evaluate(() => CSS.supports('appearance', 'base-select'))), 'без base-select список малює сам браузер (Firefox)');
   await select(page).click();
   const gaps = await select(page).locator('option').evaluateAll((options) =>
     options.slice(1).map((o, i) => o.getBoundingClientRect().top - options[i].getBoundingClientRect().bottom));
   expect(gaps).toEqual(Array(gaps.length).fill(2));
 });
 
-test('hovering the pill lightens it one step: dark 700 by day, light 600 at night', async ({ page }) => {
+test('hovering the pill lightens it one step: dark 700 by day, light 600 at night', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'на телефоні ховеру немає — і стилі ховеру вимкнені (@media (hover: hover))');
   for (const [scheme, rest, hover] of [
     ['light', 'rgb(38, 38, 38)', 'rgba(38, 38, 38, 0.8)'],
     ['dark', 'rgb(242, 238, 230)', 'rgba(242, 238, 230, 0.8)'],
   ]) {
     await page.emulateMedia({ colorScheme: scheme });
     await page.goto('/');
-    const pill = page.locator('.time-sig__options button');
-    const colour = () => pill.evaluate((el) => getComputedStyle(el).backgroundColor);
+    // з base-select пігулку малює <button> у select, без нього (Firefox) — сам select
+    const colour = () => page.locator('.time-sig__options').evaluate((s) =>
+      getComputedStyle(CSS.supports('appearance', 'base-select') ? s.querySelector('button') : s).backgroundColor);
 
     await page.mouse.move(0, 0);
     await expect.poll(colour, { message: `${scheme}, at rest` }).toBe(rest);
@@ -94,6 +97,7 @@ test('hovering the pill lightens it one step: dark 700 by day, light 600 at nigh
 
 // Safari малює під списком свою тінь; у дизайн-системі глибина — лише кольором, тож тіні немає в жодному браузері
 test('the time signature list has no shadow', async ({ page }) => {
+  test.skip(!(await page.evaluate(() => CSS.supports('appearance', 'base-select'))), 'без base-select список малює сам браузер (Firefox)');
   const shadow = await page.locator('.time-sig__options').evaluate((select) => getComputedStyle(select, '::picker(select)').boxShadow);
   expect(shadow).toBe('none');
 });

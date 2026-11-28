@@ -91,7 +91,8 @@ test('at night the toggle keeps quiet colours: light 100 track, text-coloured th
   expect(thumb).toBe(text);
 });
 
-test('hovering the toggle darkens its track one step, day and night', async ({ page }) => {
+test('hovering the toggle darkens its track one step, day and night', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'на телефоні ховеру немає — і стилі ховеру вимкнені (@media (hover: hover))');
   for (const [scheme, rest, hover] of [
     ['light', 'rgba(38, 38, 38, 0.1)', 'rgba(38, 38, 38, 0.2)'],
     ['dark', 'rgba(242, 238, 230, 0.2)', 'rgba(242, 238, 230, 0.4)'],

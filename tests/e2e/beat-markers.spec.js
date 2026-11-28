@@ -59,12 +59,26 @@ test('the lit marker turns text-coloured and keeps its size; the accented one st
   expect(quiet.colour).not.toBe(text);
   expect(accented).toEqual({ size: '12px', colour: quiet.colour }); // поки не звучить, акцентний лише більший
 
-  await expect(thumbs(page).nth(0)).toHaveClass(/marker__thumb--active/, { timeout: 3000 });
-  expect(await look(0)).toEqual({ size: '12px', colour: text }); // і коли звучить — той самий розмір
+  // і коли звучить — той самий розмір. Читаємо в ту саму мить, коли він засвітився: повільний емулятор
+  // між двома кроками тесту може вже перейти на наступну долю
+  const litFirst = await page.evaluate(() => new Promise((resolve) => {
+    const thumb = document.querySelector('.sidebar .marker__thumb');
+    const read = () => {
+      const s = getComputedStyle(thumb);
+      return { size: s.width, colour: s.backgroundColor };
+    };
+    if (thumb.classList.contains('marker__thumb--active')) return resolve(read());
+    new MutationObserver((_, observer) => {
+      if (!thumb.classList.contains('marker__thumb--active')) return;
+      observer.disconnect();
+      resolve(read());
+    }).observe(thumb, { attributes: true, attributeFilter: ['class'] });
+  }));
+  expect(litFirst).toEqual({ size: '12px', colour: text });
 });
 
 test('without Accented the first marker lights up small, like the rest', async ({ page }) => {
-  await page.locator('.accented-toggle__input').uncheck({ force: true });
+  await page.locator('.accented-toggle').click(); // як людина — по підпису: прихований чекбокс WebKit і Firefox не клацають
   await playButton(page).click();
   await expect(thumbs(page).nth(0)).toHaveClass(/marker__thumb--active/, { timeout: 3000 });
   expect(await thumbs(page).nth(0).evaluate((t) => getComputedStyle(t).width)).toBe('8px');
