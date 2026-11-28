@@ -123,7 +123,7 @@ test('holding + keeps raising the tempo until released', async ({ page }) => {
   expect(held).toBeGreaterThanOrEqual(122);
   await page.waitForTimeout(400);
   await expect(slider).toHaveValue(String(held)); // відпустили — темп стоїть
-  await expect(page.locator('.tempo-announcer')).toHaveText(`${held} BPM, ${held >= 156 ? 'Vivace' : 'Allegro'}`);
+  await expect(page.locator('.tempo-announcer')).toHaveText(`${held} beats per minute, ${held >= 156 ? 'Vivace' : 'Allegro'}`);
 });
 
 test('a short press is still exactly one step', async ({ page }) => {

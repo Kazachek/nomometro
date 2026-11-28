@@ -53,7 +53,7 @@ test('tapping works from the keyboard and announces the tempo', async ({ page })
   expect(bpm).toBe(await expectedTempo(page));
   expect(bpm).toBeGreaterThan(65);
   expect(bpm).toBeLessThanOrEqual(80);
-  await expect(page.locator('.tempo-announcer')).toHaveText(new RegExp(`^${bpm} BPM, `));
+  await expect(page.locator('.tempo-announcer')).toHaveText(new RegExp(`^${bpm} beats per minute, `));
 });
 
 test('one mouse click counts as one tap, not two', async ({ page }) => {
