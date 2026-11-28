@@ -92,6 +92,7 @@ function renderMarkers({ signature, accented, playing }) {
 }
 
 function drawMarkers(accented) {
+  sidebar.style.setProperty('--beats', shownBeats); // на телефоні рядок маркерів щільнішає, коли їх багато (style.css)
   const markers = Array.from({ length: shownBeats }, (_, index) => {
     const marker = document.createElement('div');
     marker.className = 'marker';
@@ -364,6 +365,7 @@ systemPrefersDark.addEventListener('change', () => {
 // далі кнопка «i»: відкриває й закриває інфо-панель, а показ панелі робить CSS за aria-expanded
 
 const infoButton = document.querySelector('.info-button button');
+const infoCorner = document.querySelector('.info-button'); // поки панель відкрита — хрестик у куті над нею
 const infoPanel = document.getElementById(infoButton.getAttribute('aria-controls'));
 
 function isInfoPanelOpen() {
@@ -382,7 +384,7 @@ infoButton.addEventListener('click', () => {
 function closeInfoPanel() {
   const focusWasInPanel = infoPanel.contains(document.activeElement);
   setInfoPanelOpen(false);
-  infoPanel.style.translate = '';
+  moveSheet('');
   if (focusWasInPanel) infoButton.focus();
 }
 
@@ -415,17 +417,28 @@ infoPanel.addEventListener('touchmove', (event) => {
   if (dt > 0) sheetDrag.velocity = (y - sheetDrag.lastY) / dt;
   sheetDrag.lastY = y;
   sheetDrag.lastTime = event.timeStamp;
-  infoPanel.classList.remove('info-panel--settling');
-  infoPanel.style.translate = `0 ${Math.max(0, distance)}px`;
+  setSettling(false);
+  moveSheet(`0 ${Math.max(0, distance)}px`);
 }, { passive: false });
+
+// панель і хрестик над нею рухаються разом: хрестик — частина панелі, а не окрема кнопка в куті
+function moveSheet(translate) {
+  infoPanel.style.translate = translate;
+  infoCorner.style.translate = translate;
+}
+
+function setSettling(on) {
+  infoPanel.classList.toggle('info-panel--settling', on);
+  infoCorner.classList.toggle('info-panel--settling', on);
+}
 
 // повернути панель на місце (плавно — лише коли людина не просила менше руху, це вирішує CSS)
 function settleSheet() {
-  infoPanel.classList.add('info-panel--settling');
-  infoPanel.style.translate = '';
+  setSettling(true);
+  moveSheet('');
 }
 
-infoPanel.addEventListener('transitionend', () => infoPanel.classList.remove('info-panel--settling'));
+infoPanel.addEventListener('transitionend', () => setSettling(false));
 
 infoPanel.addEventListener('touchend', () => {
   if (!sheetDrag?.dragging) {

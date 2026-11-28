@@ -158,3 +158,29 @@ test('without a wake lock the metronome still plays', async ({ page }) => {
   await expect.poll(async () => (await clicks(page)).length, { timeout: 3000 }).toBeGreaterThan(0);
   await expect(playButton(page)).toHaveAccessibleName('Pause');
 });
+
+// поки грає, Play інвертований: тло кольору тексту, іконка паузи — кольору тла; вночі так само, бо це ролі
+test('while playing the Play button is inverted, by day and at night', async ({ page }) => {
+  const look = () => playButton(page).evaluate((b) => {
+    const s = getComputedStyle(b);
+    const body = getComputedStyle(document.body);
+    return { bg: s.backgroundColor, icon: s.color, text: body.color, page: body.backgroundColor };
+  });
+  const idle = await look();
+  expect(idle.bg).not.toBe(idle.text);
+
+  await playButton(page).click();
+  await page.mouse.move(0, 0); // без ховеру: під мишкою тло на крок світліше
+  const day = await look();
+  expect(day.bg).toBe(day.text);
+  expect(day.icon).toBe(day.page);
+
+  await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'night'));
+  const night = await look();
+  expect(night.bg).toBe(night.text);
+  expect(night.icon).toBe(night.page);
+  expect(night.bg).not.toBe(day.bg);
+
+  await playButton(page).click();
+  expect((await look()).bg).not.toBe(night.text);
+});

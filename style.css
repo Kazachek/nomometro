@@ -922,6 +922,19 @@ button[aria-disabled="true"]:active {
   display: block;
 }
 
+/* поки метроном грає, кнопка інвертована: тло кольору тексту, іконка паузи кольору тла (дизайн Kyrylo) —
+   видно, що звук іде. Вночі так само інвертується, бо це ролі, а не кольори */
+.play-button[data-playing="true"] {
+  background-color: var(--color-text);
+  color: var(--color-background);
+}
+
+@media (hover: hover) {
+  .play-button[data-playing="true"]:hover {
+    background-color: var(--color-text-hover);
+  }
+}
+
 /* футер застосунку - інформація */
 .info-button {
   padding: 0.5rem;
@@ -973,11 +986,20 @@ button[aria-disabled="true"]:active {
     padding: 0;
   }
 
-  /* маркери — рядком по центру під числом */
+  /* маркери — рядком по центру під числом. Рядок не заходить під шкалу: на нього лишається ширина екрана без шкали
+     з обох боків (по 5.25rem: шкала 4.5rem + край 0.25rem + проміжок 0.5rem). Поки вміщається — крок, як на
+     десктопі (1.5rem і 0.125rem проміжку), а коли маркерів багато (12/8) — щільніше, але лише кроком зі сітки:
+     ділимо місце на кількість і округлюємо вниз до 0.25rem (на iPhone 12/8 — 1rem). --beats ставить script.js */
   .sidebar {
     flex-direction: row;
     padding: 0;
     margin-top: 1.5rem;
+    gap: 0;
+  }
+
+  .marker {
+    width: min(1.625rem, (100vw - 10.5rem) / var(--beats, 4)); /* запасний, де немає round() */
+    width: min(1.625rem, round(down, (100vw - 10.5rem) / var(--beats, 4), 0.25rem));
   }
 
   /* число праворуч, шкала — під самим правим краєм екрана */
