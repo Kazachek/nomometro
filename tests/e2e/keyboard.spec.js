@@ -88,11 +88,34 @@ test('arrows on the focused time signature do not change the tempo', async ({ pa
   await expect(figure(page)).toHaveText('120');
 });
 
-test('while the info panel is open the keys are left to it', async ({ page }) => {
+// інфо-панель відкрита, фокус ні на чому (клікнули в текст панелі): пробіл — Play/Pause, як завжди
+const openPanel = async (page) => {
   await page.locator('.info-button button').click();
-  await page.locator('.info-panel').click({ position: { x: 10, y: 10 } }); // фокус — не на кнопці
+  await page.locator('.info-panel__paragraph').click(); // фокус — не на кнопці
+};
+
+test('space plays and pauses with the info panel open', async ({ page }) => {
+  await openPanel(page);
   await page.keyboard.press('Space');
+  await expect(playButton(page)).toHaveAccessibleName('Pause');
+  await expect(page.locator('.info-button button')).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('arrows change the tempo with the info panel open when its text fits', async ({ page }) => {
+  await openPanel(page);
+  expect(await page.locator('.info-panel').evaluate((p) => p.scrollHeight > p.clientHeight)).toBe(false);
   await page.keyboard.press('ArrowUp');
-  await expect(playButton(page)).toHaveAccessibleName('Play');
+  await expect(figure(page)).toHaveText('121');
+});
+
+// маленький телефонний екран: текст панелі не вміщується й прокручується — стрілки гортають його, темп стоїть
+test('arrows are left to the info panel when its text scrolls', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 420 });
+  await openPanel(page);
+  expect(await page.locator('.info-panel').evaluate((p) => p.scrollHeight > p.clientHeight)).toBe(true);
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowUp');
   await expect(figure(page)).toHaveText('120');
+  await page.keyboard.press('Space');
+  await expect(playButton(page)).toHaveAccessibleName('Pause');
 });
