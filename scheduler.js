@@ -5,6 +5,10 @@ import { beatsPerBar } from './tempo.js';
 // на скільки секунд наперед ставимо кліки в чергу: таймер браузера неточний, а черга AudioContext — точна.
 // Таймер заглядає сюди кожні ~25 мс, тож запасу вистачає з головою
 export const LOOKAHEAD = 0.1;
+// а поки сторінку сховано (телефон заблоковано, інший застосунок) — далеко наперед: браузер тоді пригальмовує
+// таймери до разу на секунду й рідше, і з запасом 0.1 с метроном цокав би з швидкістю таймера, а не в темп.
+// Змінити темп, поки сторінку сховано, нема як, тож довга черга нічого не псує; повернулись — її забирають (rewind)
+export const HIDDEN_LOOKAHEAD = 10;
 
 export function secondsPerBeat(bpm) {
   return 60 / bpm;
@@ -26,15 +30,23 @@ export function createScheduler({ getSettings, onBeat }) {
       beat = 0;
     },
 
-    // ставить у чергу всі кліки, що мають прозвучати до now + LOOKAHEAD
-    tick(now) {
+    // забрати назад кліки від time і далі: наступним знову стане клік на time, доля beat такту на beats долей
+    rewind(time, nextBeat, beats) {
+      startTime = time;
+      lastTime = null;
+      beat = nextBeat;
+      beatsInBar = beats;
+    },
+
+    // ставить у чергу всі кліки, що мають прозвучати до now + lookahead
+    tick(now, lookahead = LOOKAHEAD) {
       for (;;) {
         const { bpm, signature, accented } = getSettings();
         // проміжок рахуємо лише тоді, коли ставимо клік, тож новий темп діє з наступного кліку
         let time = lastTime === null ? startTime : lastTime + secondsPerBeat(bpm);
         // вкладку приспали й годинник утік уперед — не вистрілюємо пачку пропущених кліків, а йдемо далі від «зараз»
         if (time < now) time = now;
-        if (time >= now + LOOKAHEAD) return;
+        if (time >= now + lookahead) return;
 
         // розмір такту береться лише на початку такту: зміна посеред такту не збиває рахунок
         if (beat === 0) beatsInBar = beatsPerBar(signature);
