@@ -8,9 +8,12 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     // кожен клік, поставлений у чергу: коли звучить
     window.__clicks = [];
+    window.__oscillators = []; // самі кліки — щоб знати, які з них забрали назад (від'єднали) і вже не прозвучать
     const start = OscillatorNode.prototype.start;
     OscillatorNode.prototype.start = function (when) {
       window.__clicks.push(when);
+      this.__when = when;
+      window.__oscillators.push(this);
       return start.call(this, when);
     };
     // виходи, що зараз підключені до динаміків: два одночасно — це два метрономи, що звучать разом
@@ -23,6 +26,7 @@ test.beforeEach(async ({ page }) => {
     const disconnect = AudioNode.prototype.disconnect;
     AudioNode.prototype.disconnect = function (...args) {
       window.__live.delete(this);
+      if (this instanceof OscillatorNode) this.__takenBack = true;
       return disconnect.apply(this, args);
     };
     // сам AudioContext сторінки — щоб тест міг «приспати» його, як iPhone, коли сховали вкладку
@@ -110,4 +114,40 @@ test('if the sound does not come back, the button honestly shows Play', async ({
   });
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await expect(playButton(page)).toHaveAccessibleName('Play', { timeout: 3000 });
+});
+
+// сторінку сховано (телефон заблоковано): браузер пригальмовує таймери, тож кліки стоять у черзі на секунди наперед.
+// Повернулись — зайве забирають, і новий темп звучить одразу, без двох темпів упереміш
+test('while hidden the clicks are queued seconds ahead; back on the page a new tempo applies at once', async ({ page }) => {
+  const setVisibility = (state) => page.evaluate((s) => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => s });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, state);
+  await playButton(page).click();
+  await expect.poll(async () => (await clicks(page)).length, { timeout: 3000 }).toBeGreaterThanOrEqual(1);
+
+  await setVisibility('hidden');
+  const ahead = await page.evaluate(() => Math.max(...window.__clicks) - window.__context.currentTime);
+  expect(ahead).toBeGreaterThan(5);
+
+  await setVisibility('visible');
+  const back = await page.evaluate(() => window.__context.currentTime);
+  await slider(page).focus();
+  await slider(page).press('End'); // 280
+  await page.waitForTimeout(1500);
+
+  const audible = await page.evaluate(() => window.__oscillators.filter((o) => !o.__takenBack).map((o) => o.__when).sort((a, b) => a - b));
+  // з черги не лишилось кліків старого темпу далі, ніж на крок наперед
+  const after = audible.filter((t) => t > back + 0.6);
+  expect(after.length).toBeGreaterThanOrEqual(3);
+  for (const gap of gaps(after)) expect(gap).toBeCloseTo(60 / 280, 3);
+  // і жодних двох кліків ближче, ніж дозволяє 280
+  for (const gap of gaps(audible)) expect(gap).toBeGreaterThanOrEqual(60 / 280 - 0.001);
+});
+
+// iOS і Android не малюють сіру плямку поверх тапнутого (вона накривала б і невидиму зону дотику)
+test('no grey tap highlight on phones', async ({ page }) => {
+  const colour = await page.locator('.accented-toggle').evaluate((el) => getComputedStyle(el).webkitTapHighlightColor);
+  test.skip(colour === undefined, 'Firefox такої плямки не малює');
+  expect(colour).toBe('rgba(0, 0, 0, 0)');
 });

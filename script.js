@@ -1,6 +1,6 @@
 import { clampTempo, toFraction, toTickPosition, tempoFromDrag, tempoFromPosition, HOLD_DELAY, holdInterval, recordTap, tempoFromTaps, getTempoTerm, describeTempo, beatsPerBar } from './tempo.js';
 import { createStore } from './state.js';
-import { createScheduler, takeSounded } from './scheduler.js';
+import { createScheduler, takeSounded, LOOKAHEAD, HIDDEN_LOOKAHEAD } from './scheduler.js';
 import { playClick } from './audio.js';
 import { shouldCloseSheet } from './sheet.js';
 
@@ -134,10 +134,25 @@ let timer = null;
 const scheduler = createScheduler({
   getSettings: () => store.get(),
   onBeat: ({ time, beat, beats, accent }) => {
-    playClick(context, output, time, accent);
-    beatQueue.push({ time, beat, beats });
+    const oscillator = playClick(context, output, time, accent);
+    beatQueue.push({ time, beat, beats, oscillator });
   },
 });
+
+// поки сторінку сховано, таймер пригальмовано — кліки ставимо далеко наперед (scheduler.js)
+const lookahead = () => (document.visibilityState === 'hidden' ? HIDDEN_LOOKAHEAD : LOOKAHEAD);
+
+// повернулись у сторінку — кліки, поставлені далеко наперед, забираємо назад, і далі знову по 0.1 с: інакше новий темп
+// чи розмір діяли б аж за кілька секунд. Від'єднаний клік не прозвучить, а планувальник поставить його знову
+function takeBack() {
+  const keepUntil = context.currentTime + LOOKAHEAD;
+  const later = beatQueue.findIndex((click) => click.time >= keepUntil);
+  if (later === -1) return;
+  const first = beatQueue[later];
+  for (const click of beatQueue.slice(later)) click.oscillator.disconnect();
+  beatQueue = beatQueue.slice(0, later);
+  scheduler.rewind(first.time, first.beat, first.beats);
+}
 
 // кліки стоять у черзі наперед, тож маркер підсвічуємо не тоді, коли клік поставили, а коли він звучить:
 // щокадру дивимось на годинник звуку. outputLatency — затримка до динаміків (де браузер її не знає — 0)
@@ -196,9 +211,16 @@ async function wakeSound() {
   if (stuck && store.get().playing && document.visibilityState === 'visible') store.set({ playing: false });
 }
 
-// сховали вкладку — браузер сам знімає блок екрана; повернулись, а метроном досі грає — просимо знову й будимо звук
+// сховали сторінку — одразу ставимо кліки далеко наперед: таймер от-от пригальмують.
+// Повернулись, а метроном досі грає — забираємо зайве з черги, знову просимо екран не гаснути (браузер знімав блок сам)
+// і будимо звук
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible' || !store.get().playing) return;
+  if (!store.get().playing) return;
+  if (document.visibilityState === 'hidden') {
+    scheduler.tick(context.currentTime, HIDDEN_LOOKAHEAD);
+    return;
+  }
+  takeBack();
   keepAwake();
   wakeSound();
 });
@@ -216,8 +238,8 @@ function startSound() {
   output.connect(context.destination);
   beatQueue = [];
   scheduler.start(context.currentTime + 0.05);
-  scheduler.tick(context.currentTime);
-  timer = setInterval(() => scheduler.tick(context.currentTime), TICK_INTERVAL);
+  scheduler.tick(context.currentTime, lookahead());
+  timer = setInterval(() => scheduler.tick(context.currentTime, lookahead()), TICK_INTERVAL);
   frame = requestAnimationFrame(showBeats);
   keepAwake();
 }

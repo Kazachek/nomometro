@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createScheduler, secondsPerBeat, takeSounded, LOOKAHEAD } from '../../scheduler.js';
+import { createScheduler, secondsPerBeat, takeSounded, LOOKAHEAD, HIDDEN_LOOKAHEAD } from '../../scheduler.js';
 
 // планувальник із налаштуваннями, які тест може міняти на ходу, і списком поставлених кліків
 function setup(initial = {}) {
@@ -83,6 +83,34 @@ describe('createScheduler', () => {
     scheduler.tick(10); // десять секунд без жодного тіку
     expect(beats.length - before).toBe(1);
     expect(beats.at(-1).time).toBe(10);
+  });
+
+  // заблокований телефон: таймер тікає раз на секунду. З запасом 0.1 с кліки йшли б з швидкістю таймера (так було),
+  // а з далеким запасом — рівно в темп
+  it('keeps the tempo when the timer is slowed down to once a second, if it looks far ahead', () => {
+    const slowed = (lookahead) => {
+      const { beats, scheduler } = setup({ bpm: 120 });
+      scheduler.start(0);
+      for (let now = 0; now <= 5; now += 1) scheduler.tick(now, lookahead);
+      return beats.filter((b) => b.time <= 5);
+    };
+    const gaps = (beats) => beats.slice(1).map((b, i) => b.time - beats[i].time);
+    expect(Math.max(...gaps(slowed(LOOKAHEAD)))).toBeGreaterThan(0.9); // вдвічі повільніше — те, що чув Kyrylo
+    for (const gap of gaps(slowed(HIDDEN_LOOKAHEAD))) expect(gap).toBeCloseTo(0.5, 9);
+  });
+
+  it('takes back clicks scheduled far ahead: the next one is scheduled again, at the new tempo after it', () => {
+    const { settings, beats, scheduler } = setup({ bpm: 120 });
+    scheduler.start(0);
+    scheduler.tick(0, HIDDEN_LOOKAHEAD); // 20 кліків наперед
+    const first = beats.find((b) => b.time >= 1.1); // повернулись о 1.0: забираємо все від 1.5 (доля 3)
+    beats.splice(beats.indexOf(first));
+    scheduler.rewind(first.time, first.beat, first.beats);
+    settings.bpm = 240;
+    run(scheduler, 1.0, 2.0);
+    expect(times(beats)).toEqual([0, 0.5, 1, 1.5, 1.75, 2]);
+    expect(beats.map((b) => b.beat)).toEqual([0, 1, 2, 3, 0, 1]); // рахунок долей не збився
+    expect(beats[4].accent).toBe(true);
   });
 
   it('starts a new bar on every start', () => {

@@ -20,4 +20,5 @@ export function playClick(context, output, time, accent) {
   oscillator.connect(envelope).connect(output);
   oscillator.start(time);
   oscillator.stop(time + LENGTH);
+  return oscillator; // щоб клік, поставлений наперед, можна було забрати назад (від'єднати)
 }
