@@ -79,6 +79,7 @@ test('an inactive button looks muted and keeps focus', async ({ page }) => {
   // ще одне натискання нічого не міняє, а колір іконки — приглушений
   await page.keyboard.press('Enter');
   await expect(figure(page)).toHaveText('280');
+  await page.waitForFunction(() => document.getAnimations().length === 0); // колір іконки перетікає — читаємо, коли доперетікав
   const [button, muted] = await page.evaluate(() => {
     const probe = document.createElement('span');
     probe.style.color = 'var(--color-text-muted)';

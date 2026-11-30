@@ -388,7 +388,16 @@ for (const button of tempoButtons) {
 // tap tempo: стукаєш у ритм — темп із середнього проміжку між ударами (tempo.js)
 let taps = [];
 
+// удар видно: від кнопки розходиться кільце (style.css, .is-tapped). Клас знімаємо й ставимо знову,
+// щоб та сама анімація починалась на кожен удар, навіть якщо попередня ще не скінчилась
+function showTap() {
+  tapButton.classList.remove('is-tapped');
+  void tapButton.offsetWidth; // браузер «забуває» стару анімацію
+  tapButton.classList.add('is-tapped');
+}
+
 function tap(time) {
+  showTap();
   taps = recordTap(taps, time);
   const bpm = tempoFromTaps(taps);
   if (bpm === null) return;

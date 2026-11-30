@@ -55,12 +55,15 @@ test('hovering the Accented toggle darkens its circle one step, day and night', 
   }
 });
 
-test('the Accented dot fades in rather than popping up', async ({ page }) => {
+// точка вискакує з нуля з відскоком (пружина), а не з'являється одразу
+test('the Accented dot springs in from nothing', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
-  const transition = await page.locator('.accented-toggle__thumb').evaluate((el) => {
+  const look = () => page.locator('.accented-toggle__thumb').evaluate((el) => {
     const s = getComputedStyle(el);
-    return [s.transitionProperty, s.transitionDuration];
+    return { property: s.transitionProperty, duration: s.transitionDuration, spring: s.transitionTimingFunction.includes('linear('), scale: s.scale };
   });
-  expect(transition).toEqual(['opacity', '0.2s']);
+  expect(await look()).toEqual({ property: 'opacity, scale', duration: '0.15s, 0.45s', spring: true, scale: '1' });
+  await page.locator('.accented-toggle').click();
+  await expect.poll(async () => (await look()).scale).toBe('0');
 });

@@ -3,6 +3,12 @@ import { test, expect } from '@playwright/test';
 const infoButton = (page) => page.getByRole('button', { name: 'About Nomometro' });
 const panel = (page) => page.locator('#info-panel');
 
+// іконку видно: не прихована й не прозора (прихована перетікає в прозорість — фідбек кнопок)
+const shown = (locator) => locator.evaluate((el) => {
+  const s = getComputedStyle(el);
+  return s.display !== 'none' && s.opacity === '1';
+});
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
 });
@@ -45,6 +51,7 @@ test('the info button stays in the screen corner while the panel is open', async
   const before = await infoButton(page).boundingBox();
 
   await infoButton(page).click();
+  await page.waitForFunction(() => document.getAnimations().length === 0); // після натиску кнопка ще пружинить до 100%
 
   expect(await infoButton(page).boundingBox()).toEqual(before);
 });
@@ -76,16 +83,16 @@ test('the panel takes 30% of the window but never more than 40rem', async ({ pag
 test('the info button shows "i" while closed and a cross while open', async ({ page }) => {
   const info = infoButton(page).locator('.info-button__icon--info');
   const close = infoButton(page).locator('.info-button__icon--close');
-  await expect(info).toBeVisible();
-  await expect(close).toBeHidden();
+  expect(await shown(info)).toBe(true);
+  expect(await shown(close)).toBe(false);
 
   await infoButton(page).click();
-  await expect(info).toBeHidden();
-  await expect(close).toBeVisible();
+  await expect.poll(() => shown(info)).toBe(false);
+  await expect.poll(() => shown(close)).toBe(true);
 
   await infoButton(page).click();
-  await expect(info).toBeVisible();
-  await expect(close).toBeHidden();
+  await expect.poll(() => shown(info)).toBe(true);
+  await expect.poll(() => shown(close)).toBe(false);
 });
 
 // «Buy me a coffee» — посилання (а не кнопка) на сторінку Kyrylo, у новій вкладці: метроном не зупиняється.

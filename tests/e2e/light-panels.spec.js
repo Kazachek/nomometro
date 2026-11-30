@@ -13,6 +13,9 @@ const style = (page, selector, pseudo) => page.evaluate(([selector, pseudo]) => 
   return { background: s.backgroundColor, color: s.color };
 }, [selector, pseudo]);
 
+// кольори й іконки перетікають (фідбек кнопок) — читаємо, коли всі переходи на сторінці скінчились
+const settled = (page) => page.waitForFunction(() => document.getAnimations().length === 0);
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
 });
@@ -21,6 +24,7 @@ for (const theme of ['day', 'night']) {
   test(`the info panel is white with dark text, ${theme}`, async ({ page }) => {
     await setTheme(page, theme);
     await page.getByRole('button', { name: 'About Nomometro' }).click();
+    await settled(page);
 
     expect(await style(page, '#info-panel')).toEqual({ background: WHITE, color: DARK });
     // кнопка «i» лежить поверх панелі — темна, як удень
