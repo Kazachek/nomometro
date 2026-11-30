@@ -427,6 +427,7 @@ function isInfoPanelOpen() {
 
 function setInfoPanelOpen(isOpen) {
   infoButton.setAttribute('aria-expanded', String(isOpen));
+  coverPageWithPanel();
 }
 
 infoButton.addEventListener('click', () => {
@@ -471,6 +472,19 @@ document.addEventListener('keydown', (event) => {
 // телефон: панель — як нижня панель у застосунках. Тягнеш униз — їде за пальцем; відпустив далеко чи швидко —
 // закрилась (sheet.js), ні — плавно повернулась. Лише коли текст у ній прокручений до верху: інакше жест — прокрутка
 const phoneLayout = matchMedia('(max-width: 46em)');
+
+// у телефонній розкладці відкрита панель лягає поверх застосунку, тож поводиться як модальне вікно: те, що під нею,
+// inert — ні Tab (зовнішня клавіатура, вузьке вікно на Маці), ні свайпи VoiceOver, ні тапи по краях не дістаються туди.
+// Лишаються панель, хрестик над нею і хедер: панель починається під ним, тож лого й Day/Night видно й можна клацнути.
+// На десктопі панель стоїть поруч і нічого не закриває — там усе доступне
+const coveredByPanel = document.querySelectorAll('.sidebar, .bpm-number, .time-sig, .controls');
+
+function coverPageWithPanel() {
+  const covered = isInfoPanelOpen() && phoneLayout.matches;
+  for (const part of coveredByPanel) part.inert = covered;
+}
+
+phoneLayout.addEventListener('change', coverPageWithPanel); // вікно стало вужчим чи ширшим, поки панель відкрита
 let sheetDrag = null; // { startY, lastY, lastTime, velocity, dragging }, поки палець на панелі
 
 infoPanel.addEventListener('touchstart', (event) => {
