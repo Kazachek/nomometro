@@ -24,7 +24,8 @@ test('tempo, time signature, accent and theme come back after a reload', async (
   });
   await page.locator('.accented-toggle').click();
   await page.locator('.theme-toggle').click();
-  expect(await saved(page)).toEqual({ bpm: 119, signature: '6/8', accented: false, theme: 'night' });
+  // тема міняється на кадр пізніше, після знімка для переходу між темами — тож чекаємо
+  await expect.poll(() => saved(page)).toEqual({ bpm: 119, signature: '6/8', accented: false, theme: 'night' });
 
   await page.reload();
   await expect(figure(page)).toHaveText('119');

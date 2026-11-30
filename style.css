@@ -1157,3 +1157,12 @@ button[aria-disabled="true"]:active {
   }
 }
 
+
+/* перехід між темами (script.js, withThemeTransition): уся сторінка — один знімок старої теми, що тане, і нової,
+   що проступає. Інших переходів View Transitions на сторінці немає, тож правило — для кореня загалом */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(root) {
+    animation-duration: 0.4s;
+    animation-timing-function: ease;
+  }
+}

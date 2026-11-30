@@ -407,12 +407,25 @@ tapButton.addEventListener('click', (event) => {
 
 timeSignature.addEventListener('change', () => store.set({ signature: timeSignature.value }));
 accentToggle.addEventListener('change', () => store.set({ accented: accentToggle.checked }));
-themeToggle.addEventListener('change', () => store.set({ theme: themeToggle.checked ? 'night' : 'day' }));
+// перехід між темами: браузер знімає «фото» старої теми й плавно перетікає в нову одним шаром (View Transitions),
+// тож кнопки й тло не міняються кожне в своєму темпі. Тривалість і крива — у style.css.
+// Без підтримки чи з «менше руху» — миттєво
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+function withThemeTransition(change) {
+  if (!document.startViewTransition || reducedMotion.matches) change();
+  else document.startViewTransition(change);
+}
+
+themeToggle.addEventListener('change', () => {
+  const theme = themeToggle.checked ? 'night' : 'day';
+  withThemeTransition(() => store.set({ theme }));
+});
 playButton.addEventListener('click', () => store.set({ playing: !store.get().playing }));
 
 // поки людина не вибрала тему сама, вона йде за системою
 systemPrefersDark.addEventListener('change', () => {
-  if (store.get().theme === null) renderTheme(store.get());
+  if (store.get().theme === null) withThemeTransition(() => renderTheme(store.get()));
 });
 
 // далі кнопка «i»: відкриває й закриває інфо-панель, а показ панелі робить CSS за aria-expanded
