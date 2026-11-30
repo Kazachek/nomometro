@@ -36,7 +36,9 @@ test('tapping with the mouse sets the tempo from the gaps between taps', async (
   await tapEvery(page, 400, 6, () => tapButton(page).click()); // близько 150 BPM
   const bpm = await sliderValue(page);
   expect(bpm).toBe(await expectedTempo(page));
-  expect(bpm).toBeGreaterThan(120);
+  // лише на око: під навантаженням п'яти браузерів Playwright б'є рідше, ніж кожні 400 мс (бувало й 118 BPM),
+  // а точність уже перевірено рядком вище — за справжніми моментами ударів
+  expect(bpm).toBeGreaterThan(90);
   expect(bpm).toBeLessThanOrEqual(150);
   await expect(page.locator('.big-number__figure')).toHaveText(String(bpm));
 });

@@ -29,15 +29,16 @@ test('Escape from inside the panel closes it and returns focus to the button', a
   await expect(infoButton(page)).toBeFocused();
 });
 
+// «деінде» — перемикач теми: на телефоні решта застосунку під відкритою панеллю inert, а хедер над нею живий
 test('Escape elsewhere closes the panel and leaves focus where it was', async ({ page }) => {
   await infoButton(page).click();
-  const slider = page.getByRole('slider');
-  await slider.focus();
+  const themeSwitch = page.getByRole('switch', { name: 'Night theme' });
+  await themeSwitch.focus();
 
   await page.keyboard.press('Escape');
 
   await expect(panel(page)).toBeHidden();
-  await expect(slider).toBeFocused();
+  await expect(themeSwitch).toBeFocused();
 });
 
 test('the info button stays in the screen corner while the panel is open', async ({ page }) => {
