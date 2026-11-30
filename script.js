@@ -447,18 +447,21 @@ document.addEventListener('keydown', (event) => {
 
 // гарячі клавіші: пробіл — Play/Pause, стрілки — темп на 1 (вгору й праворуч — швидше, як у самого слайдера).
 // Лише коли фокус ні на чому (клік у порожнє місце, щойно відкрита сторінка): слайдер, випадайка, кнопки й перемикачі
-// самі користуються цими клавішами, і там вони мусять робити своє. І не тоді, коли відкрита інфо-панель — там клавіші гортають текст
+// самі користуються цими клавішами, і там вони мусять робити своє. Пробіл працює й при відкритій інфо-панелі, а стрілки —
+// лише коли її текст вміщується: прокручується (телефонна розкладка на малому екрані) — стрілки гортають його
 const TEMPO_KEYS = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 };
+
+const infoPanelScrolls = () => isInfoPanelOpen() && infoPanel.scrollHeight > infoPanel.clientHeight;
 
 document.addEventListener('keydown', (event) => {
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
   const focused = document.activeElement;
-  if ((focused && focused !== document.body) || isInfoPanelOpen()) return;
+  if (focused && focused !== document.body) return;
 
   if (event.key === ' ') {
     event.preventDefault(); // без прокрутки сторінки
     if (!event.repeat) store.set({ playing: !store.get().playing }); // затиснутий пробіл не клацає Play/Pause раз за разом
-  } else if (event.key in TEMPO_KEYS) {
+  } else if (event.key in TEMPO_KEYS && !infoPanelScrolls()) {
     event.preventDefault();
     setTempo(store.get().bpm + TEMPO_KEYS[event.key]); // затиснута стрілка веде темп далі, як на слайдері
     announceTempo(); // фокус не на слайдері, тож його aria-valuetext не прозвучить
