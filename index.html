@@ -7,10 +7,15 @@
     <meta charset="UTF-8">
     <meta name="theme-color" content="#F2EEE6">
 	<script>
-		// тема як у системі — ще до першого малювання, щоб уночі не блимало світле тло; перемикач далі в script.js
-		// колір рамки браузера на телефоні — теж одразу: стилі ще не завантажились, тож тло тут повторене (--light-800 / --dark-800)
+		// тема — ще до першого малювання, щоб уночі не блимало світле тло: вибрана людиною минулого разу (settings.js),
+		// а якщо не вибирала — як у системі; перемикач далі в script.js.
+		// Колір рамки браузера на телефоні — теж одразу: стилі ще не завантажились, тож тло тут повторене (--light-800 / --dark-800)
 		{
-			const isNight = matchMedia('(prefers-color-scheme: dark)').matches;
+			let saved = null;
+			try {
+				saved = JSON.parse(localStorage.getItem('nomometro'))?.theme;
+			} catch {}
+			const isNight = saved === 'night' || (saved !== 'day' && matchMedia('(prefers-color-scheme: dark)').matches);
 			document.documentElement.dataset.theme = isNight ? 'night' : 'day';
 			document.querySelector('meta[name="theme-color"]').content = isNight ? '#262626' : '#F2EEE6';
 		}
@@ -29,7 +34,9 @@
 	<link type="text/css" rel="stylesheet" href="style.css" />
 	<link rel="canonical" href="https://kazachek.me/nomometro/" />
 
-	<script type="module" src="script.js"></script>
+	<!-- blocking="render": браузер не малює сторінку, поки script.js не розставив збережене, — без блимання 120 → збережений темп.
+	     Firefox атрибута не знає й малює раніше: там збережене з'являється мить по тому -->
+	<script type="module" src="script.js" blocking="render"></script>
 
 </head>
 
