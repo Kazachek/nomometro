@@ -3,6 +3,7 @@ import { createStore } from './state.js';
 import { createScheduler, takeSounded, LOOKAHEAD, HIDDEN_LOOKAHEAD } from './scheduler.js';
 import { playClick } from './audio.js';
 import { shouldCloseSheet } from './sheet.js';
+import { loadSettings, saveSettings, changesSettings } from './settings.js';
 
 // далі весь код для кастомного слайдера
 
@@ -38,14 +39,24 @@ const systemPrefersDark = matchMedia('(prefers-color-scheme: dark)');
 const MIN = Number(input.min);
 const MAX = Number(input.max);
 
-// стан застосунку. Початкові значення — з розмітки (видимі значення за замовчуванням живуть в index.html);
-// у фазі 4 сюди ж ляже збережене. theme — ручний вибір людини, null — як у системі; playing — чи звучить метроном
+// localStorage. Коли браузер його блокує, сам доступ кидає помилку — тоді null, і метроном просто нічого не запам'ятовує
+const storage = (() => {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+})();
+
+// стан застосунку. Початкові значення — з розмітки (видимі значення за замовчуванням живуть в index.html),
+// поверх них — збережене минулого разу. theme — ручний вибір людини, null — як у системі; playing — чи звучить метроном
 const store = createStore({
   bpm: Number(input.value),
   signature: timeSignature.value,
   accented: accentToggle.checked,
   theme: null,
   playing: false,
+  ...loadSettings(storage, { min: MIN, max: MAX, signatures: [...timeSignature.options].map((option) => option.value) }),
 });
 
 // темп з будь-якого джерела (слайдер, «−»/«+», tap tempo) — у межах шкали й цілим; не число лишає попередній
@@ -272,6 +283,7 @@ store.subscribe((state, changed) => {
   if (changed.includes('playing')) renderPlaying(state);
   if (changed.includes('signature') || changed.includes('accented')) renderMarkers(state);
   if (changed.includes('theme')) renderTheme(state);
+  if (changesSettings(changed)) saveSettings(storage, state);
 });
 
 renderTempo(store.get());
