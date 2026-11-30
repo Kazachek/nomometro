@@ -183,9 +183,24 @@ function letSleep() {
   wakeLock = null;
 }
 
-// сховали вкладку — браузер сам знімає блок; повернулись, а метроном досі грає — просимо знову
+// iPhone: поки вкладку сховано чи телефон заблоковано, Safari «перериває» звук (стан AudioContext — interrupted).
+// Повернулись, а метроном досі грає — будимо звук. Буває, що він так і не вертається (годинник стоїть, хоч resume()
+// і пройшов), — тоді зупиняємо метроном: кнопка чесно показує Play, і один тап запускає все знову
+const SOUND_CHECK = 500; // мс: за стільки годинник звуку, що ожив, точно рушить
+
+async function wakeSound() {
+  context.resume().catch(() => {}); // не чекаємо: у Safari буває, що resume() не закінчується ніколи
+  const before = context.currentTime;
+  await new Promise((resolve) => setTimeout(resolve, SOUND_CHECK));
+  const stuck = context.state !== 'running' || context.currentTime === before;
+  if (stuck && store.get().playing && document.visibilityState === 'visible') store.set({ playing: false });
+}
+
+// сховали вкладку — браузер сам знімає блок екрана; повернулись, а метроном досі грає — просимо знову й будимо звук
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && store.get().playing) keepAwake();
+  if (document.visibilityState !== 'visible' || !store.get().playing) return;
+  keepAwake();
+  wakeSound();
 });
 
 function startSound() {
