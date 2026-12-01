@@ -9,7 +9,9 @@ const box = (page, selector) => page.locator(selector).first().evaluate((el) => 
 const fitsWidth = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
 // відступи інфо-панелі за макетом Kyrylo (у пікселях): поля, проміжки між блоками, риска між текстом і кнопками
-const panelGaps = (page) => page.evaluate(() => {
+const panelGaps = async (page) => {
+  await page.waitForFunction(() => document.getAnimations().length === 0); // панель доїхала, вміст проступив
+  return page.evaluate(() => {
   const r = (s) => document.querySelector(s).getBoundingClientRect();
   const panel = r('.info-panel'), heading = r('.info-panel h2'), photo = r('.info-panel img'), text = r('.info-panel__text');
   const links = r('.info-panel__links'), version = r('.info-panel__version');
@@ -22,7 +24,8 @@ const panelGaps = (page) => page.evaluate(() => {
     lineToButtons: Math.round(first.top - links.top - parseFloat(line.height)), buttonsGap: Math.round(second.top - first.bottom),
     buttonsToVersion: Math.round(version.top - second.bottom),
   };
-});
+  });
+};
 
 for (const [width, height] of [[320, 568], [375, 667], [393, 852], [430, 932], [600, 900], [736, 1000]]) {
   test(`phone layout at ${width}×${height}: one column, scale at the right edge, markers in a row`, async ({ page }) => {
@@ -125,6 +128,7 @@ for (const [width, height] of [[393, 852], [430, 932], [320, 568]]) {
     await page.setViewportSize({ width, height });
     await page.goto('/');
     await page.getByRole('button', { name: 'About Nomometro' }).click();
+    await page.waitForFunction(() => document.getAnimations().length === 0); // шторка доїхала знизу на місце
     const panel = await box(page, '.info-panel');
     const logo = await box(page, '.logo');
     expect(panel.top).toBe(logo.bottom + 16);

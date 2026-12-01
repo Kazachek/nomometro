@@ -60,6 +60,7 @@ test('the pill still looks 2rem tall and the toggles keep their size', async ({ 
 for (const index of [0, 1]) {
   test(`a tap anywhere within 44 across info panel link ${index + 1} lands on it`, async ({ page }) => {
     await page.locator('.info-button button').click();
+    await page.waitForFunction(() => document.getAnimations().length === 0); // панель доїхала на місце
     const misses = await page.evaluate(({ index, half }) => {
       const control = document.querySelectorAll('.info-panel__action')[index];
       control.scrollIntoView({ block: 'center' }); // на телефоні панель прокручується, а кнопки — внизу

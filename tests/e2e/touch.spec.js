@@ -98,6 +98,7 @@ test.describe('the info panel on a phone', () => {
   const open = async (page) => {
     await page.getByRole('button', { name: 'About Nomometro' }).click();
     await expect(panel(page)).toBeVisible();
+    await page.waitForFunction(() => document.getAnimations().length === 0); // шторка доїхала знизу на місце
     return page.evaluate(() => {
       const r = document.querySelector('.info-panel').getBoundingClientRect();
       return { x: r.left + r.width / 2, y: r.top + 200 };
