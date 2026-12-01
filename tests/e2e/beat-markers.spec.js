@@ -123,3 +123,31 @@ test('when stopped, a new time signature redraws the markers at once', async ({ 
   await page.locator('.time-sig__options').selectOption('6/8');
   await expect(thumbs(page)).toHaveCount(6);
 });
+
+// удар у долю: маркер загоряється одразу й на мить більшає в 1.5 раза (акцентний теж — він і так більший) і осідає за 0.2s
+const popOf = (page, i) => page.evaluate((index) => new Promise((resolve) => {
+  const thumb = () => document.querySelectorAll('.sidebar .marker__thumb')[index];
+  const read = () => {
+    const animation = thumb().getAnimations().find((a) => a.animationName?.startsWith('marker-pop'));
+    const from = animation?.effect.getKeyframes()[0];
+    resolve({ name: animation?.animationName ?? null, from: from?.scale ?? null, duration: animation?.effect.getTiming().duration ?? null });
+  };
+  new MutationObserver((_, observer) => {
+    if (!thumb()?.classList.contains('marker__thumb--active')) return;
+    observer.disconnect();
+    read();
+  }).observe(document.querySelector('.sidebar'), { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
+}), i);
+
+test('each beat pops its marker ×1.5, the accented one too', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await playButton(page).click();
+  expect(await popOf(page, 1)).toEqual({ name: 'marker-pop', from: '1.5', duration: 200 });
+  expect(await popOf(page, 0)).toEqual({ name: 'marker-pop', from: '1.5', duration: 200 });
+});
+
+test('with reduced motion the marker just lights up', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await playButton(page).click();
+  expect((await popOf(page, 1)).name).toBeNull();
+});
