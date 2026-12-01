@@ -6,3 +6,11 @@ playwright-report/
 .claude/settings.local.json
 dist/
 dist-e2e/
+
+# кухня — приватний репозиторій Kazachek/nomometro-kitchen у теці kitchen/ (правила, план, журнал);
+# у корені на неї лише посилання, щоб Claude Code і скрипти знаходили файли на звичних місцях
+kitchen/
+CLAUDE.md
+PLAN.md
+LOG.md
+DESIGN.md
