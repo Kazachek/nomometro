@@ -12,6 +12,9 @@ test('controls with visible text keep that text in their accessible name', async
     [page.getByRole('switch', { name: /Night/ }), 'Night'],
     [page.getByRole('button', { name: /Tap/ }), 'Tap'],
     [page.getByRole('link', { name: /Buy me a coffee/ }), 'Buy me a coffee'],
+    [page.getByRole('link', { name: /Send feedback/ }), 'Send feedback'],
+    [page.getByRole('link', { name: /Kyrylo Kazachek/ }), 'Kyrylo Kazachek'],
+    [page.getByRole('link', { name: /open source/ }), 'open source'],
   ];
   for (const [control, text] of checks) {
     await expect(control).toHaveCount(1);
@@ -35,11 +38,12 @@ test('the tempo is spoken in full words', async ({ page }) => {
   await expect(page.getByRole('slider', { name: 'Tempo' })).toHaveAttribute('aria-valuetext', /^\d+ beats per minute, /);
 });
 
-// три крапки — одним знаком «…», як тире «—» у заголовку
-test('the info panel uses a real ellipsis', async ({ page }) => {
+// апостроф — типографський ’, а не прямий ' і не українська літера-апостроф ʼ (U+02BC)
+test('the info panel uses typographic apostrophes', async ({ page }) => {
   const text = await page.locator('#info-panel').textContent();
-  expect(text).not.toContain('...');
-  expect(text).toContain('…');
+  expect(text).not.toMatch(/['ʼ]/);
+  expect(text).toContain('I’m');
+  expect(text).toContain('It’s');
 });
 
 test('the info panel has no doubled words', async ({ page }) => {

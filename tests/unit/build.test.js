@@ -78,3 +78,18 @@ describe('refsIn', () => {
     expect(refsIn('x.css', '/* url(old.svg) */ a { mask: url("img/new.svg") }')).toEqual(['img/new.svg']);
   });
 });
+
+// номер версії: у index.html — заглушка, збирання й локальний сервер підставляють version з package.json
+describe('withVersion', () => {
+  it('puts the version in every placeholder', async () => {
+    const { withVersion, VERSION_PLACEHOLDER } = await import('../../scripts/build.js');
+    expect(withVersion(`v${VERSION_PLACEHOLDER} and (v${VERSION_PLACEHOLDER})`, '1.2.3')).toBe('v1.2.3 and (v1.2.3)');
+  });
+
+  it('reads the version from package.json', async () => {
+    const { packageVersion } = await import('../../scripts/build.js');
+    const { readFile } = await import('node:fs/promises');
+    const { version } = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8'));
+    expect(await packageVersion()).toBe(version);
+  });
+});

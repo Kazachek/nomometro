@@ -199,16 +199,18 @@ body {
     "footer footer footer";
 }
 
-/* стилі інформаційної панелі */
-
+/* стилі інформаційної панелі (макет Kyrylo): поля 1.5rem з боків і 1.25rem зверху та знизу. Згори вниз: вітання з фото,
+   текст, риска й дві кнопки-посилання, версія внизу. Проміжки між блоками дають самі блоки, а два «розпірки» —
+   ::after між фото й текстом (до 8rem, на тісному екрані стискається до 1.5rem) і ::before між кнопками й версією
+   (решта місця, щонайменше 1.5rem). Порядок задає order: так розпірки стають між потрібними блоками */
 .info-panel {
   /* третина вікна, щоб пропорції були однакові на різних екранах; не ширше 40rem, щоб рядки на дуже широких моніторах не ставали задовгими */
   width: min(30%, 40rem);
-  overflow: hidden;
+  overflow-y: auto; /* на низькому вікні, де навіть стиснуті проміжки не рятують, текст прокручується, а не обрізається */
   background-color: var(--color-panel);
   color: var(--color-panel-text);
   border-radius: 1.25rem; /* без squircle звичайне коло з тим самим радіусом виглядає «пухкішим» — тому менше */
-  padding: 1.25rem;
+  padding: 1.25rem 1.5rem;
   display: none;
   flex-direction: column;
   margin-left: 1.5rem;
@@ -226,63 +228,112 @@ body {
 }
 
 .info-panel__greeting {
+  order: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 1.5rem;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
 }
 
-.info-panel__paragraph {
+/* розпірка між фото й текстом: 8rem, а коли місця бракує — стискається, але не менше 1.5rem */
+.info-panel::after {
+  content: '';
+  order: 1;
+  flex: 0 1 8rem;
+  min-height: 1.5rem;
+}
+
+.info-panel__text {
+  order: 2;
+  display: flex;
+  flex-direction: column;
   gap: 1.5rem;
-  flex: 1;
+}
+
+/* посилання в тексті — кольору акценту, як на макеті; підкреслення з'являється на ховері */
+.info-panel__text a {
+  color: var(--color-accent);
+  text-decoration: none;
+  text-underline-offset: 0.15em;
+  border-radius: 0.25rem;
+}
+
+@media (hover: hover) {
+  .info-panel__text a:hover {
+    text-decoration: underline;
+  }
+}
+
+.info-panel__text a:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+/* під текстом (2.5rem) — коротка риска, під нею (2rem) кнопки-посилання з проміжком 0.75rem: кнопки по 2rem, тож
+   їхні зони дотику по 44 точки (2.75rem) якраз сходяться, не налізаючи одна на одну (рішення Kyrylo) */
+.info-panel__links {
+  order: 3;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-top: 2.5rem;
 }
 
-address {
-  color: var(--color-panel-text-muted);
+.info-panel__links::before {
+  content: '';
+  width: 5rem;
+  height: 1px;
+  background-color: var(--color-more-muted);
+  margin-bottom: 1.25rem; /* разом із проміжком 0.75rem — 2rem до кнопок */
 }
 
-.info-panel__coffee {
-  flex: 0.25;
-  display: flex;
-  flex-direction: column;
-}
-
-.info-panel__coffee a {
-  /* посилання на buymeacoffee.com у вигляді кнопки: розміри, радіус, фокус і натиск — як у базового button */
-  align-self: flex-start;
+/* кнопки-посилання (пошта й buymeacoffee.com): розміри, радіус, фокус і натиск — як у базового button; іконка спереду */
+.info-panel__action {
   height: 2rem;
   display: flex;
   align-items: center;
   gap: 0.25rem;
   color: inherit;
   text-decoration: none;
-  padding: 0 0.25rem 0 0.5rem;
-  margin-top: auto;
+  padding: 0 0.5rem 0 0.25rem;
   border-radius: 1rem;
 }
 
 @supports (corner-shape: squircle) {
-  .info-panel__coffee a {
+  .info-panel__action {
     border-radius: 1.5rem;
     corner-shape: squircle;
   }
 }
 
 @media (hover: hover) {
-  .info-panel__coffee a:hover {
+  .info-panel__action:hover {
     background-color: var(--color-more-muted);
   }
 }
 
-.info-panel__coffee a:focus-visible {
+.info-panel__action:focus-visible {
   outline: 2px solid var(--color-text);
   outline-offset: 2px;
 }
 
-.info-panel__coffee a:active {
+.info-panel__action:active {
   transform: scale(0.9);
+}
+
+/* розпірка між кнопками й версією: усе вільне місце, але щонайменше 1.5rem */
+.info-panel::before {
+  content: '';
+  order: 4;
+  flex: 1 1 0;
+  min-height: 1.5rem;
+}
+
+/* версія — щоб тестувальник міг сказати, на якій побачив проблему; тихо, внизу ліворуч */
+.info-panel__version {
+  order: 5;
+  color: var(--color-text-muted);
 }
 
 /* стилі хедера */
@@ -1050,14 +1101,16 @@ button[aria-disabled="true"]:active {
 
 .theme-toggle,
 .accented-toggle,
-.info-button button {
+.info-button button,
+.info-panel__action {
   position: relative;
 }
 
 /* тап по шару — це тап по підпису перемикача (а отже по чекбоксу) чи по кнопці */
 .theme-toggle::after,
 .accented-toggle::after,
-.info-button button::after {
+.info-button button::after,
+.info-panel__action::after {
   content: '';
   position: absolute;
   top: 50%;
@@ -1224,29 +1277,17 @@ button[aria-disabled="true"]:active {
   }
 
   /* панель лягає поверх застосунку, а не поруч: від низу екрана вгору до самого хедера (лого 2rem у полі сторінки
-     й 1rem проміжку). Відступи всередині сталі, лише між фото й текстом — скільки лишилось: текст, підпис і
-     «Buy me a coffee» тримаються низу. Не вміщується (маленький екран) — прокручується */
+     й 1rem проміжку). Відступи всередині сталі, а вільне місце порівну ділять обидві розпірки — між фото й текстом
+     і між кнопками й версією (щонайменше по 1.5rem). Не вміщується (маленький екран) — прокручується */
   .info-panel {
     position: fixed;
     inset: calc(var(--page-padding) + 3rem) 1rem 1rem;
     width: auto;
     margin-left: 0;
-    overflow-y: auto;
-    gap: 1.5rem;
   }
 
-  .info-panel__greeting,
-  .info-panel__paragraph,
-  .info-panel__coffee {
-    flex: none;
-  }
-
-  .info-panel__paragraph {
-    margin-top: auto;
-  }
-
-  .info-panel__coffee {
-    margin-top: 0.5rem; /* разом із проміжком панелі — 2rem від підпису */
+  .info-panel::after {
+    flex: 1 1 0;
   }
 
   /* поки панель відкрита, сторінка під нею не прокручується й не пружинить: жест лишається в панелі */
@@ -1287,12 +1328,12 @@ button[aria-disabled="true"]:active {
 
 @media (prefers-reduced-motion: no-preference) {
   button,
-  .info-panel__coffee a {
+  .info-panel__action {
     transition: background-color 0.15s ease, color 0.15s ease, transform 0.5s var(--spring);
   }
 
   button:active,
-  .info-panel__coffee a:active {
+  .info-panel__action:active {
     transition-duration: 0.15s, 0.15s, 0.1s;
     transition-timing-function: ease, ease, ease-out;
   }

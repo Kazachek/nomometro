@@ -1,6 +1,7 @@
 # Викладка на kazachek.me/nomometro/: тег випуску vX.Y.Z → збирання (scripts/build.js) → FTPS у public_html/nomometro.
-# FTP-акаунт nomometro@kazachek.me бачить лише цю теку, тож старого сайту викладка не зачепить.
-# Пароль — у секреті репозиторію FTP_PASSWORD (Settings → Secrets and variables → Actions).
+# FTP-акаунт бачить лише цю теку, тож старого сайту викладка не зачепить.
+# Сервер, акаунт і пароль — секрети репозиторію FTP_HOST, FTP_USER, FTP_PASSWORD (Settings → Secrets and variables → Actions):
+# репозиторій публічний, а секрети GitHub приховує й у журналах.
 # Відкат: Actions → Deploy → Run workflow, у «Use workflow from» обрати тег попереднього випуску
 # (лише від v0.10.1: запуск бере автоматику з обраного тегу, а в старіших її немає).
 name: Deploy
@@ -34,6 +35,8 @@ jobs:
 
       - name: Upload to kazachek.me/nomometro/
         env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
           LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         # --delete прибирає з теки те, чого вже немає у збірці; .ftpquota — службовий файл хостингу
         run: |
@@ -43,7 +46,7 @@ jobs:
             set ssl:verify-certificate true;
             set net:timeout 30;
             set net:max-retries 2;
-            open --env-password -u nomometro@kazachek.me ftp://server219.web-hosting.com;
+            open --env-password -u \"$FTP_USER\" \"ftp://$FTP_HOST\";
             mirror --reverse --delete --verbose --exclude-glob .ftpquota dist/ /;
             bye
           "

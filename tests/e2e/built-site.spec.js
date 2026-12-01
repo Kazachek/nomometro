@@ -31,6 +31,11 @@ test('the built site has every file it asks for and works under its own CSP', as
   await page.getByRole('button', { name: 'About Nomometro' }).click();
   await expect.poll(() => page.locator('#info-panel img').evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
 
+  // збирання підставило версію з package.json — у сторінку й у тему листа фідбеку
+  const { version } = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8'));
+  await expect(page.locator('.info-panel__version')).toHaveText(`v${version}`);
+  await expect(page.getByRole('link', { name: 'Send feedback' })).toHaveAttribute('href', new RegExp(`\\(v${version.replaceAll('.', '\\.')}\\)$`));
+
   expect(broken).toEqual([]);
   expect(await page.evaluate(() => window.__blocked)).toEqual([]);
 });

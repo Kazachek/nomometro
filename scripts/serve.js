@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { packageVersion, withVersion } from './build.js';
 
 // друга опція — тека, яку віддавати (для тестів зібраного сайту: dist-e2e); без неї — сам репозиторій
 const root = process.argv[3] ? resolve(process.argv[3]) + sep : fileURLToPath(new URL('..', import.meta.url));
@@ -41,7 +42,9 @@ createServer(async (request, response) => {
   }
 
   try {
-    const body = await readFile(file);
+    // у сторінці — номер версії з package.json, як у зібраному сайті (build.js); у вже зібраній (dist-e2e) заглушки немає
+    const raw = await readFile(file);
+    const body = extname(file) === '.html' ? withVersion(raw.toString('utf8'), await packageVersion()) : raw;
     response.writeHead(200, {
       'Content-Type': types[extname(file)] ?? 'application/octet-stream',
       'Cache-Control': 'no-store',

@@ -29,13 +29,13 @@ test('on a phone the open panel covers the app: everything under it is inert', a
   expect(covered.some((name) => name.startsWith('Buy me a coffee'))).toBe(false);
 });
 
-test('on a phone Tab goes round the header, the close button and the link only', async ({ page, browserName }) => {
+test('on a phone Tab goes round the header, the close button and the panel links only', async ({ page, browserName }) => {
   await page.setViewportSize(PHONE);
   await page.goto('/');
   await infoButton(page).focus();
   await page.keyboard.press('Enter');
   const reached = new Set();
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 10; i++) {
     await page.keyboard.press(tabKey(browserName));
     reached.add(await page.evaluate(() => {
       const el = document.activeElement;
@@ -43,7 +43,7 @@ test('on a phone Tab goes round the header, the close button and the link only',
     }));
   }
   reached.delete(null); // за останнім елементом Tab на мить іде з сторінки
-  expect([...reached].sort()).toEqual(['About Nomometro', 'Buy me a coffee', 'Night theme']);
+  expect([...reached].sort()).toEqual(['About Nomometro', 'Buy me a coffee', 'Kyrylo Kazachek (opens in a new tab)', 'Night theme', 'Send feedback', 'open source (opens in a new tab)']);
 });
 
 test('on a phone closing the panel gives the app back', async ({ page }) => {
@@ -82,7 +82,7 @@ test('on a phone the tempo is still announced with the panel open', async ({ pag
   await page.setViewportSize(PHONE);
   await page.goto('/');
   await infoButton(page).click();
-  await page.locator('.info-panel__paragraph').click(); // фокус — ні на чому
+  await page.locator('.info-panel__text p').nth(1).click(); // фокус — ні на чому
   expect(await page.locator('.tempo-announcer').evaluate((el) => el.closest('[inert]'))).toBeNull();
   await page.keyboard.press('ArrowUp');
   await expect(page.locator('.tempo-announcer')).toHaveText('121 beats per minute, Allegro');
