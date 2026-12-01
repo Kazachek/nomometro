@@ -55,3 +55,25 @@ test('the pill still looks 2rem tall and the toggles keep their size', async ({ 
   expect((await page.locator('.accented-toggle__track').boundingBox()).height).toBe(16);
   expect((await page.locator('.info-button button').boundingBox()).width).toBe(32);
 });
+
+// кнопки-посилання в інфо-панелі (Send feedback, Buy me a coffee): кожна ловить тап у колі 44 точки й не налізає на сусідку
+for (const index of [0, 1]) {
+  test(`a tap anywhere within 44 across info panel link ${index + 1} lands on it`, async ({ page }) => {
+    await page.locator('.info-button button').click();
+    const misses = await page.evaluate(({ index, half }) => {
+      const control = document.querySelectorAll('.info-panel__action')[index];
+      control.scrollIntoView({ block: 'center' }); // на телефоні панель прокручується, а кнопки — внизу
+      const box = control.getBoundingClientRect();
+      const x = box.left + box.width / 2;
+      const y = box.top + box.height / 2;
+      // зони двох кнопок сходяться стик у стик (2rem + 0.75rem = 44 точки), тож точку ставимо на 1 піксель усередину,
+      // а не на 0.5: інакше браузер округлює її до спільної межі й віддає сусідній кнопці
+      const radius = half - 1;
+      const points = [...Array.from({ length: 8 }, (_, i) => i * Math.PI / 4)
+        .map((angle) => [x + Math.cos(angle) * radius, y + Math.sin(angle) * radius]), [x, y]];
+      return points.filter(([px, py]) => !control.contains(document.elementFromPoint(px, py)))
+        .map(([px, py]) => `${Math.round(px)},${Math.round(py)}`);
+    }, { index, half: TARGET / 2 });
+    expect(misses).toEqual([]);
+  });
+}

@@ -91,7 +91,7 @@ test('arrows on the focused time signature do not change the tempo', async ({ pa
 // інфо-панель відкрита, фокус ні на чому (клікнули в текст панелі): пробіл — Play/Pause, як завжди
 const openPanel = async (page) => {
   await page.locator('.info-button button').click();
-  await page.locator('.info-panel__paragraph').click(); // фокус — не на кнопці
+  await page.locator('.info-panel__text p').nth(1).click(); // фокус — не на кнопці
 };
 
 test('space plays and pauses with the info panel open', async ({ page }) => {
@@ -102,6 +102,7 @@ test('space plays and pauses with the info panel open', async ({ page }) => {
 });
 
 test('arrows change the tempo with the info panel open when its text fits', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 }); // висока десктопна панель — текст вміщується
   await openPanel(page);
   expect(await page.locator('.info-panel').evaluate((p) => p.scrollHeight > p.clientHeight)).toBe(false);
   await page.keyboard.press('ArrowUp');

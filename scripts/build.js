@@ -35,6 +35,16 @@ export function refsIn(file, text) {
   return [];
 }
 
+// номер версії в інфо-панелі й темі листа фідбеку: у index.html — заглушка, сюди підставляється version з package.json.
+// Так само робить локальний сервер (scripts/serve.js), тож версія ніде не записана руками й не розійдеться
+export const VERSION_PLACEHOLDER = '__VERSION__';
+
+export async function packageVersion() {
+  return JSON.parse(await readFile(join(root, 'package.json'), 'utf8')).version;
+}
+
+export const withVersion = (html, version) => html.replaceAll(VERSION_PLACEHOLDER, version);
+
 // усі файли, потрібні сторінці, — шляхи відносно кореня репозиторію
 export async function collect(entry = 'index.html') {
   const found = new Set();
@@ -83,9 +93,14 @@ export function contentSecurityPolicy(html) {
 export async function build(out = join(root, 'dist')) {
   const files = await collect();
   await rm(out, { recursive: true, force: true });
+  const version = await packageVersion();
   for (const file of files) {
     await mkdir(dirname(join(out, file)), { recursive: true });
-    await copyFile(join(root, file), join(out, file));
+    if (file.endsWith('.html')) {
+      await writeFile(join(out, file), withVersion(await readFile(join(root, file), 'utf8'), version));
+    } else {
+      await copyFile(join(root, file), join(out, file));
+    }
   }
   const csp = contentSecurityPolicy(await readFile(join(root, 'index.html'), 'utf8'));
   const rules = await readFile(htaccess, 'utf8');

@@ -1,6 +1,13 @@
 {
   "name": "nomometro",
   "version": "0.20.0",
+  "description": "A dead simple metronome: clean, unobtrusive and free of ads.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Kazachek/nomometro.git"
+  },
+  "homepage": "https://kazachek.me/nomometro/",
   "private": true,
   "type": "module",
   "scripts": {

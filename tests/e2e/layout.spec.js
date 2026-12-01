@@ -8,6 +8,22 @@ const box = (page, selector) => page.locator(selector).first().evaluate((el) => 
 });
 const fitsWidth = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
+// відступи інфо-панелі за макетом Kyrylo (у пікселях): поля, проміжки між блоками, риска між текстом і кнопками
+const panelGaps = (page) => page.evaluate(() => {
+  const r = (s) => document.querySelector(s).getBoundingClientRect();
+  const panel = r('.info-panel'), heading = r('.info-panel h2'), photo = r('.info-panel img'), text = r('.info-panel__text');
+  const links = r('.info-panel__links'), version = r('.info-panel__version');
+  const [first, second] = [...document.querySelectorAll('.info-panel__action')].map((a) => a.getBoundingClientRect());
+  const line = getComputedStyle(document.querySelector('.info-panel__links'), '::before');
+  return {
+    side: Math.round(heading.left - panel.left), top: Math.round(heading.top - panel.top), bottom: Math.round(panel.bottom - version.bottom),
+    headingToPhoto: Math.round(photo.top - heading.bottom), photoToText: Math.round(text.top - photo.bottom),
+    textToLine: Math.round(links.top - text.bottom), lineWidth: line.width, lineHeight: line.height,
+    lineToButtons: Math.round(first.top - links.top - parseFloat(line.height)), buttonsGap: Math.round(second.top - first.bottom),
+    buttonsToVersion: Math.round(version.top - second.bottom),
+  };
+});
+
 for (const [width, height] of [[320, 568], [375, 667], [393, 852], [430, 932], [600, 900], [736, 1000]]) {
   test(`phone layout at ${width}×${height}: one column, scale at the right edge, markers in a row`, async ({ page }) => {
     await page.setViewportSize({ width, height });
@@ -102,9 +118,10 @@ for (const width of [737, 1024, 1280]) {
   });
 }
 
-// інфо-панель на телефоні: від низу екрана до хедера; між фото й текстом — скільки лишилось, решта відступів сталі
+// інфо-панель на телефоні: від низу екрана до хедера; між фото й текстом і між кнопками й версією — порівну, що лишилось
+// (щонайменше 1.5rem), решта відступів сталі, як на макеті
 for (const [width, height] of [[393, 852], [430, 932], [320, 568]]) {
-  test(`phone info panel at ${width}×${height}: up to the header, the photo-to-text gap floats`, async ({ page }) => {
+  test(`phone info panel at ${width}×${height}: up to the header, two floating gaps`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto('/');
     await page.getByRole('button', { name: 'About Nomometro' }).click();
@@ -113,12 +130,11 @@ for (const [width, height] of [[393, 852], [430, 932], [320, 568]]) {
     expect(panel.top).toBe(logo.bottom + 16);
     expect(panel.bottom).toBe(height - 16);
 
-    const photo = await box(page, '.info-panel img');
-    const text = await box(page, '.info-panel__paragraph');
-    const name = await box(page, '.info-panel address');
-    const coffee = await box(page, '.info-panel__coffee');
-    expect(text.top - photo.bottom).toBeGreaterThanOrEqual(24); // щонайменше 1.5rem, а далі — що лишилось
-    expect(coffee.top - name.bottom).toBe(32); // сталі 2rem
+    const gaps = await panelGaps(page);
+    expect(gaps.photoToText).toBeGreaterThanOrEqual(24); // щонайменше 1.5rem, а далі — що лишилось
+    expect(gaps.buttonsToVersion).toBeGreaterThanOrEqual(24);
+    if (height >= 852) expect(Math.abs(gaps.photoToText - gaps.buttonsToVersion)).toBeLessThanOrEqual(1); // порівну
+    expect(gaps).toMatchObject({ side: 24, top: 20, headingToPhoto: 24, textToLine: 40, lineToButtons: 32, buttonsGap: 12 });
     // що не вміщується — прокручується в самій панелі, а не вилазить за неї
     const scroll = await page.locator('.info-panel').evaluate((p) => getComputedStyle(p).overflowY);
     expect(scroll).toBe('auto');
@@ -148,3 +164,25 @@ for (const width of [393, 320]) {
     expect(await fitsWidth(page)).toBe(true);
   });
 }
+
+// інфо-панель на десктопі — відступи з макета Kyrylo: поля 24 з боків і 20 зверху та знизу; заголовок → фото 24,
+// фото → текст 128, текст → риска 40, риска (80 завширшки) → кнопки 32, між кнопками 12 (щоб зони дотику не налізали); версія — внизу
+test('desktop info panel follows the mockup spacing', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'About Nomometro' }).click();
+  const gaps = await panelGaps(page);
+  expect(gaps).toMatchObject({ side: 24, top: 20, bottom: 20, headingToPhoto: 24, photoToText: 128, textToLine: 40,
+    lineWidth: '80px', lineHeight: '1px', lineToButtons: 32, buttonsGap: 12 });
+  expect(gaps.buttonsToVersion).toBeGreaterThanOrEqual(24); // решта місця — над версією
+});
+
+// на низькому десктопному вікні проміжок між фото й текстом стискається (до 1.5rem), а не виштовхує кнопки за панель
+test('desktop info panel squeezes the photo gap in a short window', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 600 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'About Nomometro' }).click();
+  const gaps = await panelGaps(page);
+  expect(gaps.photoToText).toBeLessThan(128);
+  expect(gaps.photoToText).toBeGreaterThanOrEqual(24);
+});

@@ -1,4 +1,7 @@
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
 
 const infoButton = (page) => page.getByRole('button', { name: 'About Nomometro' });
 const panel = (page) => page.locator('#info-panel');
@@ -104,4 +107,31 @@ test('Buy me a coffee links to Kyrylo’s page in a new tab', async ({ page }) =
   await expect(coffee).toHaveAttribute('target', '_blank');
   await expect(coffee).toHaveAttribute('rel', /noopener/);
   await expect(coffee).toHaveAccessibleName('Buy me a coffee (opens in a new tab)');
+});
+
+// у тексті — посилання на сайт Kyrylo й на код Nomometro (відкритий репозиторій), обидва в новій вкладці
+for (const [name, href] of [['Kyrylo Kazachek', 'https://kazachek.me/'], ['open source', 'https://github.com/Kazachek/nomometro']]) {
+  test(`the text links ${name} to ${href} in a new tab`, async ({ page }) => {
+    await infoButton(page).click();
+    const link = page.getByRole('link', { name });
+    await expect(link).toHaveAttribute('href', href);
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', /noopener/);
+    await expect(link).toHaveAccessibleName(`${name} (opens in a new tab)`);
+  });
+}
+
+// Send feedback відкриває поштовий застосунок: лист Kyrylo з темою, у якій уже стоїть версія
+test('Send feedback opens a mail to Kyrylo with the version in the subject', async ({ page }) => {
+  await infoButton(page).click();
+  const feedback = page.getByRole('link', { name: 'Send feedback' });
+  await expect(feedback).toHaveAttribute('href', `mailto:kyrylo@kazachek.me?subject=Nomometro%20feedback%20(v${version})`);
+  await expect(feedback).not.toHaveAttribute('target', '_blank'); // поштовий застосунок, а не нова вкладка
+});
+
+// внизу панелі — версія з package.json: тестувальник може сказати, на якій побачив проблему
+test('the info panel shows the version from package.json', async ({ page }) => {
+  await infoButton(page).click();
+  await expect(page.locator('.info-panel__version')).toHaveText(`v${version}`);
+  expect(await page.locator('#info-panel').innerHTML()).not.toContain('__VERSION__');
 });
