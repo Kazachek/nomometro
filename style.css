@@ -457,13 +457,16 @@ address {
 }
 
 .tempo-slider {
+  /* де лінія, поки script.js не відпрацював (Firefox малює до нього): 120 з index.html — (120 − 30) / (280 − 30).
+     Далі script.js ставить своє. initial-state.spec.js падає, якщо це розійдеться з розміткою */
+  --fraction: 0.36;
   --slider-padding: 0.5rem;
   --tick-height: 0.125rem;
   /* доріжка лінії й тягалки: від центру нижньої риски до центру верхньої, тож лінія завжди лягає на найширшу риску */
   --track-inset: calc(var(--slider-padding) + var(--tick-height) / 2);
   --line-length: 4.5rem;
   /* висота центру лінії над низом слайдера — за нею йдуть і лінія, і назва темпу */
-  --line-center: calc(var(--track-inset) + var(--fraction, 0.5) * (100% - var(--track-inset) * 2));
+  --line-center: calc(var(--track-inset) + var(--fraction) * (100% - var(--track-inset) * 2));
   position: relative;
   height: 25.5rem;
   width: 5.5rem;
@@ -479,7 +482,7 @@ address {
   /* краї шкали тануть, але туман не підходить до тягалки ближче за --fade-clearance:
      коли вона біля краю, туман з того боку стискається й зникає */
   --fade-clearance: 2rem;
-  --line-from-top: calc((1 - var(--fraction, 0.5)) * 100%);
+  --line-from-top: calc((1 - var(--fraction)) * 100%);
   mask-image: linear-gradient(
     to bottom,
     transparent,
