@@ -17,22 +17,32 @@ test.beforeEach(async ({ page }) => {
 
 const clicks = (page) => page.evaluate(() => window.__clicks);
 
+// іконку видно: не прихована й не прозора (прихована перетікає в прозорість — фідбек кнопок)
+const shown = (locator) => locator.evaluate((el) => {
+  const s = getComputedStyle(el);
+  return s.display !== 'none' && s.opacity === '1';
+});
+
+// кольори й іконки перетікають (фідбек кнопок) — читаємо, коли всі переходи на сторінці скінчились
+const settled = (page) => page.waitForFunction(() => document.getAnimations().length === 0);
+
+
 test('Play and Pause swap the button name and icon', async ({ page }) => {
   const play = playButton(page).locator('.play-button__icon--play');
   const pause = playButton(page).locator('.play-button__icon--pause');
   await expect(playButton(page)).toHaveAccessibleName('Play');
   await expect(playButton(page)).not.toHaveAttribute('aria-pressed');
-  await expect(play).toBeVisible();
-  await expect(pause).toBeHidden();
+  expect(await shown(play)).toBe(true);
+  expect(await shown(pause)).toBe(false);
 
   await playButton(page).click();
   await expect(playButton(page)).toHaveAccessibleName('Pause');
-  await expect(play).toBeHidden();
-  await expect(pause).toBeVisible();
+  await expect.poll(() => shown(play)).toBe(false);
+  await expect.poll(() => shown(pause)).toBe(true);
 
   await playButton(page).click();
   await expect(playButton(page)).toHaveAccessibleName('Play');
-  await expect(play).toBeVisible();
+  await expect.poll(() => shown(play)).toBe(true);
 });
 
 test('nothing sounds until Play', async ({ page }) => {
@@ -198,16 +208,19 @@ test('while playing the Play button is inverted, by day and at night', async ({ 
 
   await playButton(page).click();
   await page.mouse.move(0, 0); // без ховеру: під мишкою тло на крок світліше
+  await settled(page);
   const day = await look();
   expect(day.bg).toBe(day.text);
   expect(day.icon).toBe(day.page);
 
   await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'night'));
+  await settled(page);
   const night = await look();
   expect(night.bg).toBe(night.text);
   expect(night.icon).toBe(night.page);
   expect(night.bg).not.toBe(day.bg);
 
   await playButton(page).click();
+  await settled(page);
   expect((await look()).bg).not.toBe(night.text);
 });

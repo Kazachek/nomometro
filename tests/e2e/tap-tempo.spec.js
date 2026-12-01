@@ -81,7 +81,8 @@ test('after a long pause the count starts again', async ({ page }) => {
 });
 
 test('tapping too fast stops at 280', async ({ page }) => {
-  await tapEvery(page, 50, 4, () => tapButton(page).click());
+  // force: Playwright інакше чекає, поки кнопка допружинить після натиску (0.5s), і б'є рідше, ніж кожні 50 мс
+  await tapEvery(page, 50, 4, () => tapButton(page).click({ force: true }));
   expect(await expectedTempo(page)).toBe(280); // справді швидше за 280
   await expect(page.getByRole('slider')).toHaveValue('280');
 });

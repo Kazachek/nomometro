@@ -6,6 +6,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('at night button icons follow the text colour', async ({ page }) => {
+  await page.waitForFunction(() => document.getAnimations().length === 0); // колір іконки перетікає (фідбек кнопок)
   const [button, body] = await page.evaluate(() => [
     getComputedStyle(document.querySelector('[aria-label="Increase tempo"]')).color,
     getComputedStyle(document.body).color,
