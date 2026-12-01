@@ -70,9 +70,13 @@ test('changing the signature does not move what sits next to the select', async 
 test('list items have a 2px gap between them', async ({ page }) => {
   test.skip(!(await page.evaluate(() => CSS.supports('appearance', 'base-select'))), 'без base-select список малює сам браузер (Firefox)');
   await select(page).click();
+  // пункти виринають сходинками — міряємо, коли список уже відкрився і всі стали на місце
+  await page.waitForFunction(() => document.querySelector('.time-sig__options').matches(':open') && document.getAnimations().length === 0);
   const gaps = await select(page).locator('option').evaluateAll((options) =>
     options.slice(1).map((o, i) => o.getBoundingClientRect().top - options[i].getBoundingClientRect().bottom));
-  expect(gaps).toEqual(Array(gaps.length).fill(2));
+  // з точністю до сотої пікселя: поки список доїжджає пружиною, WebKit рахує позиції з дробом (2.00006)
+  expect(gaps).toHaveLength(9);
+  for (const gap of gaps) expect(gap).toBeCloseTo(2, 2);
 });
 
 test('hovering the pill lightens it one step: dark 700 by day, light 600 at night', async ({ page, isMobile }) => {

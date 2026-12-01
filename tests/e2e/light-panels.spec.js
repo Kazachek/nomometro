@@ -24,6 +24,7 @@ for (const theme of ['day', 'night']) {
   test(`the info panel is white with dark text, ${theme}`, async ({ page }) => {
     await setTheme(page, theme);
     await page.getByRole('button', { name: 'About Nomometro' }).click();
+    await page.mouse.move(0, 0); // без ховеру: під мишкою хрестик на крок світліший
     await settled(page);
 
     expect(await style(page, '#info-panel')).toEqual({ background: WHITE, color: DARK });
