@@ -120,9 +120,6 @@
 				</div>
 			</div>
 
-			<!-- читалка екрана озвучує сюди новий темп після «−»/«+»: фокус тоді на кнопці, а не на слайдері -->
-			<p class="tempo-announcer visually-hidden" aria-live="polite"></p>
-
 		</main>
 
 		<footer class="app-footer">
@@ -250,6 +247,10 @@
 		</div>
 
 	</aside>
+
+	<!-- читалка екрана озвучує сюди новий темп після «−»/«+», Tap і стрілок: фокус тоді не на слайдері. Поза .page:
+	     на телефоні відкрита інфо-панель робить застосунок під собою inert, і звідти читалка нічого б не оголосила -->
+	<p class="tempo-announcer visually-hidden" aria-live="polite"></p>
 
 </body>
 

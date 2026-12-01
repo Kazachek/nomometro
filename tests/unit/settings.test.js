@@ -87,3 +87,14 @@ describe('changesSettings', () => {
     expect(changesSettings(['playing'])).toBe(false);
   });
 });
+
+// скрипт у <head> index.html читає збережену тему сам (до settings.js, щоб тема не блимала) — і мусить читати
+// той самий ключ. Інакше, перейменувавши ключ тут, тема мовчки почала б блимати, а жоден інший тест цього б не помітив
+describe('the inline theme script in index.html', () => {
+  it('reads the same storage key as settings.js', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const html = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
+    const keys = [...html.matchAll(/localStorage\.getItem\((['"])(.+?)\1\)/g)].map((m) => m[2]);
+    expect(keys).toEqual([STORAGE_KEY]);
+  });
+});

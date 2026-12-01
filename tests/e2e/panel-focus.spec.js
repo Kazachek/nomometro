@@ -75,3 +75,15 @@ test('resizing the window with the panel open follows the layout', async ({ page
   await page.setViewportSize(DESKTOP);
   await expect.poll(async () => (await inertControls(page)).length).toBe(0);
 });
+
+// регіон, через який читалка оголошує новий темп, лежить поза тим, що панель робить inert: інакше на телефоні
+// з відкритою панеллю темп, змінений стрілками, не прозвучав би
+test('on a phone the tempo is still announced with the panel open', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await page.goto('/');
+  await infoButton(page).click();
+  await page.locator('.info-panel__paragraph').click(); // фокус — ні на чому
+  expect(await page.locator('.tempo-announcer').evaluate((el) => el.closest('[inert]'))).toBeNull();
+  await page.keyboard.press('ArrowUp');
+  await expect(page.locator('.tempo-announcer')).toHaveText('121 beats per minute, Allegro');
+});
