@@ -415,6 +415,16 @@ tapButton.addEventListener('click', (event) => {
 });
 
 timeSignature.addEventListener('change', () => store.set({ signature: timeSignature.value }));
+
+// нове значення в пігулці вискакує пружиною (style.css, .is-new): клас знімаємо й ставимо знову на кожну зміну
+const selectedValue = timeSignature.querySelector('selectedcontent');
+timeSignature.addEventListener('change', () => {
+  if (!selectedValue) return; // Firefox: без base-select значення малює сам браузер
+  selectedValue.classList.remove('is-new');
+  void selectedValue.offsetWidth;
+  selectedValue.classList.add('is-new');
+});
+
 accentToggle.addEventListener('change', () => store.set({ accented: accentToggle.checked }));
 // перехід між темами: браузер знімає «фото» старої теми й плавно перетікає в нову одним шаром (View Transitions),
 // тож кнопки й тло не міняються кожне в своєму темпі. Тривалість і крива — у style.css.

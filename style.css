@@ -612,18 +612,34 @@ address {
   rotate: 180deg;
 }
 
+/* шеврон повертається пружиною, як іконки в кнопках */
 @media (prefers-reduced-motion: no-preference) {
   .time-sig__chevron path {
-    transition: rotate 0.2s ease;
+    transition: rotate 0.45s var(--spring);
   }
 }
 
-/* ховер пігулки плавний — лише коли людина не просила менше руху */
+/* пігулка під пальцем — як кнопка: одразу до 90%, відпущена — пружинить назад; ховер плавний.
+   Стискаємо лише видиму пігулку і шеврон, а не сам select, коли є base-select: до select прив'язаний список, і стиснутий
+   select тягав би список за собою з боку в бік. Пігулка завжди 4.625rem (min-width), центр шеврона — за 1rem від її
+   правого краю, тож разом із пігулкою шеврон зсувається до її центру на 0.1 × 1.3125rem */
 @media (prefers-reduced-motion: no-preference) {
   select.time-sig__options,
-  .time-sig__options button {
-    transition: background-color 0.2s ease;
+  .time-sig__options button,
+  .time-sig__chevron {
+    transition: background-color 0.2s ease, transform 0.5s var(--spring);
   }
+
+  .time-sig__options:active button,
+  select.time-sig__options:active,
+  .time-sig__options:active + .time-sig__chevron {
+    transition-duration: 0.2s, 0.1s;
+    transition-timing-function: ease, ease-out;
+  }
+}
+
+.time-sig__options:active + .time-sig__chevron {
+  transform: translateX(-0.13125rem) scale(0.9);
 }
 
 @supports not (appearance: base-select) {
@@ -655,6 +671,11 @@ address {
       background-color: var(--color-text-hover);
     }
   }
+
+  /* без base-select пігулка — сам select, і список малює система: стискаємо його самого */
+  select.time-sig__options:active {
+    transform: scale(0.9);
+  }
 }
 
 @supports (appearance: base-select) {
@@ -682,6 +703,10 @@ address {
     /* праворуч — місце під шеврон (0.375 + 1.25 + 0.25 rem) */
     padding: 0rem 1.875rem 0rem 0.75rem;
     corner-shape: round;
+  }
+
+  .time-sig__options:active button {
+    transform: scale(0.9);
   }
 
   /* ховер — тло на крок світліше за шкалою (dark 700 удень, light 600 уночі); наведення ловить сам select, не кнопка в ньому */
@@ -980,6 +1005,13 @@ button[aria-disabled="true"]:active {
   color: var(--color-background);
 }
 
+/* ховер хрестика — як в інвертованої Play: тло на крок світліше */
+@media (hover: hover) {
+  .info-button button[aria-expanded="true"]:hover {
+    background-color: var(--color-text-hover);
+  }
+}
+
 /* закрита панель — іконка «i», відкрита — хрестик */
 .info-button button[aria-expanded="true"] .info-button__icon--info,
 .info-button button:not([aria-expanded="true"]) .info-button__icon--close {
@@ -1184,6 +1216,8 @@ button[aria-disabled="true"]:active {
 :root {
   /* пружина з невеликим відскоком (~15%): linear() із точками кривої */
   --spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121 24%, 1.149 27.2%, 1.159 30.1%, 1.155, 1.142 34.8%, 1.072 42.7%, 1.03 47.6%, 0.994 54.3%, 0.979 59.7%, 0.977 64.2%, 0.989 74.4%, 1 87.4%, 1);
+  /* різкий ease-out панелей: зрушує одразу, м'яко доїжджає (kazachek-design, «Рух») */
+  --ease-out-panel: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1224,4 +1258,73 @@ button[aria-disabled="true"]:active {
 @keyframes tap-ring {
   from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-text) 35%, transparent); }
   to { box-shadow: 0 0 0 0.75rem color-mix(in srgb, var(--color-text) 0%, transparent); }
+}
+
+
+/* список розміру такту (рішення Kyrylo, варіант «пружина»): виїжджає знизу на 0.5rem із відскоком — низ стартує рівно над
+   пігулкою, а не налазить на неї; пункти виринають сходинками від пігулки вгору (крок 15 мс); пункт під пальцем
+   стискається; закривається — тане й опускається. Нове значення в пігулці вискакує пружиною (script.js, .is-new).
+   Анімації — лише з base-select (у Firefox список системний) і без «менше руху» */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (appearance: base-select) {
+    /* display і top layer міняються дискретно, щоб устигла зіграти анімація закриття */
+    .time-sig__options::picker(select) {
+      opacity: 0;
+      translate: 0 0.5rem;
+      transition-property: opacity, translate, display, overlay;
+      transition-behavior: allow-discrete;
+      transition-duration: 0.15s;
+      transition-timing-function: ease-in;
+    }
+
+    .time-sig__options:open::picker(select) {
+      opacity: 1;
+      translate: none; /* не «0 0»: з нульовим зсувом WebKit рахує позиції пунктів із дробом */
+      transition-duration: 0.15s, 0.6s, 0.6s, 0.6s;
+      transition-timing-function: ease, var(--spring), ease, ease;
+    }
+
+    @starting-style {
+      .time-sig__options:open::picker(select) {
+        opacity: 0;
+        translate: 0 0.5rem;
+      }
+    }
+
+    .time-sig__options:open .time-sig__options--inside {
+      animation: item-rise 0.35s var(--spring) backwards;
+    }
+
+    .time-sig__options:open .time-sig__options--inside:nth-last-child(1) { animation-delay: 0s; }
+    .time-sig__options:open .time-sig__options--inside:nth-last-child(2) { animation-delay: 0.015s; }
+    .time-sig__options:open .time-sig__options--inside:nth-last-child(3) { animation-delay: 0.03s; }
+    .time-sig__options:open .time-sig__options--inside:nth-last-child(4) { animation-delay: 0.045s; }
+    .time-sig__options:open .time-sig__options--inside:nth-last-child(5) { animation-delay: 0.06s; }
+    .time-sig__options:open .time-sig__options--inside:nth-last-child(6) { animation-delay: 0.075s; }
+    .time-sig__options:open .time-sig__options--inside:nth-last-child(7) { animation-delay: 0.09s; }
+    .time-sig__options:open .time-sig__options--inside:nth-last-child(8) { animation-delay: 0.105s; }
+    .time-sig__options:open .time-sig__options--inside:nth-last-child(9) { animation-delay: 0.12s; }
+    .time-sig__options:open .time-sig__options--inside:nth-last-child(10) { animation-delay: 0.135s; }
+
+    .time-sig__options--inside {
+      transition: scale 0.4s var(--spring);
+    }
+
+    .time-sig__options--inside:active {
+      scale: 0.95;
+      transition-duration: 0.1s;
+    }
+
+    selectedcontent.is-new {
+      animation: value-pop 0.45s var(--spring);
+    }
+  }
+}
+
+@keyframes item-rise {
+  from { opacity: 0; translate: 0 0.75rem; }
+}
+
+@keyframes value-pop {
+  from { scale: 0.6; opacity: 0; }
 }
