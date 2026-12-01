@@ -1,6 +1,6 @@
 // Збирає сайт у dist/ — лише те, що справді потрібне сторінці.
 // Починає з index.html і йде за посиланнями: href/src у HTML, url() у CSS, import у JS.
-// Тож новий модуль чи картинка потраплять у збірку самі, а тести, PLAN.md, CLAUDE.md
+// Тож новий модуль чи картинка потраплять у збірку самі, а тести, документація
 // й решта репозиторію — ні. Посилання на файл, якого немає, валить збирання.
 import { createHash } from 'node:crypto';
 import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';

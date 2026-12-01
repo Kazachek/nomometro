@@ -25,9 +25,7 @@ Ukrainian translation: `ARCHITECTURE.ua.md`. Keep both in sync.
 | `tests/` | `unit/` — Vitest tests for pure logic; `e2e/` — Playwright tests in a real browser. |
 | `modern-normalize.css` | Vendor CSS reset, modern-normalize v3.0.1. Do not edit; project resets the design relies on (`h1, h2, p` margins, `font: inherit` on form controls) live at the top of `style.css`. |
 | `img/` | `Checkmark-icon.svg` for the `::checkmark` of the time signature list, author photo for the info panel. A pseudo-element cannot hold inline SVG, and an image from `url()` cannot take `currentColor`, so the checkmark is a mask over `background-color: currentColor`. All other icons are inline SVG in `index.html` on `currentColor`. |
-| `PLAN.md` | Roadmap (phases 1–8), open tasks and open questions. |
-| `CLAUDE.md` | Working rules for Claude. |
-| `DESIGN.md` | Pointer to the design system, which lives in the `kazachek-design` skill (built from this project, shared by all of Kyrylo's web projects). |
+| `LICENSE`, `README.md` | MIT license and a short description for people. |
 
 ## How it works
 
@@ -86,7 +84,7 @@ The Tap button (`.tap-button`) sets the tempo from the rhythm someone taps. The 
 Space plays and pauses, the arrow keys change the tempo by 1 (up and right faster, as on the slider itself; a held arrow keeps going through key repeat, a held space flips only once). They work only while nothing is focused (`document.activeElement` is `body`: right after loading or after a click on an empty spot): the slider, the select, buttons and switches use these keys themselves and must keep doing their own thing. Space works with the info panel open too; the arrows do as long as the panel's text fits, and are left to the panel when it scrolls (`infoPanelScrolls`: only the phone layout on a small screen, since on a desktop the panel never scrolls). Keys with Shift, Ctrl, Alt or Cmd are left to the browser. The new tempo is spoken through the same live region as after "−"/"+" (`announceTempo`), since the slider's `aria-valuetext` is not heard without focus. `keyboard.spec.js`.
 
 ### Not built yet
-Animations (phase 6), favicon and social cards: all MDP. See `PLAN.md`.
+Favicon and social cards.
 
 ## Build and release
 Nothing to compile: the browser runs the source files as they are. Locally the app is always at http://localhost:4173: a launchd agent, `me.kazachek.nomometro` (installed with the `dev-workflow` skill's `always-on-server/install.sh`), runs `scripts/serve.js` from login and restarts it if it crashes; the log is `~/Library/Logs/nomometro.log`. `scripts/serve.js` is a tiny Node static server: listens on this Mac only, no caching, hides dotfiles and `node_modules`. It serves the working folder, so it shows whatever branch is checked out. `.claude/launch.json` only attaches the Claude app's browser pane to it, without starting a second server; `npm run dev` runs the same server by hand, but only while the agent is off (the port is taken). Opening `index.html` by double-click no longer works: browsers block ES modules from `file://`.
@@ -105,7 +103,6 @@ Deployment: pushing a `vX.Y.Z` tag runs `.github/workflows/deploy.yml` on GitHub
 - `index.html` holds what is visible before `script.js` runs (120, Allegro, four markers), so a slow network never shows empty spots; `script.js` draws the same again. `initial-state.spec.js` fails if the two drift apart. The red line's starting place is in CSS too: `.tempo-slider` sets `--fraction: 0.36`, the position of 120, so Firefox, which paints before `script.js`, does not show it in the middle of the scale for a moment. Saved settings replace these values before the first paint (`blocking="render"`, see Saved settings). Attributes nobody sees (`aria-valuetext`, `title`, `aria-disabled`) live only in `script.js`.
 
 ## Where things live
-- History: `LOG.md` (what was done and why, newest first; in Ukrainian), plan: `PLAN.md`.
-- Code: github.com/Kazachek/nomometro (private), branch `main`; work happens in `feat/*`, `fix/*`, `chore/*` branches merged via PR.
+- Code: github.com/Kazachek/nomometro (public, MIT), branch `main`; work happens in `feat/*`, `fix/*`, `chore/*` branches merged via PR.
 - Fonts: DM Sans in `fonts/` (from Google Fonts, SIL Open Font License); the page asks nothing from other sites.
 - Public URL: https://kazachek.me/nomometro/ (for testers until 1.0.0; the same address is the canonical link in `index.html`).
