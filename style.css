@@ -428,6 +428,18 @@ address {
   background-color: var(--color-text);
 }
 
+/* удар у долю (рішення Kyrylo): маркер загоряється одразу, точно зі звуком, і на мить більшає в 1.5 раза — акцентний
+   теж, він і так більший — а тоді осідає до свого розміру. 0.2s коротше за долю навіть на 280 BPM (0.214s) */
+@media (prefers-reduced-motion: no-preference) {
+  .marker__thumb--active {
+    animation: marker-pop 0.2s ease-out;
+  }
+}
+
+@keyframes marker-pop {
+  from { scale: 1.5; }
+}
+
 /* серединка застосунку - число бітів */
 .big-number {
   grid-area: main;
@@ -1381,3 +1393,4 @@ button[aria-disabled="true"]:active {
 @keyframes value-pop {
   from { scale: 0.6; opacity: 0; }
 }
+
