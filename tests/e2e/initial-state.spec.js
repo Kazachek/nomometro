@@ -10,6 +10,8 @@ const visibleState = (page) => page.evaluate(() => ({
   accent: document.querySelector('.accented-toggle__input').checked,
   markers: document.querySelectorAll('.sidebar .marker').length,
   accented: [...document.querySelectorAll('.sidebar .marker__thumb')].map((t) => t.classList.contains('marker__thumb--accented')),
+  // червона лінія темпу — там, де темп з розмітки, а не по центру шкали (Firefox малює ще до script.js)
+  line: Math.round(document.querySelector('.tempo-slider__thumb').getBoundingClientRect().top),
 }));
 
 test('the page looks the same before and after script.js runs', async ({ page, context }) => {

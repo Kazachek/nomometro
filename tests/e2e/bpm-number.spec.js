@@ -2,12 +2,19 @@ import { test, expect } from '@playwright/test';
 
 const figure = (page) => page.locator('.bpm-number .big-number__figure');
 
-// права межа числа й ліва межа слайдера — те, що не має зрушувати
+// що не має зрушувати: де число вирівняне праворуч (десктоп і телефон вужчий за 440px) — його права межа, де по центру
+// (телефон від 440px) — його центр; і ліва межа слайдера
 const layout = (page) =>
-  page.evaluate(() => ({
-    figureRight: document.querySelector('.bpm-number .big-number__figure').getBoundingClientRect().right,
-    sliderLeft: document.querySelector('.tempo-slider').getBoundingClientRect().left,
-  }));
+  page.evaluate(() => {
+    const range = document.createRange();
+    range.selectNodeContents(document.querySelector('.bpm-number .big-number__figure'));
+    const digits = range.getBoundingClientRect();
+    const centred = matchMedia('(max-width: 46em) and (width >= 27.5em)').matches;
+    return {
+      anchor: Math.round(centred ? (digits.left + digits.right) / 2 : digits.right),
+      sliderLeft: document.querySelector('.tempo-slider').getBoundingClientRect().left,
+    };
+  });
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
