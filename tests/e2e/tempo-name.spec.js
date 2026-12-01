@@ -102,3 +102,30 @@ test('dragging the name past the ends stops at 30 and 280', async ({ page }) => 
 test('the name shows a pointer cursor, like the slider', async ({ page }) => {
   await expect(page.locator('.tempo-slider__name')).toHaveCSS('cursor', 'pointer');
 });
+
+// вузьке десктопне вікно з відкритою інфо-панеллю: найдовша назва темпу налазила на панель — тоді її ховаємо
+test('with the info panel open in a narrow window the tempo name hides instead of running into the panel', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'на телефоні назви темпу немає');
+  const slider = page.getByRole('slider', { name: 'Tempo' });
+  await slider.focus();
+  await slider.press('End'); // 280 — Prestissimo, найдовша назва
+  const name = page.locator('.tempo-slider__name');
+  await page.locator('.info-button button').click();
+  for (const width of [737, 800, 900, 976]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(name, `${width}px`).toBeHidden();
+  }
+  for (const width of [977, 1100, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(name, `${width}px`).toBeVisible();
+    const [right, panelLeft] = await page.evaluate(() => [
+      document.querySelector('.tempo-slider__term').getBoundingClientRect().right,
+      document.querySelector('.info-panel').getBoundingClientRect().left,
+    ]);
+    expect(right, `${width}px`).toBeLessThan(panelLeft - 8);
+  }
+  // панель закрили — назва знову на місці й у вузькому вікні
+  await page.setViewportSize({ width: 800, height: 800 });
+  await page.locator('.info-button button').click();
+  await expect(name).toBeVisible();
+});

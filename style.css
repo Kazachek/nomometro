@@ -567,6 +567,14 @@ address {
   touch-action: none; /* пальцем тягнемо темп, а не прокручуємо сторінку */
 }
 
+/* вузьке десктопне вікно з відкритою інфо-панеллю: сторінка звужується, і назві темпу бракує місця — найдовша
+   (Prestissimo) налазила на панель до ~960px. Тож ховаємо її, поки панель відкрита (на телефоні назви й так немає) */
+@media (max-width: 61em) {
+  .page:has(.info-button [aria-expanded="true"]) .tempo-slider__name {
+    visibility: hidden;
+  }
+}
+
 /* футер застосунку */
 .app-footer {
   grid-area: footer;
