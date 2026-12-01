@@ -45,6 +45,38 @@ for (const [width, height] of [[320, 568], [375, 667], [393, 852], [430, 932], [
   });
 }
 
+// число з «bpm» (рішення Kyrylo): вужче за 440px — як було, праворуч, притиснуте до шкали; від 440px — по центру екрана,
+// а де по центру ще не вміщується (до ~470px) — притиснуте до шкали, але «bpm» по центру під ним. Шкала — завжди під краєм
+for (const [width, look] of [[320, 'right'], [393, 'right'], [439, 'right'], [440, 'pressed'], [500, 'centred'], [600, 'centred'], [736, 'centred']]) {
+  test(`phone number at ${width}px: ${look}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const digits = await page.evaluate(() => {
+      const range = document.createRange();
+      range.selectNodeContents(document.querySelector('.bpm-number .big-number__figure'));
+      const r = range.getBoundingClientRect();
+      return { left: r.left, right: r.right };
+    });
+    const unit = await page.evaluate(() => {
+      const range = document.createRange();
+      range.selectNodeContents(document.querySelector('.big-number__unit'));
+      const r = range.getBoundingClientRect();
+      return { left: r.left, right: r.right };
+    });
+    const ticks = await box(page, '.tempo-slider__ticks');
+    const centre = (r) => (r.left + r.right) / 2;
+    if (look === 'right') {
+      expect(ticks.left - digits.right).toBeCloseTo(24, 0); // цифри впритул до шкали з проміжком 1.5rem
+      expect(digits.right - unit.right).toBeCloseTo(4, 0); // «bpm» праворуч, з відступом 0.25rem
+    } else {
+      expect(centre(unit)).toBeCloseTo(centre(digits), 0); // «bpm» по центру під числом
+      if (look === 'centred') expect(centre(digits)).toBeCloseTo(width / 2, 0);
+      else expect(ticks.left - (await box(page, '.bpm-number .big-number__figure')).right).toBeCloseTo(24, 0);
+    }
+    expect(width - ticks.right).toBeCloseTo(4, 0);
+  });
+}
+
 test('the phone layout on an iPhone 15 Pro (393×852): the mockup, with the middle group 32pt lower', async ({ page }) => {
   await page.setViewportSize({ width: 393, height: 852 });
   await page.goto('/');

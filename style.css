@@ -1096,26 +1096,70 @@ button[aria-disabled="true"]:active {
     width: min(1.625rem, round(down, (100vw - 10.5rem) / var(--beats, 4), 0.25rem));
   }
 
-  /* число праворуч, шкала — під самим правим краєм екрана */
+  /* число з «bpm» — по центру екрана, шкала — під самим правим краєм (рішення Kyrylo). Три колонки: бокові рівні, тож
+     середня стоїть по центру. Бокова колонка не стає вужчою за шкалу, тож на вузькому телефоні, де по центру число
+     налізло б на шкалу, ліва колонка віддає місце, і число притискається до шкали, як раніше */
   .big-number {
     align-self: end;
-    justify-content: flex-end;
-    gap: 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 0; /* проміжок — лише між числом і шкалою (у шкали); зліва від числа він забирав би місце й на вузькому екрані */
+  }
+
+  .big-number__value {
+    grid-column: 2;
+    text-align: center;
+  }
+
+  .big-number__unit {
+    padding-right: 0;
   }
 
   /* 9rem: на iPhone найширше число (200) якраз вміщується від поля сторінки до шкали; на вужчому екрані — менше,
      щоб і там вмістилось: ширина мінус поля (2 × 1.5rem), шкала в межах сторінки (3.25rem) і проміжок (1.5rem),
-     поділене на ширину «200» (1.87em). Число притиснуте праворуч і росте ліворуч, тож шкала не рухається */
+     поділене на ширину «200» (1.87em). Шкала стоїть біля правого краю й від ширини числа не рухається */
   .bpm-number {
     font-size: min(9rem, (100vw - 7.75rem) / 1.87);
     line-height: 1;
   }
 
+  /* місце під число — під найширше (200), як на десктопі: блок стоїть нерухомо, а цифри (різної ширини в DM Sans)
+     центруються в ньому, тож центр числа не зрушує, коли міняється темп */
   .bpm-number .big-number__figure {
-    min-width: 0;
+    text-align: center;
+  }
+
+  /* вузький телефон (вужче за 440px): як було — число й «bpm» праворуч, притиснуті до шкали; число росте ліворуч,
+     тож шкала не рухається (рішення Kyrylo: по центру — лише від 440px) */
+  @media (width < 27.5em) {
+    .big-number {
+      display: flex;
+      justify-content: flex-end;
+      gap: 1.5rem;
+    }
+
+    .big-number__value {
+      text-align: right;
+    }
+
+    .big-number__unit {
+      padding-right: 0.25rem;
+    }
+
+    .bpm-number .big-number__figure {
+      min-width: 0;
+      text-align: right;
+    }
+
+    .big-number .tempo-slider {
+      margin-left: 0; /* проміжок дає gap; правило шкали з відступом стоїть нижче у файлі */
+    }
   }
 
   .tempo-slider {
+    grid-column: 3;
+    justify-self: end;
+    margin-left: 1.5rem;
     height: 20rem;
     width: var(--line-length);
     padding-inline: 0;
