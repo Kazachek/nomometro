@@ -540,6 +540,7 @@ infoPanel.addEventListener('touchmove', (event) => {
   sheetDrag.lastY = y;
   sheetDrag.lastTime = event.timeStamp;
   setSettling(false);
+  infoPanel.classList.add('info-panel--dragging'); // за пальцем — без плавного переходу, інакше панель відставала б
   moveSheet(`0 ${Math.max(0, distance)}px`);
 }, { passive: false });
 
@@ -569,6 +570,7 @@ infoPanel.addEventListener('touchend', () => {
   }
   const { startY, lastY, velocity } = sheetDrag;
   sheetDrag = null;
+  infoPanel.classList.remove('info-panel--dragging'); // відпустили — далі панель доїжджає плавно: униз чи назад
   if (shouldCloseSheet(lastY - startY, velocity, infoPanel.offsetHeight)) closeInfoPanel();
   else settleSheet();
 });
