@@ -1068,8 +1068,12 @@ button[aria-disabled="true"]:active {
   corner-shape: round;
 }
 
-/* поки панель відкрита, кнопка лишається в куті екрана — поверх панелі, а не їде разом зі звуженою сторінкою */
-.info-button:has([aria-expanded="true"]) {
+/* поки панель відкрита — і ще поки від'їжджає (.info-button--closing, script.js), — кнопка стоїть у куті екрана поверх
+   панелі, а не їде разом зі звуженою сторінкою: інакше при закритті вона стрибала б ліворуч і їхала назад (фідбек Kyrylo).
+   Не завжди: на телефоні кут видимого екрана й рядок футера (висота сторінки — 100vh) розходяться, коли видно панель
+   Safari, і закріплена кнопка висіла б над футером */
+.info-button:has([aria-expanded="true"]),
+.info-button--closing {
   position: fixed;
   right: var(--page-padding);
   bottom: var(--page-padding);

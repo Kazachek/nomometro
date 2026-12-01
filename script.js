@@ -457,7 +457,18 @@ function isInfoPanelOpen() {
   return infoButton.getAttribute('aria-expanded') === 'true';
 }
 
+// поки панель від'їжджає, кнопка лишається в куті (style.css, .info-button--closing): сторінка ще вузька, і в рядку
+// футера кнопка стрибнула б ліворуч. 0.3s — як закриття панелі; з «менше руху» панель зникає одразу
+const PANEL_CLOSING = 300;
+let closingTimer = null;
+
 function setInfoPanelOpen(isOpen) {
+  clearTimeout(closingTimer);
+  const wasOpen = isInfoPanelOpen();
+  infoCorner.classList.toggle('info-button--closing', wasOpen && !isOpen && !reducedMotion.matches);
+  if (infoCorner.classList.contains('info-button--closing')) {
+    closingTimer = setTimeout(() => infoCorner.classList.remove('info-button--closing'), PANEL_CLOSING);
+  }
   infoButton.setAttribute('aria-expanded', String(isOpen));
   coverPageWithPanel();
 }

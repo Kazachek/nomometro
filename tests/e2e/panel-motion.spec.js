@@ -113,3 +113,29 @@ test('with reduced motion the panel is just there', async ({ page }) => {
   expect(middle).toEqual(end);
   expect(middle.greeting).toBe(1);
 });
+
+// кнопка «i»/× стоїть на місці весь час: і поки панель виїжджає, і поки від'їжджає (раніше при закритті стрибала)
+for (const [name, viewport] of [['desktop', { width: 1280, height: 800 }], ['phone', { width: 393, height: 852 }]]) {
+  test(`the info button does not move while the panel opens and closes, ${name}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    const track = () => page.evaluate(() => new Promise((resolve) => {
+      const button = document.querySelector('.info-button button');
+      const seen = new Set();
+      const t0 = performance.now();
+      const loop = () => {
+        const r = button.getBoundingClientRect();
+        seen.add(`${Math.round(r.left)},${Math.round(r.top)}`);
+        if (performance.now() - t0 < 700) requestAnimationFrame(loop);
+        else resolve([...seen]);
+      };
+      button.click();
+      requestAnimationFrame(loop);
+    }));
+    const opening = await track();
+    const closing = await track();
+    expect(opening).toHaveLength(1);
+    expect(closing).toEqual(opening);
+  });
+}
