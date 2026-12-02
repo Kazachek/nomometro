@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-// гарячі клавіші: пробіл — Play/Pause, стрілки — темп. Лише коли фокус ні на чому
+// гарячі клавіші: пробіл — Play/Pause, стрілки — темп (з Shift — на 10). Лише коли фокус ні на чому
 const playButton = (page) => page.locator('.play-button');
 const figure = (page) => page.locator('.bpm-number .big-number__figure');
 const announcer = (page) => page.locator('.tempo-announcer');
@@ -54,8 +54,19 @@ test('after a click on an empty spot the keys work again', async ({ page }) => {
   await expect(figure(page)).toHaveText('121');
 });
 
-test('with modifier keys the arrows and space are left to the browser', async ({ page }) => {
-  for (const key of ['Shift+ArrowUp', 'Alt+ArrowUp', 'Control+ArrowUp', 'Meta+ArrowUp', 'Shift+Space']) await page.keyboard.press(key);
+test('Shift with an arrow changes the tempo by 10 and stops at the ends', async ({ page }) => {
+  await page.keyboard.press('Shift+ArrowUp');
+  await expect(figure(page)).toHaveText('130');
+  await expect(announcer(page)).toHaveText('130 beats per minute, Allegro');
+  await page.keyboard.press('Shift+ArrowLeft');
+  await page.keyboard.press('Shift+ArrowDown');
+  await expect(figure(page)).toHaveText('110');
+  for (let i = 0; i < 9; i++) await page.keyboard.press('Shift+ArrowDown');
+  await expect(figure(page)).toHaveText('30');
+});
+
+test('with Alt, Ctrl or Cmd the arrows and space are left to the browser', async ({ page }) => {
+  for (const key of ['Alt+ArrowUp', 'Control+ArrowUp', 'Meta+ArrowUp', 'Shift+Space']) await page.keyboard.press(key);
   await expect(figure(page)).toHaveText('120');
   await expect(playButton(page)).toHaveAccessibleName('Play');
 });

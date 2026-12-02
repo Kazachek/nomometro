@@ -270,6 +270,7 @@ function stopSound() {
 // Play/Pause: читалка чує назву кнопки («Play» ↔ «Pause»), а вигляд іде за data-playing
 function renderPlaying({ playing }) {
   playButton.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  playButton.title = `${playing ? 'Pause' : 'Play'} · Space`; // системна підказка на ховері, разом із клавішею
   playButton.dataset.playing = String(playing);
   if (playing) startSound();
   else {
@@ -470,6 +471,7 @@ function setInfoPanelOpen(isOpen) {
     closingTimer = setTimeout(() => infoCorner.classList.remove('info-button--closing'), PANEL_CLOSING);
   }
   infoButton.setAttribute('aria-expanded', String(isOpen));
+  infoButton.title = isOpen ? 'Close · I' : 'About Nomometro · I'; // кнопка стає хрестиком
   coverPageWithPanel();
 }
 
@@ -485,32 +487,132 @@ function closeInfoPanel() {
   if (focusWasInPanel) infoButton.focus();
 }
 
+// Escape: відкрита панель — закрити її; інакше — зняти фокус, щоб пробіл і стрілки знову керували метрономом.
+// Відкритий список розміру такту закриває сам браузер, тож тоді не втручаємось
+const pickerOpen = () => {
+  try {
+    return timeSignature.matches(':open');
+  } catch {
+    return false; // браузер без :open (Firefox) малює список сам, і Escape до сторінки не доходить
+  }
+};
+
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && isInfoPanelOpen()) closeInfoPanel();
+  if (event.key !== 'Escape' || event.defaultPrevented) return;
+  if (isInfoPanelOpen()) closeInfoPanel();
+  else if (!pickerOpen()) document.activeElement?.blur();
 });
 
-// гарячі клавіші: пробіл — Play/Pause, стрілки — темп на 1 (вгору й праворуч — швидше, як у самого слайдера).
-// Лише коли фокус ні на чому (клік у порожнє місце, щойно відкрита сторінка): слайдер, випадайка, кнопки й перемикачі
-// самі користуються цими клавішами, і там вони мусять робити своє. Пробіл працює й при відкритій інфо-панелі, а стрілки —
-// лише коли її текст вміщується: прокручується (телефонна розкладка на малому екрані) — стрілки гортають його
+// клік мишкою чи пальцем не лишає фокус на кнопці чи перемикачі: Chrome і Firefox лишають його, хоч рамки й не видно,
+// і пробіл після кліку по «+» тиснув би «+» ще раз замість Play. З клавіатури фокус лишається, де був. Слайдер і
+// випадайку не чіпаємо: після них стрілки мають рухати саме їх. Знімаємо, коли кнопку вже відпустили — у кліку: якщо
+// зняти ще під пальцем, Chrome скидає :active, і кнопка не просідає (фідбек натиску). Перемикач отримує фокус від своєї
+// мітки вже посеред кліку — його знімаємо, щойно прийде
+const RELEASED = 'button, input[type="checkbox"]';
+let pressed = null; // кнопка чи перемикач під пальцем або курсором, поки триває натиск
+
+// що саме натиснули: кнопку чи перемикач (мітка перемикача віддає фокус своєму input)
+function pressedControl(target) {
+  const control = target.closest('label')?.control ?? target.closest('button');
+  return control?.matches(RELEASED) ? control : null;
+}
+
+document.addEventListener('pointerdown', (event) => { pressed = pressedControl(event.target); }, true);
+let clicking = false; // триває клік натиснутого: кнопку вже відпустили
+for (const type of ['pointerup', 'pointercancel']) {
+  document.addEventListener(type, () => setTimeout(() => { pressed = null; }), true); // клік іде ще до цього
+}
+document.addEventListener('keydown', () => { pressed = null; }, true); // далі — клавіатура
+document.addEventListener('focusin', (event) => {
+  if (clicking && event.target === pressed) pressed.blur();
+});
+document.addEventListener('click', () => {
+  if (!pressed) return;
+  if (document.activeElement === pressed) pressed.blur();
+  clicking = true;
+  setTimeout(() => { clicking = false; }); // мітка перемикача віддає фокус ще в цьому кліку
+}, true);
+
+// гарячі клавіші: пробіл — Play/Pause, стрілки — темп на 1, з Shift — на 10 (вгору й праворуч — швидше, як у самого
+// слайдера). Лише коли фокус ні на чому (клік у порожнє місце, щойно відкрита сторінка): слайдер, випадайка, кнопки й
+// перемикачі самі користуються цими клавішами, і там вони мусять робити своє. Пробіл працює й при відкритій інфо-панелі,
+// а стрілки — лише коли її текст вміщується: прокручується (телефонна розкладка на малому екрані) — стрілки гортають його
 const TEMPO_KEYS = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 };
+const BIG_STEP = 10;
 
 const infoPanelScrolls = () => isInfoPanelOpen() && infoPanel.scrollHeight > infoPanel.clientHeight;
 
 document.addEventListener('keydown', (event) => {
-  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
   const focused = document.activeElement;
   if (focused && focused !== document.body) return;
 
-  if (event.key === ' ') {
+  if (event.key === ' ' && !event.shiftKey) {
     event.preventDefault(); // без прокрутки сторінки
     if (!event.repeat) store.set({ playing: !store.get().playing }); // затиснутий пробіл не клацає Play/Pause раз за разом
   } else if (event.key in TEMPO_KEYS && !infoPanelScrolls()) {
     event.preventDefault();
-    setTempo(store.get().bpm + TEMPO_KEYS[event.key]); // затиснута стрілка веде темп далі, як на слайдері
+    const step = TEMPO_KEYS[event.key] * (event.shiftKey ? BIG_STEP : 1);
+    setTempo(store.get().bpm + step); // затиснута стрілка веде темп далі, як на слайдері
     announceTempo(); // фокус не на слайдері, тож його aria-valuetext не прозвучить
   }
 });
+
+// літери для решти дій: T — Tap tempo, A — акцент, S — наступний розмір такту (Shift+S — попередній), N — нічна тема,
+// I — інфо-панель. Беремо фізичну клавішу (event.code), а не літеру, тож усе працює й на українській розкладці.
+// На відміну від пробілу й стрілок — і тоді, коли фокус на кнопці чи перемикачі: літер вони не використовують.
+// Не чіпаємо лише випадайку: у її списку літери й цифри шукають пункт
+function announce(text) {
+  tempoAnnouncer.textContent = text;
+}
+
+function stepSignature(direction) {
+  const options = [...timeSignature.options];
+  const next = (timeSignature.selectedIndex + direction + options.length) % options.length;
+  timeSignature.value = options[next].value;
+  timeSignature.dispatchEvent(new Event('change', { bubbles: true })); // далі — як після вибору в списку
+  announce(`Time signature ${timeSignature.value}`);
+}
+
+const LETTER_KEYS = {
+  KeyT: (event) => tap(event.timeStamp),
+  KeyA: () => {
+    accentToggle.click();
+    announce(`Accented first beat ${accentToggle.checked ? 'on' : 'off'}`);
+  },
+  KeyS: (event) => stepSignature(event.shiftKey ? -1 : 1),
+  KeyN: () => {
+    themeToggle.click();
+    announce(themeToggle.checked ? 'Night theme' : 'Day theme');
+  },
+  KeyI: () => (isInfoPanelOpen() ? closeInfoPanel() : setInfoPanelOpen(true)),
+};
+
+document.addEventListener('keydown', (event) => {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (!(event.code in LETTER_KEYS) || (event.shiftKey && event.code !== 'KeyS')) return;
+  if (timeSignature.contains(document.activeElement)) return;
+  event.preventDefault();
+  if (!event.repeat) LETTER_KEYS[event.code](event); // затиснута клавіша — одна дія, а не черга
+});
+
+// підказки на ховері — системні (title, дизайн-система «Підказка на ховері»): що робить елемент і його клавіша.
+// aria-keyshortcuts каже ту саму клавішу читалці
+function hint(element, text, keys, target = element) {
+  element.title = text;
+  target.setAttribute('aria-keyshortcuts', keys);
+}
+
+hint(tapButton, 'Tap tempo · T', 'T');
+hint(accentToggle.closest('label'), 'Accented first beat · A', 'A', accentToggle);
+hint(timeSignature, 'Time signature · S', 'S');
+hint(themeToggle.closest('label'), 'Night theme · N', 'N', themeToggle);
+hint(infoButton, 'About Nomometro · I', 'I'); // відкрита панель — «Close · I» (setInfoPanelOpen)
+for (const button of tempoButtons) {
+  const faster = Number(button.dataset.tempoStep) > 0;
+  hint(button, faster ? 'Increase tempo · ↑, Shift+↑ by 10' : 'Decrease tempo · ↓, Shift+↓ by 10', faster ? 'ArrowUp' : 'ArrowDown');
+}
+hint(playButton, 'Play · Space', 'Space'); // далі Play ↔ Pause міняє renderPlaying
 
 // телефон: панель — як нижня панель у застосунках. Тягнеш униз — їде за пальцем; відпустив далеко чи швидко —
 // закрилась (sheet.js), ні — плавно повернулась. Лише коли текст у ній прокручений до верху: інакше жест — прокрутка
