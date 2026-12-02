@@ -33,6 +33,12 @@ const themeToggle = document.querySelector('.theme-toggle__input');
 const playButton = document.querySelector('.play-button');
 const tapButton = document.querySelector('.tap-button');
 const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+const tabIcon = document.querySelector('link[rel="icon"][type="image/svg+xml"]');
+// new URL(…, import.meta.url): так збирання бачить обидва файли й кладе їх на сайт
+const TAB_ICONS = {
+  day: new URL('./img/favicon-day.svg', import.meta.url).href,
+  night: new URL('./img/favicon-night.svg', import.meta.url).href,
+};
 const systemPrefersDark = matchMedia('(prefers-color-scheme: dark)');
 
 // межі темпу — лише в атрибутах min/max у index.html
@@ -442,6 +448,15 @@ themeToggle.addEventListener('change', () => {
   withThemeTransition(() => store.set({ theme }));
 });
 playButton.addEventListener('click', () => store.set({ playing: !store.get().playing }));
+
+// іконка у вкладці — за темою системи, а не сторінки: панель вкладок фарбує система. SVG з @media всередині
+// Chromium-браузери (Chrome, Dia, Arc) малюють раз і на зміну теми не оновлюють, тож підміняємо сам файл
+function renderTabIcon() {
+  tabIcon.href = TAB_ICONS[systemPrefersDark.matches ? 'night' : 'day'];
+}
+
+renderTabIcon();
+systemPrefersDark.addEventListener('change', renderTabIcon);
 
 // поки людина не вибрала тему сама, вона йде за системою
 systemPrefersDark.addEventListener('change', () => {
