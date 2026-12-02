@@ -487,9 +487,51 @@ function closeInfoPanel() {
   if (focusWasInPanel) infoButton.focus();
 }
 
+// Escape: відкрита панель — закрити її; інакше — зняти фокус, щоб пробіл і стрілки знову керували метрономом.
+// Відкритий список розміру такту закриває сам браузер, тож тоді не втручаємось
+const pickerOpen = () => {
+  try {
+    return timeSignature.matches(':open');
+  } catch {
+    return false; // браузер без :open (Firefox) малює список сам, і Escape до сторінки не доходить
+  }
+};
+
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && isInfoPanelOpen()) closeInfoPanel();
+  if (event.key !== 'Escape' || event.defaultPrevented) return;
+  if (isInfoPanelOpen()) closeInfoPanel();
+  else if (!pickerOpen()) document.activeElement?.blur();
 });
+
+// клік мишкою чи пальцем не лишає фокус на кнопці чи перемикачі: Chrome і Firefox лишають його, хоч рамки й не видно,
+// і пробіл після кліку по «+» тиснув би «+» ще раз замість Play. З клавіатури фокус лишається, де був. Слайдер і
+// випадайку не чіпаємо: після них стрілки мають рухати саме їх. Знімаємо, коли кнопку вже відпустили — у кліку: якщо
+// зняти ще під пальцем, Chrome скидає :active, і кнопка не просідає (фідбек натиску). Перемикач отримує фокус від своєї
+// мітки вже посеред кліку — його знімаємо, щойно прийде
+const RELEASED = 'button, input[type="checkbox"]';
+let pressed = null; // кнопка чи перемикач під пальцем або курсором, поки триває натиск
+
+// що саме натиснули: кнопку чи перемикач (мітка перемикача віддає фокус своєму input)
+function pressedControl(target) {
+  const control = target.closest('label')?.control ?? target.closest('button');
+  return control?.matches(RELEASED) ? control : null;
+}
+
+document.addEventListener('pointerdown', (event) => { pressed = pressedControl(event.target); }, true);
+let clicking = false; // триває клік натиснутого: кнопку вже відпустили
+for (const type of ['pointerup', 'pointercancel']) {
+  document.addEventListener(type, () => setTimeout(() => { pressed = null; }), true); // клік іде ще до цього
+}
+document.addEventListener('keydown', () => { pressed = null; }, true); // далі — клавіатура
+document.addEventListener('focusin', (event) => {
+  if (clicking && event.target === pressed) pressed.blur();
+});
+document.addEventListener('click', () => {
+  if (!pressed) return;
+  if (document.activeElement === pressed) pressed.blur();
+  clicking = true;
+  setTimeout(() => { clicking = false; }); // мітка перемикача віддає фокус ще в цьому кліку
+}, true);
 
 // гарячі клавіші: пробіл — Play/Pause, стрілки — темп на 1, з Shift — на 10 (вгору й праворуч — швидше, як у самого
 // слайдера). Лише коли фокус ні на чому (клік у порожнє місце, щойно відкрита сторінка): слайдер, випадайка, кнопки й
