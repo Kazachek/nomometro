@@ -51,7 +51,7 @@ test('the tab icon follows the system theme as it changes', async ({ page }) => 
 test('the page theme switch leaves the tab icon to the system', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.reload();
-  await page.getByRole('switch', { name: 'Night theme' }).click({ force: true });
+  await page.locator('.theme-toggle').click(); // мітку, як людина: прихований input Firefox кліком не перемикає
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
   await expect(tabIcon(page)).toHaveAttribute('href', /img\/favicon-day\.svg$/);
 });
