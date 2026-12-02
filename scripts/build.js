@@ -1,5 +1,6 @@
 // Збирає сайт у dist/ — лише те, що справді потрібне сторінці.
-// Починає з index.html і йде за посиланнями: href/src у HTML, url() у CSS, import у JS.
+// Починає з index.html і йде за посиланнями: href/src у HTML (і картка соцмереж — повною адресою сайту), url() у CSS,
+// import у JS, іконки в маніфесті.
 // Тож новий модуль чи картинка потраплять у збірку самі, а тести, документація
 // й решта репозиторію — ні. Посилання на файл, якого немає, валить збирання.
 import { createHash } from 'node:crypto';
@@ -14,6 +15,9 @@ const htaccess = join(root, 'scripts', 'deploy.htaccess');
 
 const isExternal = (ref) => /^([a-z]+:|\/\/|#)/i.test(ref);
 
+// адреса сайту: картку для соцмереж сторінка мусить давати повною адресою, але це файл цього ж сайту
+export const SITE_URL = 'https://kazachek.me/nomometro/';
+
 // на що посилається файл. Лапки — будь-які: пропущене посилання не зламає жодного тесту на робочій теці,
 // лише сайт (тож e2e ще й ганяються на зібраному сайті — built-site.spec.js)
 export function refsIn(file, text) {
@@ -21,7 +25,14 @@ export function refsIn(file, text) {
     const plain = [...text.matchAll(/\b(?:href|src)\s*=\s*(["'])(.+?)\1/g)].map((m) => m[2]);
     const sets = [...text.matchAll(/\bsrcset\s*=\s*(["'])(.+?)\1/g)]
       .flatMap((m) => m[2].split(',').map((candidate) => candidate.trim().split(/\s+/)[0]));
-    return [...plain, ...sets];
+    const ownImages = [...text.matchAll(/<meta\s+(?:property|name)\s*=\s*(["'])(?:og|twitter):image\1\s+content\s*=\s*(["'])(.+?)\2/g)]
+      .map((m) => m[3])
+      .filter((url) => url.startsWith(SITE_URL))
+      .map((url) => url.slice(SITE_URL.length));
+    return [...plain, ...sets, ...ownImages];
+  }
+  if (file.endsWith('.webmanifest')) {
+    return (JSON.parse(text).icons ?? []).map((icon) => icon.src);
   }
   if (file.endsWith('.css')) {
     const code = text.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -54,7 +65,7 @@ export async function collect(entry = 'index.html') {
     if (found.has(file)) continue;
     let text;
     try {
-      text = await readFile(join(root, file), /\.(html|css|js)$/.test(file) ? 'utf8' : undefined);
+      text = await readFile(join(root, file), /\.(html|css|js|webmanifest)$/.test(file) ? 'utf8' : undefined);
     } catch {
       throw new Error(`Немає файлу ${file}, на який посилається сторінка`);
     }

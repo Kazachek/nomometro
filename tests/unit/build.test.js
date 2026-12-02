@@ -3,13 +3,21 @@ import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { build, collect, contentSecurityPolicy, inlineScriptHashes, refsIn } from '../../scripts/build.js';
+import { build, collect, contentSecurityPolicy, inlineScriptHashes, refsIn, SITE_URL } from '../../scripts/build.js';
 
 describe('collect', () => {
   it('follows the page: HTML, its styles and modules, every module they import, pictures from CSS and HTML', async () => {
     const files = await collect();
     for (const file of ['index.html', 'style.css', 'modern-normalize.css', 'script.js', 'tempo.js',
       'state.js', 'scheduler.js', 'audio.js', 'img/Checkmark-icon.svg', 'img/Kyrylo-Kazachek.jpg']) {
+      expect(files).toContain(file);
+    }
+  });
+
+  it('takes the icons, the manifest with its icons and the social card', async () => {
+    const files = await collect();
+    for (const file of ['img/favicon-day.svg', 'img/favicon-night.svg', 'img/favicon.ico', 'img/apple-touch-icon.png', 'manifest.webmanifest',
+      'img/icon-192.png', 'img/icon-512.png', 'img/social-card.png']) {
       expect(files).toContain(file);
     }
   });
@@ -59,7 +67,17 @@ describe('contentSecurityPolicy', () => {
 describe('index.html', () => {
   it('names the address it is deployed to as canonical, over https', async () => {
     const html = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
-    expect(html).toContain('<link rel="canonical" href="https://kazachek.me/nomometro/" />');
+    expect(html).toContain(`<link rel="canonical" href="${SITE_URL}" />`);
+  });
+
+  it('gives social networks a title, a description and a card by its full address', async () => {
+    const html = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
+    const meta = (key) => html.match(new RegExp(`<meta (?:property|name)="${key}" content="([^"]+)"`))?.[1];
+    expect(meta('og:title')).toBe('Nomometro — a simple metronome');
+    expect(meta('og:description')).toBeTruthy();
+    expect(meta('og:url')).toBe(SITE_URL);
+    expect(meta('og:image')).toBe(`${SITE_URL}img/social-card.png`);
+    expect(meta('twitter:card')).toBe('summary_large_image');
   });
 });
 
@@ -72,6 +90,16 @@ describe('refsIn', () => {
   it('finds imports with any quotes, dynamic imports and new URL(…, import.meta.url)', () => {
     const js = `import a from './a.js'; import "./b.js"; const c = await import(\`./c.js\`); new URL('./d.wav', import.meta.url);`;
     expect(refsIn('x.js', js)).toEqual(['./a.js', './b.js', './c.js', './d.wav']);
+  });
+
+  it('takes the social card from its full address on this site, not from other sites', () => {
+    const html = `<meta property="og:image" content="${SITE_URL}img/card.png" /><meta name="twitter:image" content='https://example.com/x.png'>`;
+    expect(refsIn('index.html', html)).toEqual(['img/card.png']);
+  });
+
+  it('finds the icons of a web app manifest', () => {
+    const manifest = JSON.stringify({ icons: [{ src: 'img/a.png' }, { src: 'img/b.png' }] });
+    expect(refsIn('manifest.webmanifest', manifest)).toEqual(['img/a.png', 'img/b.png']);
   });
 
   it('skips url() inside CSS comments', () => {

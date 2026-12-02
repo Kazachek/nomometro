@@ -36,6 +36,12 @@ test('the built site has every file it asks for and works under its own CSP', as
   await expect(page.locator('.info-panel__version')).toHaveText(`v${version}`);
   await expect(page.getByRole('link', { name: 'Send feedback' })).toHaveAttribute('href', new RegExp(`\\(v${version.replaceAll('.', '\\.')}\\)$`));
 
+  // іконки й картка для соцмереж теж на сайті (картку збирання знаходить за її повною адресою)
+  for (const file of ['img/favicon-day.svg', 'img/favicon-night.svg', 'img/favicon.ico', 'img/apple-touch-icon.png', 'manifest.webmanifest',
+    'img/icon-192.png', 'img/icon-512.png', 'img/social-card.png']) {
+    expect((await page.request.get(file)).status(), file).toBe(200);
+  }
+
   expect(broken).toEqual([]);
   expect(await page.evaluate(() => window.__blocked)).toEqual([]);
 });
