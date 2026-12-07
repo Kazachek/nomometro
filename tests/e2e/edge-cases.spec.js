@@ -56,7 +56,9 @@ test('at 280 BPM the clicks are 60/280 s apart', async ({ page }) => {
   await slider(page).focus();
   await slider(page).press('End');
   await playButton(page).click();
-  await expect.poll(async () => (await clicks(page)).length, { timeout: 3000 }).toBeGreaterThanOrEqual(6);
+  // 6 кліків — це лише ~1.3 с, але під повним прогоном (п'ять браузерів разом) Firefox буває, запускає звук довше:
+  // 3 с не вистачило. Чекаємо, як і на 30 BPM, до 5 с — на сам інтервал між кліками це не впливає
+  await expect.poll(async () => (await clicks(page)).length, { timeout: 5000 }).toBeGreaterThanOrEqual(6);
   for (const gap of gaps(await clicks(page))) expect(gap).toBeCloseTo(60 / 280, 3);
 });
 
