@@ -43,12 +43,16 @@ test.beforeEach(async ({ page }) => {
 
 const clicks = (page) => page.evaluate(() => window.__clicks);
 const gaps = (times) => times.slice(1).map((t, i) => t - times[i]);
+// скільки чекати перших кліків: годинник звуку Firefox під повним прогоном рушав і за 3–5 с. На самі інтервали між
+// кліками (вони рахуються за годинником звуку) це не впливає
+const AUDIO_START = 10_000;
 
 test('at 30 BPM the clicks are 2 s apart', async ({ page }) => {
   await slider(page).focus();
   await slider(page).press('Home');
   await playButton(page).click();
-  await expect.poll(async () => (await clicks(page)).length, { timeout: 5000 }).toBeGreaterThanOrEqual(2);
+  // годинник звуку під повним прогоном (п'ять браузерів разом) у Firefox буває, рушає за кілька секунд — чекаємо з запасом
+  await expect.poll(async () => (await clicks(page)).length, { timeout: AUDIO_START }).toBeGreaterThanOrEqual(2);
   for (const gap of gaps(await clicks(page))) expect(gap).toBeCloseTo(2, 3);
 });
 
@@ -56,9 +60,8 @@ test('at 280 BPM the clicks are 60/280 s apart', async ({ page }) => {
   await slider(page).focus();
   await slider(page).press('End');
   await playButton(page).click();
-  // 6 кліків — це лише ~1.3 с, але під повним прогоном (п'ять браузерів разом) Firefox буває, запускає звук довше:
-  // 3 с не вистачило. Чекаємо, як і на 30 BPM, до 5 с — на сам інтервал між кліками це не впливає
-  await expect.poll(async () => (await clicks(page)).length, { timeout: 5000 }).toBeGreaterThanOrEqual(6);
+  // 6 кліків — це лише ~1.3 с, але годинник звуку в Firefox під повним прогоном буває, рушає за кілька секунд
+  await expect.poll(async () => (await clicks(page)).length, { timeout: AUDIO_START }).toBeGreaterThanOrEqual(6);
   for (const gap of gaps(await clicks(page))) expect(gap).toBeCloseTo(60 / 280, 3);
 });
 
