@@ -9,6 +9,8 @@ Made by [Kyrylo Kazachek](https://kazachek.me/).
 ## What it does
 
 - Tempo from 30 to 280 BPM: drag the scale, use − and +, tap the rhythm with Tap, or use the arrow keys.
+- Play and pause with the Play button, Space or, on a touch screen, a tap on the tempo number.
+- Letter keys for the rest: T for Tap, A for the accent, S for the time signature, N for the theme, I for the info panel.
 - Time signatures from 2/4 to 12/8, with an optional accent on the first beat.
 - Day and night themes; your tempo, signature, accent and theme are remembered.
 - Keeps time on a locked phone and keeps the screen awake while playing.

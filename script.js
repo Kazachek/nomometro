@@ -467,7 +467,7 @@ themeToggle.addEventListener('change', () => {
 });
 playButton.addEventListener('click', () => store.set({ playing: !store.get().playing }));
 
-// телефон: тап пальцем по числу темпу — теж Play/Pause, бо в число легко влучити великим пальцем. Що вважати тапом —
+// сенсорний екран (телефон, планшет): тап пальцем по числу темпу — теж Play/Pause, бо в число легко влучити великим пальцем. Що вважати тапом —
 // tap.js. Лише палець: мишкою число лишається числом, а читалка й клавіатура мають кнопку Play і пробіл, тож
 // для них число не стає другою кнопкою. Поки палець на числі, воно трохи просідає, як кнопка (style.css, .is-pressed)
 const bpmValue = document.querySelector('.bpm-number .big-number__value');
