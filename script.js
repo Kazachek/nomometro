@@ -3,6 +3,7 @@ import { createStore } from './state.js';
 import { createScheduler, takeSounded, LOOKAHEAD, HIDDEN_LOOKAHEAD } from './scheduler.js';
 import { playClick } from './audio.js';
 import { shouldCloseSheet } from './sheet.js';
+import { isNumberTap } from './tap.js';
 import { loadSettings, saveSettings, changesSettings } from './settings.js';
 import { createTracker, sendToUmami } from './analytics.js';
 
@@ -465,6 +466,38 @@ themeToggle.addEventListener('change', () => {
   withThemeTransition(() => store.set({ theme }));
 });
 playButton.addEventListener('click', () => store.set({ playing: !store.get().playing }));
+
+// телефон: тап пальцем по числу темпу — теж Play/Pause, бо в число легко влучити великим пальцем. Що вважати тапом —
+// tap.js. Лише палець: мишкою число лишається числом, а читалка й клавіатура мають кнопку Play і пробіл, тож
+// для них число не стає другою кнопкою. Поки палець на числі, воно трохи просідає, як кнопка (style.css, .is-pressed)
+const bpmValue = document.querySelector('.bpm-number .big-number__value');
+let numberTouch = null;
+let lastNumberToggle = -Infinity;
+
+function releaseNumber() {
+  numberTouch = null;
+  bpmValue.classList.remove('is-pressed');
+}
+
+bpmValue.addEventListener('pointerdown', (event) => {
+  if (event.pointerType !== 'touch' || numberTouch) return;
+  numberTouch = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, moved: 0 };
+  bpmValue.classList.add('is-pressed');
+});
+bpmValue.addEventListener('pointermove', (event) => {
+  if (numberTouch?.id !== event.pointerId) return;
+  numberTouch.moved = Math.max(numberTouch.moved, Math.hypot(event.clientX - numberTouch.x, event.clientY - numberTouch.y));
+  if (!isNumberTap(numberTouch.moved, 0)) bpmValue.classList.remove('is-pressed'); // палець поїхав — це вже не тап
+});
+bpmValue.addEventListener('pointerup', (event) => {
+  if (numberTouch?.id !== event.pointerId) return;
+  const tapped = isNumberTap(numberTouch.moved, event.timeStamp - numberTouch.time, event.timeStamp - lastNumberToggle);
+  releaseNumber();
+  if (!tapped) return;
+  lastNumberToggle = event.timeStamp;
+  store.set({ playing: !store.get().playing });
+});
+bpmValue.addEventListener('pointercancel', releaseNumber);
 
 // іконка у вкладці — за темою системи, а не сторінки: панель вкладок фарбує система. SVG з @media всередині
 // Chromium-браузери (Chrome, Dia, Arc) малюють раз і на зміну теми не оновлюють, тож підміняємо сам файл

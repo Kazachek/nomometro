@@ -83,9 +83,9 @@ test('with a mouse, hover still darkens a button', async ({ browser }) => {
   await page.close();
 });
 
-test('a long press selects no text on buttons, toggles and the tempo name', async ({ page }) => {
+test('a long press selects no text on buttons, toggles, the tempo name and the number', async ({ page }) => {
   const selectable = await page.evaluate(() =>
-    [...document.querySelectorAll('button, .theme-toggle, .accented-toggle, .tempo-slider__name')]
+    [...document.querySelectorAll('button, .theme-toggle, .accented-toggle, .tempo-slider__name, .bpm-number .big-number__value')]
       .filter((el) => getComputedStyle(el).webkitUserSelect !== 'none')
       .map((el) => el.className || el.getAttribute('aria-label')));
   expect(selectable).toEqual([]);
@@ -156,5 +156,60 @@ test.describe('the info panel on a phone', () => {
     expect(await panel(page).evaluate((p) => getComputedStyle(p).overscrollBehaviorY)).toBe('contain');
     await page.getByRole('button', { name: 'About Nomometro' }).click();
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe('visible');
+  });
+});
+
+// тап пальцем по числу темпу — Play/Pause; рух, довге натискання, подвійний стук і мишка — ні
+test.describe('a tap on the tempo number', () => {
+  const play = (page) => page.locator('.play-button');
+  const number = (page) => page.evaluate(() => {
+    const r = document.querySelector('.bpm-number .big-number__figure').getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  });
+  const hold = async (page, point, ms) => {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+    await page.waitForTimeout(ms);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+
+  test('starts and stops the metronome', async ({ page }) => {
+    const at = await number(page);
+    await touch(page, [at]);
+    await expect(play(page)).toHaveAccessibleName('Pause');
+    await expect(page.locator('.sidebar .marker__thumb--active')).toHaveCount(1, { timeout: 3000 });
+    await page.waitForTimeout(400);
+    await touch(page, [at]);
+    await expect(play(page)).toHaveAccessibleName('Play');
+  });
+
+  test('a quick second tap does not undo the first', async ({ page }) => {
+    const at = await number(page);
+    await touch(page, [at]);
+    await touch(page, [at]);
+    await expect(play(page)).toHaveAccessibleName('Pause');
+  });
+
+  test('a finger that moves or stays does nothing', async ({ page }) => {
+    const at = await number(page);
+    await touch(page, [at, { x: at.x, y: at.y + 30 }]);
+    await hold(page, at, 600);
+    await expect(play(page)).toHaveAccessibleName('Play');
+    await expect(page.locator('.bpm-number .big-number__value')).not.toHaveClass(/is-pressed/);
+  });
+
+  test('the number sinks under the finger', async ({ page }) => {
+    const at = await number(page);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+    await expect(page.locator('.bpm-number .big-number__value')).toHaveClass(/is-pressed/);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect(page.locator('.bpm-number .big-number__value')).not.toHaveClass(/is-pressed/);
+  });
+
+  test('a mouse click on the number does nothing', async ({ page }) => {
+    const at = await number(page);
+    await page.mouse.click(at.x, at.y);
+    await expect(play(page)).toHaveAccessibleName('Play');
   });
 });
