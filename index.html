@@ -85,7 +85,7 @@
 
   				<input type="checkbox" class="theme-toggle__input visually-hidden" role="switch" aria-label="Night theme">
 
-  				<span class="theme-toggle__labels text-caption">
+  				<span class="theme-toggle__labels text-caption" aria-hidden="true">
     				<span class="theme-toggle__label theme-toggle__label--day">Day</span>
     				<span class="theme-toggle__label theme-toggle__label--night">Night</span>
   				</span>
@@ -172,11 +172,13 @@
 					</svg>
 				</span>
 
+				<!-- видимі слова в перемикачах — aria-hidden: їхній зміст уже в aria-label, і VoiceOver інакше зупинявся б на них
+				     окремо (на Маці ще й заходив у підпис як у групу) -->
 				<label class="accented-toggle">
 
   					<input type="checkbox" class="accented-toggle__input visually-hidden" aria-label="Accented first beat" checked>
 
-					<span class="accented-toggle__labels text-caption">Accented</span>
+					<span class="accented-toggle__labels text-caption" aria-hidden="true">Accented</span>
 
 					<span class="accented-toggle__track">
 						<span class="accented-toggle__thumb"></span>
@@ -234,7 +236,8 @@
 
 	</div>
 
-	<aside class="info-panel" id="info-panel" aria-label="About Nomometro">
+	<!-- tabindex="-1": панель отримує фокус, щойно відкрилась (script.js), тож читалка починає з неї; Tab на неї не зупиняється -->
+	<aside class="info-panel" id="info-panel" aria-label="About Nomometro" tabindex="-1">
 
 		<div class="info-panel__greeting">
 			<h2 class="text-body">Hello there!</h2>

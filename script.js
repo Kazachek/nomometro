@@ -539,6 +539,10 @@ function setInfoPanelOpen(isOpen) {
   infoButton.setAttribute('aria-expanded', String(isOpen));
   infoButton.title = isOpen ? 'Close · I' : 'About Nomometro · I'; // кнопка стає хрестиком
   coverPageWithPanel();
+  // відкрилась — фокус на саму панель: читалка одразу читає її, а не лишається на кнопці (VoiceOver на Mac доходив до
+  // панелі лише за кілька кроків). Tab далі — на посилання в ній, Shift+Tab — назад на хрестик. Для пробілу й стрілок
+  // фокус на панелі — те саме, що «ні на чому» (гарячі клавіші нижче)
+  if (isOpen && !wasOpen) infoPanel.focus({ preventScroll: true });
 }
 
 infoButton.addEventListener('click', () => {
@@ -617,7 +621,7 @@ const infoPanelScrolls = () => isInfoPanelOpen() && infoPanel.scrollHeight > inf
 document.addEventListener('keydown', (event) => {
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
   const focused = document.activeElement;
-  if (focused && focused !== document.body) return;
+  if (focused && focused !== document.body && focused !== infoPanel) return;
 
   if (event.key === ' ' && !event.shiftKey) {
     event.preventDefault(); // без прокрутки сторінки
