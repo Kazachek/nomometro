@@ -4,6 +4,7 @@ import { createScheduler, takeSounded, LOOKAHEAD, HIDDEN_LOOKAHEAD } from './sch
 import { playClick } from './audio.js';
 import { shouldCloseSheet } from './sheet.js';
 import { loadSettings, saveSettings, changesSettings } from './settings.js';
+import { createTracker, sendToUmami } from './analytics.js';
 
 // далі весь код для кастомного слайдера
 
@@ -53,6 +54,9 @@ const storage = (() => {
     return null;
   }
 })();
+
+// аналітика (analytics.js): Play, Tap tempo, розмір такту, інфо-панель і її посилання
+const tracker = createTracker(sendToUmami);
 
 // стан застосунку. Початкові значення — з розмітки (видимі значення за замовчуванням живуть в index.html),
 // поверх них — збережене минулого разу. theme — ручний вибір людини, null — як у системі; playing — чи звучить метроном
@@ -278,8 +282,11 @@ function renderPlaying({ playing }) {
   playButton.setAttribute('aria-label', playing ? 'Pause' : 'Play');
   playButton.title = `${playing ? 'Pause' : 'Play'} · Space`; // системна підказка на ховері, разом із клавішею
   playButton.dataset.playing = String(playing);
-  if (playing) startSound();
-  else {
+  if (playing) {
+    startSound();
+    const { bpm } = store.get();
+    tracker.trackOnce('play', { bpm, tempo: getTempoTerm(bpm).name }); // темп першого запуску: на чому грають
+  } else {
     stopSound();
     renderMarkers(store.get()); // розмір, змінений посеред останнього такту, — одразу
   }
@@ -405,6 +412,7 @@ function showTap() {
 
 function tap(time) {
   showTap();
+  tracker.trackOnce('tap-tempo');
   taps = recordTap(taps, time);
   const bpm = tempoFromTaps(taps);
   if (bpm === null) return;
@@ -422,6 +430,15 @@ tapButton.addEventListener('click', (event) => {
 });
 
 timeSignature.addEventListener('change', () => store.set({ signature: timeSignature.value }));
+
+// розмір такту рахуємо той, на якому зупинились: клавішею S його гортають по колу, і кожен проміжний
+// не має ставати подією. Тож шлемо, лише коли 2 секунди нічого не міняли
+const SIGNATURE_SETTLED = 2000;
+let signatureTimer = null;
+timeSignature.addEventListener('change', () => {
+  clearTimeout(signatureTimer);
+  signatureTimer = setTimeout(() => tracker.track('time-signature', { signature: timeSignature.value }), SIGNATURE_SETTLED);
+});
 
 // нове значення в пігулці вискакує пружиною (style.css, .is-new): клас знімаємо й ставимо знову на кожну зміну
 const selectedValue = timeSignature.querySelector('selectedcontent');
@@ -485,6 +502,7 @@ function setInfoPanelOpen(isOpen) {
   if (infoCorner.classList.contains('info-button--closing')) {
     closingTimer = setTimeout(() => infoCorner.classList.remove('info-button--closing'), PANEL_CLOSING);
   }
+  if (isOpen && !wasOpen) tracker.trackOnce('info-panel');
   infoButton.setAttribute('aria-expanded', String(isOpen));
   infoButton.title = isOpen ? 'Close · I' : 'About Nomometro · I'; // кнопка стає хрестиком
   coverPageWithPanel();
@@ -492,6 +510,12 @@ function setInfoPanelOpen(isOpen) {
 
 infoButton.addEventListener('click', () => {
   setInfoPanelOpen(!isInfoPanelOpen());
+});
+
+// посилання панелі (фідбек, кава, сайт, код): яке — у data-track
+infoPanel.addEventListener('click', (event) => {
+  const link = event.target.closest('a[data-track]');
+  if (link) tracker.track(link.dataset.track);
 });
 
 // закрити панель не кнопкою (Escape, свайп): фокус усередині панелі зник би разом із нею, тож повертаємо його на «i»

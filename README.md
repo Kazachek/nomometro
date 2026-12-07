@@ -13,6 +13,7 @@ Made by [Kyrylo Kazachek](https://kazachek.me/).
 - Day and night themes; your tempo, signature, accent and theme are remembered.
 - Keeps time on a locked phone and keeps the screen awake while playing.
 - Keyboard and screen reader friendly; respects reduced motion.
+- Counts visits anonymously with [Umami](https://umami.is/), no cookies.
 
 ## How it is built
 

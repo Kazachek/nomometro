@@ -3,7 +3,7 @@ import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { build, collect, contentSecurityPolicy, inlineScriptHashes, refsIn, SITE_URL } from '../../scripts/build.js';
+import { ANALYTICS_ORIGIN, build, collect, contentSecurityPolicy, inlineScriptHashes, refsIn, SITE_URL } from '../../scripts/build.js';
 
 describe('collect', () => {
   it('follows the page: HTML, its styles and modules, every module they import, pictures from CSS and HTML', async () => {
@@ -60,11 +60,26 @@ describe('contentSecurityPolicy', () => {
     const csp = contentSecurityPolicy('<script>x()</script>');
     expect(csp).toContain("default-src 'self'");
     expect(csp).toContain("frame-ancestors 'none'");
-    expect(csp).not.toMatch(/unsafe-inline|unsafe-eval|https?:/);
+    expect(csp).not.toMatch(/unsafe-inline|unsafe-eval/);
+    // єдиний чужий сервер — аналітика, і лише щоб надсилати їй події
+    expect(csp.split('; ').filter((directive) => /https?:/.test(directive))).toEqual([`connect-src 'self' ${ANALYTICS_ORIGIN}`]);
+  });
+
+  it('allows the very server the tracker sends to (checked again whenever umami.js is updated)', async () => {
+    const tracker = await readFile(new URL('../../umami.js', import.meta.url), 'utf8');
+    expect(tracker).toContain(`"${ANALYTICS_ORIGIN}"`);
   });
 });
 
 describe('index.html', () => {
+  it('lets the analytics tracker count only on the real site and not those who ask not to be tracked', async () => {
+    const html = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
+    const tag = html.match(/<script [^>]*src="umami\.js"[^>]*>/)?.[0];
+    expect(tag).toContain('data-domains="kazachek.me,www.kazachek.me"');
+    expect(tag).toContain('data-do-not-track="true"');
+    expect(tag).toMatch(/data-website-id="[0-9a-f-]{36}"/);
+  });
+
   it('names the address it is deployed to as canonical, over https', async () => {
     const html = await readFile(new URL('../../index.html', import.meta.url), 'utf8');
     expect(html).toContain(`<link rel="canonical" href="${SITE_URL}" />`);

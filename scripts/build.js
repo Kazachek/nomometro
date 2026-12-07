@@ -86,11 +86,15 @@ export function inlineScriptHashes(html) {
     .map((m) => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`);
 }
 
-// що сторінці можна вантажити: лише своє; вбудований скрипт теми — за відбитком
+// куди трекер аналітики (umami.js) шле події — єдиний чужий сервер, з яким сторінка говорить
+export const ANALYTICS_ORIGIN = 'https://gateway.umami.is';
+
+// що сторінці можна вантажити: лише своє; вбудований скрипт теми — за відбитком; надсилати — ще й аналітиці
 export function contentSecurityPolicy(html) {
   return [
     "default-src 'self'",
     `script-src 'self' ${inlineScriptHashes(html).join(' ')}`.trim(),
+    `connect-src 'self' ${ANALYTICS_ORIGIN}`,
     "style-src 'self'",
     "img-src 'self'",
     "font-src 'self'",
