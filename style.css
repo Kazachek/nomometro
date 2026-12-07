@@ -186,6 +186,27 @@ body {
   min-width: 1.87em;
 }
 
+/* тап пальцем по числу — Play/Pause (script.js): без зуму від подвійного тапу, без виділення й меню від довгого */
+.bpm-number .big-number__value {
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* поки палець на числі, воно просідає до 95%, а відпустили — пружиною назад, як кнопки (тільки менше: воно велике) */
+@media (prefers-reduced-motion: no-preference) {
+  .bpm-number .big-number__value {
+    transition: transform 0.5s var(--spring);
+  }
+
+  .bpm-number .big-number__value.is-pressed {
+    transform: scale(0.95);
+    transition-duration: 0.1s;
+    transition-timing-function: ease-out;
+  }
+}
+
 /* стилі загальних блоків */
 
 .page {
