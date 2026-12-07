@@ -30,6 +30,8 @@ npm run dev
 
 Then open http://localhost:4173. Opening `index.html` straight from the disk will not work: browsers do not load JavaScript modules from `file://`.
 
+The analytics tag in `index.html` only counts on kazachek.me, so a local copy sends nothing. In a fork of your own, remove it or put in your own Umami ID.
+
 ## Tests
 
 ```sh
