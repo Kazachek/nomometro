@@ -135,3 +135,16 @@ test('the info panel shows the version from package.json', async ({ page }) => {
   await expect(page.locator('.info-panel__version')).toHaveText(`v${version}`);
   expect(await page.locator('#info-panel').innerHTML()).not.toContain('__VERSION__');
 });
+
+// без squircle (Safari, Firefox) радіус у половину висоти робить кнопку пігулкою: запасний — менший
+test('the panel links keep soft corners, not a pill, where squircle is missing', async ({ page }) => {
+  await infoButton(page).click();
+  const link = page.getByRole('link', { name: 'Send feedback' });
+  const { radius, height, squircle } = await link.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return { radius: parseFloat(style.borderTopLeftRadius), height: el.getBoundingClientRect().height, squircle: CSS.supports('corner-shape: squircle') };
+  });
+  if (squircle) expect(radius).toBe(24);
+  else expect(radius).toBe(12);
+  expect(height).toBe(32);
+});
