@@ -15,7 +15,7 @@ describe('isNumberTap', () => {
     expect(isNumberTap(0, TAP_MAX_DURATION + 1)).toBe(false);
   });
 
-  it('ignores a tap right after the previous toggle, so rhythmic tapping does not flicker it', () => {
+  it('ignores a tap right after the previous toggle, so a double tap does not undo itself', () => {
     expect(isNumberTap(0, 80, TAP_REST - 1)).toBe(false);
     expect(isNumberTap(0, 80, TAP_REST)).toBe(true);
   });
