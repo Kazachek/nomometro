@@ -39,6 +39,10 @@ npm run test:quick  # unit tests and the interface in Chromium only
 
 Unit tests use [Vitest](https://vitest.dev/), interface tests use [Playwright](https://playwright.dev/) in Chromium, WebKit, Firefox and emulated iPhone and Android phones. Run `npx playwright install` once to get the browsers.
 
+## Bugs and ideas
+
+Open an [issue](https://github.com/Kazachek/nomometro/issues) or use Send feedback in the metronome's info panel.
+
 ## License
 
 The code is under the [MIT License](LICENSE). DM Sans is under the [SIL Open Font License](fonts/OFL.txt).
