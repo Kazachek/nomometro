@@ -57,6 +57,8 @@
 	<!-- blocking="render": браузер не малює сторінку, поки script.js не розставив збережене, — без блимання 120 → збережений темп.
 	     Firefox атрибута не знає й малює раніше: там збережене з'являється мить по тому -->
 	<script type="module" src="script.js" blocking="render"></script>
+	<!-- аналітика без cookies (Umami): лише на kazachek.me, тож з localhost і з тестів нічого не йде; хто просить браузер не стежити (Do Not Track) — не рахуємо -->
+	<script defer src="umami.js" data-website-id="48fe0d4c-cd6a-44ee-9bbc-316a5482ccf1" data-domains="kazachek.me,www.kazachek.me" data-do-not-track="true"></script>
 
 </head>
 
@@ -242,7 +244,7 @@
 		<!-- «than metronome» без артикля — навмисно: так пише людина зі слов'янським прізвищем (Kyrylo) -->
 		<div class="info-panel__text">
 			<p>
-				I’m <a href="https://kazachek.me/" target="_blank" rel="noopener">Kyrylo Kazachek<span class="visually-hidden"> (opens in a new tab)</span></a>, the creator of Nomometro. As a designer, I had long wanted to create something nice, useful and simple. And what could be simpler than metronome?
+				I’m <a href="https://kazachek.me/" target="_blank" rel="noopener" data-track="kazachek-me">Kyrylo Kazachek<span class="visually-hidden"> (opens in a new tab)</span></a>, the creator of Nomometro. As a designer, I had long wanted to create something nice, useful and simple. And what could be simpler than metronome?
 			</p>
 
 			<p>
@@ -250,19 +252,19 @@
 			</p>
 
 			<p>
-				It’s free, unobtrusive, has no annoying ads and is <a href="https://github.com/Kazachek/nomometro" target="_blank" rel="noopener">open source<span class="visually-hidden"> (opens in a new tab)</span></a>.
+				It’s free, unobtrusive, has no annoying ads and is <a href="https://github.com/Kazachek/nomometro" target="_blank" rel="noopener" data-track="source-code">open source<span class="visually-hidden"> (opens in a new tab)</span></a>.
 			</p>
 		</div>
 
 		<!-- номер версії (заглушку з двох підкреслень) підставляє з package.json збирання (scripts/build.js) і локальний сервер (scripts/serve.js) -->
 		<div class="info-panel__links">
-			<a class="info-panel__action text-body-smaller" href="mailto:kyrylo@kazachek.me?subject=Nomometro%20feedback%20(v__VERSION__)">
+			<a class="info-panel__action text-body-smaller" href="mailto:kyrylo@kazachek.me?subject=Nomometro%20feedback%20(v__VERSION__)" data-track="feedback">
 				<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
 					<path d="M11.5 3.5C13.8346 3.5 15.0021 3.50034 15.8857 3.97266C16.5832 4.34555 17.1545 4.91675 17.5273 5.61426C17.9997 6.4979 18 7.66537 18 10C18 12.3346 17.9997 13.5021 17.5273 14.3857L17.3789 14.6416C17.0102 15.2233 16.4961 15.7011 15.8857 16.0273L15.7168 16.1104C14.8519 16.4998 13.6892 16.5 11.5 16.5H8.5C6.16537 16.5 4.9979 16.4997 4.11426 16.0273C3.50395 15.7011 2.98979 15.2233 2.62109 14.6416L2.47266 14.3857C2.00034 13.5021 2 12.3346 2 10C2 7.81083 2.00023 6.64815 2.38965 5.7832L2.47266 5.61426C2.79893 5.00395 3.27668 4.48979 3.8584 4.12109L4.11426 3.97266C4.9979 3.50034 6.16537 3.5 8.5 3.5H11.5ZM15.9482 7.43262C15.5 5 12 10.5 10 10.5C8 10.5 4.5 5 4.05176 7.43262C4.0016 8.0223 4 8.79829 4 10C4 11.2017 4.0016 11.9777 4.05176 12.5674C4.09976 13.1318 4.18143 13.3396 4.23633 13.4424C4.4228 13.7912 4.70876 14.0772 5.05762 14.2637C5.16041 14.3186 5.36823 14.4002 5.93262 14.4482C6.5223 14.4984 7.29829 14.5 8.5 14.5H11.5C12.7017 14.5 13.4777 14.4984 14.0674 14.4482C14.6318 14.4002 14.8396 14.3186 14.9424 14.2637C15.2912 14.0772 15.5772 13.7912 15.7637 13.4424C15.8186 13.3396 15.9002 13.1318 15.9482 12.5674C15.9984 11.9777 16 11.2017 16 10C16 8.79829 15.9984 8.0223 15.9482 7.43262Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/>
 				</svg>
 				Send feedback
 			</a>
-			<a class="info-panel__action text-body-smaller" href="https://buymeacoffee.com/kazachek" target="_blank" rel="noopener">
+			<a class="info-panel__action text-body-smaller" href="https://buymeacoffee.com/kazachek" target="_blank" rel="noopener" data-track="buy-coffee">
 				<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
 					<path d="M6.40449 1.96779C8.75955 1.33374 11.2408 1.33373 13.5959 1.96779C14.0254 2.08353 14.3657 2.41197 14.4973 2.83693L14.7609 3.69044C14.8301 3.70772 14.9017 3.72564 14.9758 3.74415C15.1945 3.79884 15.3041 3.82618 15.4025 3.86622C15.7399 4.00359 16.016 4.25914 16.1789 4.58497C16.2265 4.68019 16.2627 4.78768 16.3342 5.00197L16.7639 6.292C16.8925 6.67795 16.6736 7.0933 16.2824 7.20509C16.0205 7.27993 15.7572 7.34878 15.4934 7.41407L14.5861 13.543C14.3906 14.8627 14.2932 15.523 13.9924 16.0303L13.8596 16.2354C13.5312 16.6985 13.0765 17.0601 12.548 17.2764L12.3361 17.3506C11.8245 17.5002 11.1676 17.5 10.0002 17.5C8.66599 17.5 7.99822 17.4996 7.45234 17.2764C6.84828 17.0292 6.34099 16.5916 6.008 16.0303C5.78239 15.6498 5.67116 15.1833 5.54707 14.417L5.41425 13.543L4.50605 7.41407C4.24252 7.34885 3.97962 7.27984 3.71797 7.20509C3.32684 7.09334 3.10705 6.67792 3.23554 6.292L3.66621 5.00197C3.7376 4.78779 3.77296 4.68015 3.8205 4.58497C3.98334 4.25913 4.25951 4.00361 4.59687 3.86622C4.69545 3.82609 4.80547 3.79894 5.02461 3.74415C5.09836 3.72571 5.16955 3.70766 5.23847 3.69044L5.50312 2.83693C5.63469 2.41187 5.97484 2.08346 6.40449 1.96779ZM13.4103 7.82618C11.1492 8.16725 8.85023 8.16731 6.58906 7.82618L7.39277 13.25C7.49458 13.9372 7.55706 14.3522 7.62519 14.6621C7.65673 14.8055 7.68262 14.8924 7.70136 14.9453C7.71781 14.9917 7.72871 15.0098 7.72871 15.0098C7.83973 15.1969 8.00876 15.3434 8.21015 15.4258C8.21324 15.427 8.23201 15.4343 8.27851 15.4434C8.33363 15.4541 8.42338 15.4664 8.56953 15.4766C8.88602 15.4985 9.30567 15.5 10.0002 15.5C10.6947 15.5 11.1144 15.4986 11.4309 15.4766C11.5771 15.4664 11.6668 15.4542 11.7219 15.4434C11.7693 15.4341 11.7878 15.4268 11.7902 15.4258C11.9916 15.3434 12.1607 15.1969 12.2717 15.0098C12.2729 15.0078 12.2827 14.9913 12.299 14.9453C12.3178 14.8924 12.3437 14.8055 12.3752 14.6621C12.4433 14.3522 12.5058 13.9372 12.6076 13.25L13.4103 7.82618Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/>
 				</svg>
