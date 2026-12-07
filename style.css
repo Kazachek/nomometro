@@ -299,7 +299,7 @@ body {
   color: inherit;
   text-decoration: none;
   padding: 0 0.5rem 0 0.25rem;
-  border-radius: 1rem;
+  border-radius: 0.75rem; /* запасний, де squircle немає (Safari): 1rem при висоті 2rem — уже пігулка */
 }
 
 @supports (corner-shape: squircle) {
