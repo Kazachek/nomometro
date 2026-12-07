@@ -239,6 +239,11 @@ body {
   visibility: hidden;
 }
 
+/* фокус на самій панелі — лише точка старту для читалки й Tab (script.js), тож рамки навколо всієї панелі немає */
+.info-panel:focus {
+  outline: none;
+}
+
 @supports (corner-shape: squircle) {
   .info-panel {
     border-radius: 2.5rem;

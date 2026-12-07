@@ -87,3 +87,46 @@ test('on a phone the tempo is still announced with the panel open', async ({ pag
   await page.keyboard.press('ArrowUp');
   await expect(page.locator('.tempo-announcer')).toHaveText('121 beats per minute, Allegro');
 });
+
+// відкрита панель забирає фокус собі: читалка (VoiceOver на Mac доходив до неї лише за кілька кроків) одразу читає
+// її, Tab іде на перше посилання в ній, Shift+Tab — назад на хрестик. Пробіл і далі вмикає метроном, рамки навколо
+// всієї панелі немає
+const panel = (page) => page.getByRole('complementary', { name: 'About Nomometro' });
+
+for (const [layout, size] of [['desktop', DESKTOP], ['phone', PHONE]]) {
+  test(`on a ${layout} the open panel takes the focus, by click, Enter or I`, async ({ page, browserName }) => {
+    await page.setViewportSize(size);
+    await page.goto('/');
+    await infoButton(page).click();
+    await expect(panel(page)).toBeFocused();
+
+    await page.goto('/'); // з чистої сторінки: щойно після кліку фокус із кнопки знімається (focus-release)
+    await infoButton(page).focus();
+    await page.keyboard.press('Enter');
+    await expect(panel(page)).toBeFocused();
+    await page.keyboard.press(tabKey(browserName));
+    await expect(page.getByRole('link', { name: 'Kyrylo Kazachek (opens in a new tab)' })).toBeFocused();
+    await panel(page).focus();
+    await page.keyboard.press(`Shift+${tabKey(browserName)}`);
+    await expect(infoButton(page)).toBeFocused();
+    await page.keyboard.press('Enter'); // закрити
+
+    await page.locator('body').click({ position: { x: 5, y: 5 } });
+    await page.keyboard.press('KeyI');
+    await expect(panel(page)).toBeFocused();
+  });
+}
+
+test('with the focus on the open panel space still plays, and no ring goes round the panel', async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await page.goto('/');
+  await infoButton(page).focus();
+  await page.keyboard.press('Enter');
+  await expect(panel(page)).toBeFocused();
+  expect(await panel(page).evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
+  await page.keyboard.press(' ');
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+  await expect(panel(page)).toBeFocused();
+  await page.keyboard.press(' ');
+  await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
+});
