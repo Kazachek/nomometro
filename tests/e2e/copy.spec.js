@@ -22,6 +22,17 @@ test('controls with visible text keep that text in their accessible name', async
   }
 });
 
+// видимі слова в перемикачах («Accented», «Day», «Night») уже є в їхній назві для читалки, тож самі по собі вона їх не
+// читає: інакше VoiceOver зупинявся б на них окремо після перемикача, а на Маці ще й заходив у підпис як у групу
+test('the toggles are one stop each for a screen reader, without their visible words again', async ({ page }) => {
+  for (const toggle of ['.theme-toggle', '.accented-toggle']) {
+    const tree = await page.locator(toggle).ariaSnapshot();
+    expect(tree).not.toMatch(/text:/);
+  }
+  await expect(page.getByRole('switch', { name: 'Night theme' })).toHaveCount(1);
+  await expect(page.getByRole('checkbox', { name: 'Accented first beat' })).toHaveCount(1);
+});
+
 test('the page title and description read cleanly', async ({ page }) => {
   await expect(page).toHaveTitle('Nomometro — a simple metronome');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'A dead simple metronome: clean, unobtrusive and free of ads.');
