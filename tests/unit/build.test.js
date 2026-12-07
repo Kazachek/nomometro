@@ -39,7 +39,7 @@ describe('build', () => {
       expect(await readFile(join(out, 'img/Checkmark-icon.svg'))).toBeTruthy();
       expect(files.length).toBeGreaterThan(0);
       const rules = await readFile(join(out, '.htaccess'), 'utf8');
-      expect(rules).toMatch(/X-Robots-Tag "noindex/);
+      expect(rules).not.toMatch(/X-Robots-Tag/); // з 1.0.0 пошуковики бачать метроном
       expect(rules).toMatch(/Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-/);
       expect(rules).not.toContain('__CONTENT_SECURITY_POLICY__');
       expect(rules).toMatch(/X-Content-Type-Options "nosniff"/);

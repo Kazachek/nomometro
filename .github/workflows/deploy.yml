@@ -55,7 +55,9 @@ jobs:
         run: |
           curl -fsS https://kazachek.me/nomometro/ | grep -q '<title>Nomometro'
           curl -fsSI https://kazachek.me/nomometro/script.js | grep -qiE '^content-type: .*javascript'
-          curl -fsSI https://kazachek.me/nomometro/ | grep -qi '^x-robots-tag: noindex'
+          # з 1.0.0 метроном відкритий для пошуковиків: заголовка noindex бути не повинно
+          # (через if, а не «!»: заперечений рядок set -e пропускає, і крок не впав би)
+          if curl -fsSI https://kazachek.me/nomometro/ | grep -qi '^x-robots-tag'; then echo 'X-Robots-Tag is still set'; exit 1; fi
           curl -fsSI https://kazachek.me/nomometro/ | grep -qi "^content-security-policy: default-src 'self'"
           curl -fsSI https://kazachek.me/nomometro/ | grep -qi '^x-content-type-options: nosniff'
           curl -fsSI https://kazachek.me/nomometro/fonts/dm-sans-latin.woff2 | grep -qiE '^content-type: .*woff2'
