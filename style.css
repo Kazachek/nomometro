@@ -93,8 +93,8 @@ html {
   --color-panel-text-muted: var(--dark-400);
 
   /* розрадяка для типографіки */
-  --tracking-tight: 0.02em;
-  --tracking-wide: 0.04em;
+  --tracking-tight: 0.05em;
+  --tracking-wide: 0.1em;
 
   /* поле сторінки — від нього ж рахується кут для прибитої кнопки «i» */
   --page-padding: 1.5rem;
