@@ -19,7 +19,7 @@ test('the page works under the Content-Security-Policy it is deployed with', asy
   // вбудований скрипт теми виконався, модулі завантажились, шрифт свій
   await expect(page.locator('html')).toHaveAttribute('data-theme', /day|night/);
   await expect(page.getByRole('slider')).toHaveAttribute('aria-valuetext', /beats per minute/);
-  expect(await page.evaluate(async () => (await document.fonts.ready, document.fonts.check('500 16px "DM Sans"')))).toBe(true);
+  expect(await page.evaluate(async () => (await document.fonts.ready, document.fonts.check('500 16px "Fixel Text"') && document.fonts.check('500 16px "Fixel Display"')))).toBe(true);
 
   await page.locator('.play-button').click();
   await expect(page.locator('.sidebar .marker__thumb--active')).toHaveCount(1, { timeout: 3000 });

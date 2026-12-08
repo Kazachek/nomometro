@@ -17,25 +17,31 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* DM Sans лежить поруч (fonts/, ліцензія OFL), а не на Google Fonts: відвідувач не передає Google свою IP-адресу,
-   і сторінці не потрібні чужі сервери. Змінний шрифт: opsz 9..40, wght 100..1000; розбитий, як у Google, на латиницю
-   й розширену латиницю — браузер вантажить другий файл, лише коли на сторінці трапиться такий символ */
+/* Fixel (MacPaw, ліцензія OFL) лежить поруч, у fonts/, а не на чужих серверах: відвідувач нікому не передає свою
+   IP-адресу, і сторінці не потрібні чужі сервери. Кирилиця й латиниця одним файлом; лише нариси, які сторінка бере:
+   Fixel Text 500 і 600 — для всього тексту, Fixel Display 500 — для великого числа темпу (Aura Carrier: від 2rem — Display) */
 @font-face {
-  font-family: 'DM Sans';
+  font-family: 'Fixel Text';
   font-style: normal;
-  font-weight: 100 1000;
+  font-weight: 500;
   font-display: swap;
-  src: url("fonts/dm-sans-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  src: url("fonts/fixel-text-500.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: 'DM Sans';
+  font-family: 'Fixel Text';
   font-style: normal;
-  font-weight: 100 1000;
+  font-weight: 600;
   font-display: swap;
-  src: url("fonts/dm-sans-latin-ext.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  src: url("fonts/fixel-text-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: 'Fixel Display';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/fixel-display-500.woff2") format("woff2");
 }
 
 :root {
@@ -92,6 +98,8 @@ html {
 
   /* поле сторінки — від нього ж рахується кут для прибитої кнопки «i» */
   --page-padding: 1.5rem;
+  --font-family: 'Fixel Text', sans-serif;
+  --font-family-display: 'Fixel Display', sans-serif;
 }
 
 [data-theme="night"] {
@@ -121,8 +129,7 @@ html {
 
 body {
   background-color: var(--color-background);
-  font-family: 'DM Sans', sans-serif;
-  font-optical-sizing: auto;
+  font-family: var(--font-family);
   /* тонке згладжування, як у Figma: без нього macOS потовщує штрихи, особливо світлий текст на темному */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -176,12 +183,13 @@ body {
 }
 
 .bpm-number {
+  font-family: var(--font-family-display);
   font-size: 10rem;
   line-height: 10rem;
   font-weight: 500;
 }
 
-/* цифри в DM Sans різної ширини, тож місце — під найширше число (200), щоб ні число, ні слайдер не стрибали */
+/* цифри у Fixel Display різної ширини, тож місце — під найширше число (200), щоб ні число, ні слайдер не стрибали */
 .bpm-number .big-number__figure {
   min-width: 1.87em;
 }
@@ -1223,7 +1231,7 @@ button[aria-disabled="true"]:active {
     line-height: 1;
   }
 
-  /* місце під число — під найширше (200), як на десктопі: блок стоїть нерухомо, а цифри (різної ширини в DM Sans)
+  /* місце під число — під найширше (200), як на десктопі: блок стоїть нерухомо, а цифри (різної ширини у Fixel ans)
      центруються в ньому, тож центр числа не зрушує, коли міняється темп */
   .bpm-number .big-number__figure {
     text-align: center;
