@@ -370,6 +370,7 @@ body {
 .info-panel__version {
   order: 5;
   color: var(--color-text-muted);
+  text-transform: none; /* Caption без великих літер: номер версії — «v1.0.0», а не «V1.0.0» */
 }
 
 /* стилі хедера */

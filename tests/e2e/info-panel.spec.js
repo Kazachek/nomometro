@@ -133,6 +133,8 @@ test('Send feedback opens a mail to Kyrylo with the version in the subject', asy
 test('the info panel shows the version from package.json', async ({ page }) => {
   await infoButton(page).click();
   await expect(page.locator('.info-panel__version')).toHaveText(`v${version}`);
+  // видно саме так, з малою v: стиль Caption пише великими, але не номер версії
+  expect(await page.locator('.info-panel__version').evaluate((el) => el.innerText)).toBe(`v${version}`);
   expect(await page.locator('#info-panel').innerHTML()).not.toContain('__VERSION__');
 });
 

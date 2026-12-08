@@ -686,7 +686,7 @@ hint(themeToggle.closest('label'), 'Night theme · N', 'N', themeToggle);
 hint(infoButton, 'About Nomometro · I', 'I'); // відкрита панель — «Close · I» (setInfoPanelOpen)
 for (const button of tempoButtons) {
   const faster = Number(button.dataset.tempoStep) > 0;
-  hint(button, faster ? 'Increase tempo · ↑, Shift+↑ by 10' : 'Decrease tempo · ↓, Shift+↓ by 10', faster ? 'ArrowUp' : 'ArrowDown');
+  hint(button, faster ? 'Increase tempo · ↑ (Shift+↑: by 10)' : 'Decrease tempo · ↓ (Shift+↓: by 10)', faster ? 'ArrowUp' : 'ArrowDown');
 }
 hint(playButton, 'Play · Space', 'Space'); // далі Play ↔ Pause міняє renderPlaying
 
