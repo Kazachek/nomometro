@@ -60,4 +60,4 @@ jobs:
           if curl -fsSI https://kazachek.me/nomometro/ | grep -qi '^x-robots-tag'; then echo 'X-Robots-Tag is still set'; exit 1; fi
           curl -fsSI https://kazachek.me/nomometro/ | grep -qi "^content-security-policy: default-src 'self'"
           curl -fsSI https://kazachek.me/nomometro/ | grep -qi '^x-content-type-options: nosniff'
-          curl -fsSI https://kazachek.me/nomometro/fonts/dm-sans-latin.woff2 | grep -qiE '^content-type: .*woff2'
+          curl -fsSI https://kazachek.me/nomometro/fonts/fixel-text-500.woff2 | grep -qiE '^content-type: .*woff2'

@@ -19,7 +19,7 @@ Made by [Kyrylo Kazachek](https://kazachek.me/).
 
 ## How it is built
 
-Plain HTML, CSS and JavaScript modules, with no framework and no build step for the code itself: the browser runs the files as they are. The click is synthesized with Web Audio and scheduled ahead on the audio clock, so the timing stays exact. The font, DM Sans, is served from the site itself.
+Plain HTML, CSS and JavaScript modules, with no framework and no build step for the code itself: the browser runs the files as they are. The click is synthesized with Web Audio and scheduled ahead on the audio clock, so the timing stays exact. The font, Fixel, is served from the site itself.
 
 How it all fits together is described in [ARCHITECTURE.md](ARCHITECTURE.md) (in Ukrainian too: [ARCHITECTURE.ua.md](ARCHITECTURE.ua.md)).
 
@@ -49,4 +49,4 @@ Open an [issue](https://github.com/Kazachek/nomometro/issues) or use Send feedba
 
 ## License
 
-The code is under the [MIT License](LICENSE). DM Sans is under the [SIL Open Font License](fonts/OFL.txt).
+The code is under the [MIT License](LICENSE). Fixel is under the [SIL Open Font License](fonts/OFL.txt).

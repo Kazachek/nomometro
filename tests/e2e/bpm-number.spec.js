@@ -40,7 +40,7 @@ test('neither the number nor the slider moves when the tempo changes', async ({ 
   const slider = page.getByRole('slider');
   const start = await layout(page);
 
-  // 200 — найширше число в DM Sans, 111 — найвужче з тризначних, 30 — двозначне
+  // 200 — найширше число у Fixel Display, 111 — найвужче з тризначних, 30 — двозначне
   for (const value of ['30', '99', '111', '200', '280']) {
     await slider.fill(value);
     await expect(figure(page)).toHaveText(value);

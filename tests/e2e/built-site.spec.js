@@ -24,7 +24,7 @@ test('the built site has every file it asks for and works under its own CSP', as
   });
 
   await page.goto('/');
-  expect(await page.evaluate(async () => (await document.fonts.ready, document.fonts.check('500 16px "DM Sans"')))).toBe(true);
+  expect(await page.evaluate(async () => (await document.fonts.ready, document.fonts.check('500 16px "Fixel Text"') && document.fonts.check('500 16px "Fixel Display"')))).toBe(true);
   await expect(page.getByRole('slider')).toHaveAttribute('aria-valuetext', /beats per minute/);
   await page.locator('.play-button').click();
   await expect(page.locator('.sidebar .marker__thumb--active')).toHaveCount(1, { timeout: 3000 });
