@@ -113,8 +113,8 @@ test('with Ctrl, Cmd or Alt the letters are left to the browser', async ({ page 
 test('hover hints name each action and its key, and screen readers get the key too', async ({ page }) => {
   const hints = {
     '.play-button': ['Play · Space', 'Space'],
-    '[data-tempo-step="-1"]': ['Decrease tempo · ↓, Shift+↓ by 10', 'ArrowDown'],
-    '[data-tempo-step="1"]': ['Increase tempo · ↑, Shift+↑ by 10', 'ArrowUp'],
+    '[data-tempo-step="-1"]': ['Decrease tempo · ↓ (Shift+↓: by 10)', 'ArrowDown'],
+    '[data-tempo-step="1"]': ['Increase tempo · ↑ (Shift+↑: by 10)', 'ArrowUp'],
     '.tap-button': ['Tap tempo · T', 'T'],
     '.time-sig__options': ['Time signature · S', 'S'],
     '.info-button button': ['About Nomometro · I', 'I'],
